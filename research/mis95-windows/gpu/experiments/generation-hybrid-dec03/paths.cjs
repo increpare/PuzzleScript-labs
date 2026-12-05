@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'../../..');
+const product=process.env.PS_ENGINE||path.join(process.env.USERPROFILE,'Documents/GitHub/PuzzleScript-labs');
+const backend=path.join(product,'desktop/mis/backend'),host=path.join(backend,'mis'),engine=path.join(backend,'engine');
+const work=path.resolve(process.env.PS_EXPERIMENT_WORK||path.join(root,'tmp/generation-hybrid-dec03'));
+const fixture=path.join(root,'gpu/mis/scoring/fixtures/scoring');
+const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+const native=path.join(work,'native/mis-turn-worker.exe'), shipped=path.join(backend,'bin/win32-x64/mis-native-worker.exe');
+const cuda=process.env.PS_EXPERIMENT_CUDA||path.join(work,'gpu-build/puzzlescript-guided-service.exe');
+module.exports={fs,path,root,product,host,backend,engine,work,fixture,read,native,shipped,cuda};

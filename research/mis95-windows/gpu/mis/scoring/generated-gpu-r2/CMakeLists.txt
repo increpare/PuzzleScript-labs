@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.25)
+project(mis_bfs_scorer LANGUAGES CXX CUDA)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CUDA_STANDARD 20)
+add_executable(mis-bfs-service scoring-service.cu "${ENGINE_ROOT}/native/src/runtime/json.cpp" "${ENGINE_ROOT}/native/third_party/simdjson/simdjson.cpp")
+target_include_directories(mis-bfs-service PRIVATE "${GPU_ROOT}" "${ENGINE_ROOT}/native/src" "${ENGINE_ROOT}/native/third_party/simdjson")
+target_compile_definitions(mis-bfs-service PRIVATE PS_CUDA_FORCE_INLINE=1)
+target_compile_options(mis-bfs-service PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--ptxas-options=-v;-lineinfo;-Xcompiler=/O2;-Xcompiler=/bigobj;-Xcompiler=/Zc:preprocessor> $<$<COMPILE_LANGUAGE:CXX>:/O2>)

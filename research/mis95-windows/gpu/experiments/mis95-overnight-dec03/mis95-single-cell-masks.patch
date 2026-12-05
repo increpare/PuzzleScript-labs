@@ -1,0 +1,38 @@
+--- a/src/js/mis/mis_core.js
++++ b/src/js/mis/mis_core.js
+@@ -651,8 +651,35 @@
+ 		return true;
+ 	}
+ 
++	// Most authored single-cell patterns on a one-word board reduce to required
++	// and forbidden bits. Build the masks once per scan, preserving tile order.
++	function singleWordMatches(board, terms) {
++		let required = 0, forbidden = 0;
++		for (const term of terms) {
++			const needsAlternatives = term.neg ? term.kind === 'aggregate' : term.kind !== 'aggregate';
++			if (term.ids.length !== 1 && needsAlternatives) return null;
++			let mask = 0;
++			for (const id of term.ids) {
++				if (!Number.isInteger(id) || id < 0 || id >= 32) return null;
++				mask |= 1 << id;
++			}
++			if (term.neg) forbidden |= mask;
++			else required |= mask;
++		}
++		const matches = [];
++		for (let tile = 0; tile < board.w * board.h; tile++) {
++			const word = board.cells[tile];
++			if ((word & required) === required && (word & forbidden) === 0) matches.push([tile]);
++		}
++		return matches;
++	}
++
+ 	// All anchors (tile list) where `pattern` matches along one of `dirs`.
+ 	function findPatternMatches(board, pattern, dirs, stride) {
++		if (stride === 1 && pattern.length === 1 && dirs.length) {
++			const matches = singleWordMatches(board, pattern[0]);
++			if (matches !== null) return matches;
++		}
+ 		const out = [];
+ 		const n = pattern.length;
+ 		for (let di = 0; di < dirs.length; di++) {

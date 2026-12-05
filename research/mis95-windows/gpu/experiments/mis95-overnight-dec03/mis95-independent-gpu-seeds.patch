@@ -1,0 +1,11 @@
+--- a/desktop/mis/backend/mis/live-generation.cjs
++++ b/desktop/mis/backend/mis/live-generation.cjs
+@@ -24,7 +24,7 @@
+  }
+  rebalance(){this.jobs=[...this.entries.values()];const count=this.jobs.length,perGpu=count?Math.max(1,Math.floor(this.auxStreams/count)):0,totalGpu=count*perGpu;this.contexts={cpu:[],gpu:[]};
+   for(const job of this.jobs){
+-   const make=(role,index)=>({role,index,job,seed:role==='cpu'?(job.msg.seed>>>0):((job.msg.seed>>>0)+index*7919+0x9e3779b9)>>>0,maxSeen:role==='cpu'?job.msg.maxSeen:Math.max(1,Math.min(20000,Math.floor(64*1024*1024/Math.max(totalGpu,512)/(job.base.cells.byteLength*2+128)))),steps:0,gen:null,busy:false});
++   const make=(role,index)=>({role,index,job,seed:role==='cpu'?(job.msg.seed>>>0):((job.msg.seed>>>0)+Math.imul(index,0x9e3779b9)+0x85ebca6b)>>>0,maxSeen:role==='cpu'?job.msg.maxSeen:Math.max(1,Math.min(20000,Math.floor(64*1024*1024/Math.max(totalGpu,512)/(job.base.cells.byteLength*2+128)))),steps:0,gen:null,busy:false});
+    if(!job.contexts.length)job.contexts.push(make('cpu',0));this.contexts.cpu.push(job.contexts[0]);
+    if(this.useGpu&&job.base.w*job.base.h<=512){
+     // Discard only idle excess replicas when assignments grow. Running work

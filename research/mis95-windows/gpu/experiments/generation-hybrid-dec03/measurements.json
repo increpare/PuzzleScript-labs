@@ -1,0 +1,3455 @@
+{
+  "provenance": {
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+    "logicalProcessors": 16,
+    "device": {
+      "adapter": "NVIDIA GeForce RTX 4080 SUPER",
+      "adapter_index": 0,
+      "backend": "CUDA",
+      "compute_capability": "8.9",
+      "driver_api": 13040,
+      "hardware": true,
+      "multiprocessors": 80,
+      "runtime_api": 13040,
+      "vram_bytes": 17170956288
+    },
+    "executables": {
+      "shippedNative": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "shippedCuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+      "experimentalNative": "f4e474b20260d6815762f6855e2891c1889847531791be68cb3d586510eebebc",
+      "experimentalCuda": "9160f3825d6b6f385849f15c9aed435ea74f69fafc5d8bac7eb0e8f93f0de831",
+      "dispatchCuda": "cd9d92b266f471cdfdb27b5f6a1691ef9f87042c6b0eeb3fd7a05973d1940ddb"
+    },
+    "frozenThresholds": "5552813db81fa6e2f0a2ef6bcbbb48866718e7758af9f30d9cfd6aaf53a1fd84",
+    "generationManifest": "f99e8eb9ad1909ba7ab5eeb1c798ad84ac07703620530095064f4d071d8756ef"
+  },
+  "names": {
+    "0": "cakemonsters.txt",
+    "1": "Pushy-V Pully-H.txt",
+    "2": "castlemouse.txt",
+    "3": "Bicycle-Kick Football.txt",
+    "4": "smother.txt",
+    "5": "Cucumber Surprise.txt"
+  },
+  "fixed": {
+    "cache-fixed": [
+      {
+        "f": 0,
+        "off": 940.5754999999999,
+        "on": 663.9618,
+        "hits": 91688
+      },
+      {
+        "f": 1,
+        "off": 213.45170000000053,
+        "on": 213.08369999999923,
+        "hits": 28329
+      },
+      {
+        "f": 2,
+        "off": 1999.7672000000002,
+        "on": 953.0621999999985,
+        "hits": 35752
+      },
+      {
+        "f": 3,
+        "off": 924.074099999998,
+        "on": 448.0792000000001,
+        "hits": 27618
+      },
+      {
+        "f": 4,
+        "off": 667.0437999999995,
+        "on": 377.9615999999987,
+        "hits": 31384
+      },
+      {
+        "f": 5,
+        "off": 46.147000000000844,
+        "on": 36.50239999999758,
+        "hits": 4224
+      }
+    ],
+    "gpu-fixed": [
+      {
+        "f": 0,
+        "off": 60.06190000000015,
+        "on": 59.53620000000001,
+        "beforeWords": 216,
+        "afterWords": 56
+      },
+      {
+        "f": 1,
+        "off": 38.75560000000041,
+        "on": 38.408300000000054,
+        "beforeWords": 240,
+        "afterWords": 64
+      },
+      {
+        "f": 2,
+        "off": 1388.6388000000006,
+        "on": 1398.277900000001,
+        "beforeWords": 1320,
+        "afterWords": 424
+      },
+      {
+        "f": 3,
+        "off": 746.1790000000001,
+        "on": 751.6552000000011,
+        "beforeWords": 342,
+        "afterWords": 62
+      },
+      {
+        "f": 4,
+        "off": 116.32180000000517,
+        "on": 116.04239999999845,
+        "beforeWords": 303,
+        "afterWords": 85
+      },
+      {
+        "f": 5,
+        "off": 15.324000000000524,
+        "on": 16.014999999999418,
+        "beforeWords": 288,
+        "afterWords": 80
+      }
+    ],
+    "dispatch-fixed": [
+      {
+        "f": 0,
+        "off": 59.32670000000007,
+        "on": 58.721900000000005,
+        "beforeWords": 56,
+        "afterWords": 56
+      },
+      {
+        "f": 2,
+        "off": 1408.6683000000012,
+        "on": 1406.8145000000004,
+        "beforeWords": 424,
+        "afterWords": 424
+      }
+    ]
+  },
+  "groups": {
+    "bulk": {
+      "aggregate": {
+        "native-control": {
+          "trials": [
+            {
+              "coverage": 312,
+              "distinct": 1124,
+              "qual": 247,
+              "first": 160,
+              "fourth": 7,
+              "restricted1": 3457376.7654999997,
+              "restricted4": 3859904.1698,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1124
+            },
+            {
+              "coverage": 304,
+              "distinct": 1157,
+              "qual": 229,
+              "first": 151,
+              "fourth": 4,
+              "restricted1": 3481177.317,
+              "restricted4": 3864003.7898,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1157
+            },
+            {
+              "coverage": 326,
+              "distinct": 1270,
+              "qual": 278,
+              "first": 176,
+              "fourth": 12,
+              "restricted1": 3424886.9538000003,
+              "restricted4": 3853726.0925,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1270
+            }
+          ],
+          "median": {
+            "coverage": 312,
+            "distinct": 1157,
+            "qual": 247,
+            "first": 160,
+            "fourth": 7,
+            "restricted1": 3457376.7654999997,
+            "restricted4": 3859904.1698,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 1157
+          }
+        },
+        "native-cache": {
+          "trials": [
+            {
+              "coverage": 322,
+              "distinct": 1400,
+              "qual": 312,
+              "first": 187,
+              "fourth": 14,
+              "restricted1": 3360033.9854999995,
+              "restricted4": 3852496.9521000003,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1400
+            },
+            {
+              "coverage": 328,
+              "distinct": 1431,
+              "qual": 280,
+              "first": 172,
+              "fourth": 5,
+              "restricted1": 3402380.1709000003,
+              "restricted4": 3863233.2405000003,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1431
+            },
+            {
+              "coverage": 344,
+              "distinct": 1560,
+              "qual": 377,
+              "first": 208,
+              "fourth": 18,
+              "restricted1": 3304270.6823000005,
+              "restricted4": 3840584.3448,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1560
+            }
+          ],
+          "median": {
+            "coverage": 328,
+            "distinct": 1431,
+            "qual": 312,
+            "first": 187,
+            "fourth": 14,
+            "restricted1": 3360033.9854999995,
+            "restricted4": 3852496.9521000003,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 1431
+          }
+        },
+        "hybrid-control": {
+          "trials": [
+            {
+              "coverage": 471,
+              "distinct": 2691,
+              "qual": 704,
+              "first": 264,
+              "fourth": 45,
+              "restricted1": 3210593.9128000005,
+              "restricted4": 3763961.0568000004,
+              "solvedGpu": 445,
+              "boundedGpu": 1560,
+              "fallback": 16,
+              "gpuExpanded": 10458948,
+              "auxSolved": 2023,
+              "emitted": 2809
+            },
+            {
+              "coverage": 472,
+              "distinct": 2632,
+              "qual": 699,
+              "first": 260,
+              "fourth": 43,
+              "restricted1": 3229715.1461000005,
+              "restricted4": 3774244.6703999997,
+              "solvedGpu": 401,
+              "boundedGpu": 1544,
+              "fallback": 20,
+              "gpuExpanded": 10493553,
+              "auxSolved": 1991,
+              "emitted": 2772
+            },
+            {
+              "coverage": 468,
+              "distinct": 2684,
+              "qual": 673,
+              "first": 237,
+              "fourth": 52,
+              "restricted1": 3251132.6599,
+              "restricted4": 3775852.7652,
+              "solvedGpu": 420,
+              "boundedGpu": 1550,
+              "fallback": 25,
+              "gpuExpanded": 10633376,
+              "auxSolved": 1997,
+              "emitted": 2816
+            }
+          ],
+          "median": {
+            "coverage": 471,
+            "distinct": 2684,
+            "qual": 699,
+            "first": 260,
+            "fourth": 45,
+            "restricted1": 3229715.1461000005,
+            "restricted4": 3774244.6703999997,
+            "solvedGpu": 420,
+            "boundedGpu": 1550,
+            "fallback": 20,
+            "gpuExpanded": 10493553,
+            "auxSolved": 1997,
+            "emitted": 2809
+          }
+        },
+        "hybrid-cache": {
+          "trials": [
+            {
+              "coverage": 468,
+              "distinct": 3476,
+              "qual": 858,
+              "first": 283,
+              "fourth": 55,
+              "restricted1": 3109806.8461,
+              "restricted4": 3746870.9292,
+              "solvedGpu": 661,
+              "boundedGpu": 1995,
+              "fallback": 19,
+              "gpuExpanded": 10534050,
+              "auxSolved": 2678,
+              "emitted": 3622
+            },
+            {
+              "coverage": 471,
+              "distinct": 3287,
+              "qual": 822,
+              "first": 274,
+              "fourth": 55,
+              "restricted1": 3145672.8560000006,
+              "restricted4": 3741829.3843000005,
+              "solvedGpu": 535,
+              "boundedGpu": 1906,
+              "fallback": 21,
+              "gpuExpanded": 10356699,
+              "auxSolved": 2470,
+              "emitted": 3458
+            },
+            {
+              "coverage": 471,
+              "distinct": 3567,
+              "qual": 879,
+              "first": 284,
+              "fourth": 57,
+              "restricted1": 3098175.1738000005,
+              "restricted4": 3739408.7790999995,
+              "solvedGpu": 595,
+              "boundedGpu": 2049,
+              "fallback": 17,
+              "gpuExpanded": 10595074,
+              "auxSolved": 2680,
+              "emitted": 3732
+            }
+          ],
+          "median": {
+            "coverage": 471,
+            "distinct": 3476,
+            "qual": 858,
+            "first": 283,
+            "fourth": 55,
+            "restricted1": 3109806.8461,
+            "restricted4": 3741829.3843000005,
+            "solvedGpu": 595,
+            "boundedGpu": 1995,
+            "fallback": 19,
+            "gpuExpanded": 10534050,
+            "auxSolved": 2678,
+            "emitted": 3622
+          }
+        },
+        "hybrid-compact": {
+          "trials": [
+            {
+              "coverage": 465,
+              "distinct": 2601,
+              "qual": 699,
+              "first": 262,
+              "fourth": 40,
+              "restricted1": 3215028.3312,
+              "restricted4": 3770725.7533,
+              "solvedGpu": 410,
+              "boundedGpu": 1501,
+              "fallback": 22,
+              "gpuExpanded": 10261280,
+              "auxSolved": 1925,
+              "emitted": 2723
+            },
+            {
+              "coverage": 466,
+              "distinct": 2604,
+              "qual": 686,
+              "first": 256,
+              "fourth": 39,
+              "restricted1": 3241452.0591999996,
+              "restricted4": 3767835.8645,
+              "solvedGpu": 411,
+              "boundedGpu": 1491,
+              "fallback": 19,
+              "gpuExpanded": 10545757,
+              "auxSolved": 1930,
+              "emitted": 2734
+            },
+            {
+              "coverage": 466,
+              "distinct": 2614,
+              "qual": 645,
+              "first": 249,
+              "fourth": 46,
+              "restricted1": 3216326.2543999995,
+              "restricted4": 3769438.9626,
+              "solvedGpu": 455,
+              "boundedGpu": 1423,
+              "fallback": 21,
+              "gpuExpanded": 10450761,
+              "auxSolved": 1890,
+              "emitted": 2759
+            }
+          ],
+          "median": {
+            "coverage": 466,
+            "distinct": 2604,
+            "qual": 686,
+            "first": 256,
+            "fourth": 40,
+            "restricted1": 3216326.2543999995,
+            "restricted4": 3769438.9626,
+            "solvedGpu": 411,
+            "boundedGpu": 1491,
+            "fallback": 21,
+            "gpuExpanded": 10450761,
+            "auxSolved": 1925,
+            "emitted": 2734
+          }
+        },
+        "hybrid-both": {
+          "trials": [
+            {
+              "coverage": 469,
+              "distinct": 3613,
+              "qual": 913,
+              "first": 283,
+              "fourth": 57,
+              "restricted1": 3104743.3703000005,
+              "restricted4": 3748774.2206000006,
+              "solvedGpu": 640,
+              "boundedGpu": 2120,
+              "fallback": 21,
+              "gpuExpanded": 10534335,
+              "auxSolved": 2808,
+              "emitted": 3777
+            },
+            {
+              "coverage": 478,
+              "distinct": 3263,
+              "qual": 812,
+              "first": 281,
+              "fourth": 54,
+              "restricted1": 3140586.6942000007,
+              "restricted4": 3749295.6057,
+              "solvedGpu": 510,
+              "boundedGpu": 1887,
+              "fallback": 16,
+              "gpuExpanded": 10455342,
+              "auxSolved": 2430,
+              "emitted": 3425
+            },
+            {
+              "coverage": 474,
+              "distinct": 3673,
+              "qual": 929,
+              "first": 282,
+              "fourth": 60,
+              "restricted1": 3114472.6585999997,
+              "restricted4": 3727896.2553000003,
+              "solvedGpu": 619,
+              "boundedGpu": 2111,
+              "fallback": 15,
+              "gpuExpanded": 10622472,
+              "auxSolved": 2791,
+              "emitted": 3858
+            }
+          ],
+          "median": {
+            "coverage": 474,
+            "distinct": 3613,
+            "qual": 913,
+            "first": 282,
+            "fourth": 57,
+            "restricted1": 3114472.6585999997,
+            "restricted4": 3748774.2206000006,
+            "solvedGpu": 619,
+            "boundedGpu": 2111,
+            "fallback": 16,
+            "gpuExpanded": 10534335,
+            "auxSolved": 2791,
+            "emitted": 3777
+          }
+        }
+      },
+      "family": {
+        "0": {
+          "native-control": {
+            "coverage": 10,
+            "distinct": 10,
+            "qual": 2,
+            "first": 2,
+            "fourth": 0,
+            "restricted1": 639964.1776,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 10
+          },
+          "native-cache": {
+            "coverage": 10,
+            "distinct": 10,
+            "qual": 2,
+            "first": 2,
+            "fourth": 0,
+            "restricted1": 639435.6289000001,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 10
+          },
+          "hybrid-control": {
+            "coverage": 35,
+            "distinct": 332,
+            "qual": 94,
+            "first": 18,
+            "fourth": 7,
+            "restricted1": 599985.8385,
+            "restricted4": 624346.9341,
+            "solvedGpu": 0,
+            "boundedGpu": 330,
+            "fallback": 1,
+            "gpuExpanded": 3617939,
+            "auxSolved": 330,
+            "emitted": 336
+          },
+          "hybrid-cache": {
+            "coverage": 36,
+            "distinct": 453,
+            "qual": 127,
+            "first": 21,
+            "fourth": 9,
+            "restricted1": 594102.7713000001,
+            "restricted4": 620380.3414,
+            "solvedGpu": 0,
+            "boundedGpu": 450,
+            "fallback": 1,
+            "gpuExpanded": 3580767,
+            "auxSolved": 454,
+            "emitted": 457
+          },
+          "hybrid-compact": {
+            "coverage": 33,
+            "distinct": 332,
+            "qual": 92,
+            "first": 18,
+            "fourth": 7,
+            "restricted1": 599249.0186000001,
+            "restricted4": 623807.6263,
+            "solvedGpu": 0,
+            "boundedGpu": 329,
+            "fallback": 0,
+            "gpuExpanded": 3549757,
+            "auxSolved": 329,
+            "emitted": 340
+          },
+          "hybrid-both": {
+            "coverage": 34,
+            "distinct": 467,
+            "qual": 131,
+            "first": 20,
+            "fourth": 8,
+            "restricted1": 595177.1521999999,
+            "restricted4": 622810.1597,
+            "solvedGpu": 0,
+            "boundedGpu": 464,
+            "fallback": 1,
+            "gpuExpanded": 3618182,
+            "auxSolved": 466,
+            "emitted": 471
+          }
+        },
+        "1": {
+          "native-control": {
+            "coverage": 27,
+            "distinct": 35,
+            "qual": 15,
+            "first": 14,
+            "fourth": 0,
+            "restricted1": 611278.5956,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 35
+          },
+          "native-cache": {
+            "coverage": 26,
+            "distinct": 32,
+            "qual": 13,
+            "first": 12,
+            "fourth": 0,
+            "restricted1": 614282.4667,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 32
+          },
+          "hybrid-control": {
+            "coverage": 46,
+            "distinct": 679,
+            "qual": 258,
+            "first": 37,
+            "fourth": 20,
+            "restricted1": 544859.7816999999,
+            "restricted4": 599577.7796,
+            "solvedGpu": 2,
+            "boundedGpu": 623,
+            "fallback": 16,
+            "gpuExpanded": 3483879,
+            "auxSolved": 665,
+            "emitted": 692
+          },
+          "hybrid-cache": {
+            "coverage": 41,
+            "distinct": 734,
+            "qual": 280,
+            "first": 36,
+            "fourth": 23,
+            "restricted1": 546122.9247999999,
+            "restricted4": 591266.9932,
+            "solvedGpu": 3,
+            "boundedGpu": 700,
+            "fallback": 12,
+            "gpuExpanded": 3545232,
+            "auxSolved": 718,
+            "emitted": 747
+          },
+          "hybrid-compact": {
+            "coverage": 44,
+            "distinct": 599,
+            "qual": 249,
+            "first": 38,
+            "fourth": 18,
+            "restricted1": 544695.0948999998,
+            "restricted4": 594799.2309000001,
+            "solvedGpu": 1,
+            "boundedGpu": 574,
+            "fallback": 10,
+            "gpuExpanded": 3542745,
+            "auxSolved": 584,
+            "emitted": 609
+          },
+          "hybrid-both": {
+            "coverage": 41,
+            "distinct": 849,
+            "qual": 315,
+            "first": 38,
+            "fourth": 22,
+            "restricted1": 544761.0172000001,
+            "restricted4": 592519.1282000002,
+            "solvedGpu": 1,
+            "boundedGpu": 792,
+            "fallback": 10,
+            "gpuExpanded": 3512886,
+            "auxSolved": 837,
+            "emitted": 868
+          }
+        },
+        "2": {
+          "native-control": {
+            "coverage": 99,
+            "distinct": 221,
+            "qual": 75,
+            "first": 49,
+            "fourth": 1,
+            "restricted1": 502736.1778999999,
+            "restricted4": 644331.414,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 221
+          },
+          "native-cache": {
+            "coverage": 102,
+            "distinct": 272,
+            "qual": 92,
+            "first": 53,
+            "fourth": 4,
+            "restricted1": 479182.7541999998,
+            "restricted4": 640403.4054,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 272
+          },
+          "hybrid-control": {
+            "coverage": 101,
+            "distinct": 230,
+            "qual": 91,
+            "first": 51,
+            "fourth": 3,
+            "restricted1": 505561.6984999998,
+            "restricted4": 640837.277,
+            "solvedGpu": 17,
+            "boundedGpu": 50,
+            "fallback": 0,
+            "gpuExpanded": 51426,
+            "auxSolved": 70,
+            "emitted": 230
+          },
+          "hybrid-cache": {
+            "coverage": 102,
+            "distinct": 258,
+            "qual": 97,
+            "first": 58,
+            "fourth": 4,
+            "restricted1": 480782.8551999999,
+            "restricted4": 638030.112,
+            "solvedGpu": 22,
+            "boundedGpu": 57,
+            "fallback": 1,
+            "gpuExpanded": 50797,
+            "auxSolved": 83,
+            "emitted": 258
+          },
+          "hybrid-compact": {
+            "coverage": 101,
+            "distinct": 225,
+            "qual": 88,
+            "first": 51,
+            "fourth": 2,
+            "restricted1": 507517.5386999998,
+            "restricted4": 641608.7258,
+            "solvedGpu": 17,
+            "boundedGpu": 49,
+            "fallback": 10,
+            "gpuExpanded": 50183,
+            "auxSolved": 70,
+            "emitted": 225
+          },
+          "hybrid-both": {
+            "coverage": 102,
+            "distinct": 254,
+            "qual": 96,
+            "first": 59,
+            "fourth": 4,
+            "restricted1": 482542.02009999997,
+            "restricted4": 640598.9720000001,
+            "solvedGpu": 23,
+            "boundedGpu": 54,
+            "fallback": 3,
+            "gpuExpanded": 50440,
+            "auxSolved": 83,
+            "emitted": 254
+          }
+        },
+        "3": {
+          "native-control": {
+            "coverage": 43,
+            "distinct": 76,
+            "qual": 31,
+            "first": 23,
+            "fourth": 0,
+            "restricted1": 596442.1585999998,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 76
+          },
+          "native-cache": {
+            "coverage": 48,
+            "distinct": 97,
+            "qual": 38,
+            "first": 28,
+            "fourth": 0,
+            "restricted1": 577340.7023,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 97
+          },
+          "hybrid-control": {
+            "coverage": 59,
+            "distinct": 122,
+            "qual": 41,
+            "first": 27,
+            "fourth": 1,
+            "restricted1": 586940.5014,
+            "restricted4": 643699.438,
+            "solvedGpu": 11,
+            "boundedGpu": 55,
+            "fallback": 3,
+            "gpuExpanded": 279779,
+            "auxSolved": 70,
+            "emitted": 123
+          },
+          "hybrid-cache": {
+            "coverage": 63,
+            "distinct": 136,
+            "qual": 50,
+            "first": 34,
+            "fourth": 2,
+            "restricted1": 566242.6555999997,
+            "restricted4": 643297.9517,
+            "solvedGpu": 11,
+            "boundedGpu": 60,
+            "fallback": 1,
+            "gpuExpanded": 279893,
+            "auxSolved": 73,
+            "emitted": 137
+          },
+          "hybrid-compact": {
+            "coverage": 61,
+            "distinct": 124,
+            "qual": 40,
+            "first": 29,
+            "fourth": 1,
+            "restricted1": 585677.6993999999,
+            "restricted4": 643680.4603,
+            "solvedGpu": 11,
+            "boundedGpu": 55,
+            "fallback": 2,
+            "gpuExpanded": 278549,
+            "auxSolved": 69,
+            "emitted": 124
+          },
+          "hybrid-both": {
+            "coverage": 62,
+            "distinct": 141,
+            "qual": 52,
+            "first": 33,
+            "fourth": 1,
+            "restricted1": 569562.0754,
+            "restricted4": 642976.8568,
+            "solvedGpu": 11,
+            "boundedGpu": 59,
+            "fallback": 1,
+            "gpuExpanded": 281719,
+            "auxSolved": 72,
+            "emitted": 141
+          }
+        },
+        "4": {
+          "native-control": {
+            "coverage": 69,
+            "distinct": 191,
+            "qual": 50,
+            "first": 33,
+            "fourth": 1,
+            "restricted1": 556898.6067000001,
+            "restricted4": 644666.8791,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 191
+          },
+          "native-cache": {
+            "coverage": 73,
+            "distinct": 297,
+            "qual": 66,
+            "first": 44,
+            "fourth": 1,
+            "restricted1": 527321.5144,
+            "restricted4": 643558.2039,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 297
+          },
+          "hybrid-control": {
+            "coverage": 107,
+            "distinct": 304,
+            "qual": 92,
+            "first": 66,
+            "fourth": 3,
+            "restricted1": 480457.08629999997,
+            "restricted4": 639619.3121,
+            "solvedGpu": 2,
+            "boundedGpu": 170,
+            "fallback": 0,
+            "gpuExpanded": 1502205,
+            "auxSolved": 173,
+            "emitted": 372
+          },
+          "hybrid-cache": {
+            "coverage": 106,
+            "distinct": 528,
+            "qual": 137,
+            "first": 80,
+            "fourth": 7,
+            "restricted1": 422210.3546,
+            "restricted4": 632442.9652,
+            "solvedGpu": 4,
+            "boundedGpu": 304,
+            "fallback": 0,
+            "gpuExpanded": 1490257,
+            "auxSolved": 315,
+            "emitted": 594
+          },
+          "hybrid-compact": {
+            "coverage": 107,
+            "distinct": 301,
+            "qual": 92,
+            "first": 69,
+            "fourth": 2,
+            "restricted1": 476129.72769999993,
+            "restricted4": 640007.3678,
+            "solvedGpu": 2,
+            "boundedGpu": 162,
+            "fallback": 1,
+            "gpuExpanded": 1493320,
+            "auxSolved": 164,
+            "emitted": 366
+          },
+          "hybrid-both": {
+            "coverage": 108,
+            "distinct": 501,
+            "qual": 147,
+            "first": 82,
+            "fourth": 8,
+            "restricted1": 422333.3188999995,
+            "restricted4": 635002.3356999999,
+            "solvedGpu": 4,
+            "boundedGpu": 311,
+            "fallback": 0,
+            "gpuExpanded": 1492836,
+            "auxSolved": 314,
+            "emitted": 582
+          }
+        },
+        "5": {
+          "native-control": {
+            "coverage": 69,
+            "distinct": 629,
+            "qual": 75,
+            "first": 36,
+            "fourth": 6,
+            "restricted1": 549063.7159999999,
+            "restricted4": 635572.7557999999,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 629
+          },
+          "native-cache": {
+            "coverage": 71,
+            "distinct": 722,
+            "qual": 102,
+            "first": 42,
+            "fourth": 7,
+            "restricted1": 521013.6349000002,
+            "restricted4": 632093.5467000001,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 722
+          },
+          "hybrid-control": {
+            "coverage": 124,
+            "distinct": 995,
+            "qual": 122,
+            "first": 50,
+            "fourth": 12,
+            "restricted1": 516748.7860000001,
+            "restricted4": 620800.4391,
+            "solvedGpu": 394,
+            "boundedGpu": 311,
+            "fallback": 1,
+            "gpuExpanded": 1549993,
+            "auxSolved": 695,
+            "emitted": 1044
+          },
+          "hybrid-cache": {
+            "coverage": 120,
+            "distinct": 1322,
+            "qual": 150,
+            "first": 51,
+            "fourth": 12,
+            "restricted1": 496702.72150000033,
+            "restricted4": 616760.2161000002,
+            "solvedGpu": 548,
+            "boundedGpu": 419,
+            "fallback": 3,
+            "gpuExpanded": 1581437,
+            "auxSolved": 963,
+            "emitted": 1399
+          },
+          "hybrid-compact": {
+            "coverage": 119,
+            "distinct": 1037,
+            "qual": 121,
+            "first": 46,
+            "fourth": 11,
+            "restricted1": 514066.5495000001,
+            "restricted4": 620591.6765000001,
+            "solvedGpu": 383,
+            "boundedGpu": 305,
+            "fallback": 1,
+            "gpuExpanded": 1550478,
+            "auxSolved": 708,
+            "emitted": 1083
+          },
+          "hybrid-both": {
+            "coverage": 123,
+            "distinct": 1340,
+            "qual": 158,
+            "first": 52,
+            "fourth": 13,
+            "restricted1": 501639.8487999998,
+            "restricted4": 617837.1773,
+            "solvedGpu": 579,
+            "boundedGpu": 435,
+            "fallback": 1,
+            "gpuExpanded": 1572838,
+            "auxSolved": 982,
+            "emitted": 1415
+          }
+        }
+      },
+      "matched": {
+        "native-control": {
+          "native-cache": {
+            "common": 923,
+            "bestEffortRatio": 0.9110318312737302
+          },
+          "hybrid-control": {
+            "common": 871,
+            "bestEffortRatio": 0.8791664759783432
+          },
+          "hybrid-cache": {
+            "common": 878,
+            "bestEffortRatio": 0.7508942225043314
+          },
+          "hybrid-compact": {
+            "common": 871,
+            "bestEffortRatio": 0.8596264926851803
+          },
+          "hybrid-both": {
+            "common": 877,
+            "bestEffortRatio": 0.7432193432532886
+          }
+        },
+        "native-cache": {
+          "native-control": {
+            "common": 923,
+            "bestEffortRatio": 1.0976564875915278
+          },
+          "hybrid-control": {
+            "common": 905,
+            "bestEffortRatio": 0.9711749131161932
+          },
+          "hybrid-cache": {
+            "common": 918,
+            "bestEffortRatio": 0.8351965522586134
+          },
+          "hybrid-compact": {
+            "common": 907,
+            "bestEffortRatio": 0.9502991218534186
+          },
+          "hybrid-both": {
+            "common": 916,
+            "bestEffortRatio": 0.8189420665008446
+          }
+        },
+        "hybrid-control": {
+          "native-control": {
+            "common": 871,
+            "bestEffortRatio": 1.1374410050010066
+          },
+          "native-cache": {
+            "common": 905,
+            "bestEffortRatio": 1.0296806337298356
+          },
+          "hybrid-cache": {
+            "common": 1360,
+            "bestEffortRatio": 0.890820608717597
+          },
+          "hybrid-compact": {
+            "common": 1360,
+            "bestEffortRatio": 0.9782700919368233
+          },
+          "hybrid-both": {
+            "common": 1368,
+            "bestEffortRatio": 0.9077952061903272
+          }
+        },
+        "hybrid-cache": {
+          "native-control": {
+            "common": 878,
+            "bestEffortRatio": 1.331745497607996
+          },
+          "native-cache": {
+            "common": 918,
+            "bestEffortRatio": 1.1973229502632767
+          },
+          "hybrid-control": {
+            "common": 1360,
+            "bestEffortRatio": 1.1225604686442705
+          },
+          "hybrid-compact": {
+            "common": 1344,
+            "bestEffortRatio": 1.0984140223149974
+          },
+          "hybrid-both": {
+            "common": 1385,
+            "bestEffortRatio": 1.0179039010989641
+          }
+        },
+        "hybrid-compact": {
+          "native-control": {
+            "common": 871,
+            "bestEffortRatio": 1.16329592969656
+          },
+          "native-cache": {
+            "common": 907,
+            "bestEffortRatio": 1.0523002463157571
+          },
+          "hybrid-control": {
+            "common": 1360,
+            "bestEffortRatio": 1.0222125855040245
+          },
+          "hybrid-cache": {
+            "common": 1344,
+            "bestEffortRatio": 0.9104035269801256
+          },
+          "hybrid-both": {
+            "common": 1358,
+            "bestEffortRatio": 0.9225481205558907
+          }
+        },
+        "hybrid-both": {
+          "native-control": {
+            "common": 877,
+            "bestEffortRatio": 1.345497811753267
+          },
+          "native-cache": {
+            "common": 916,
+            "bestEffortRatio": 1.2210875969197375
+          },
+          "hybrid-control": {
+            "common": 1368,
+            "bestEffortRatio": 1.1015700382431204
+          },
+          "hybrid-cache": {
+            "common": 1385,
+            "bestEffortRatio": 0.982411010430715
+          },
+          "hybrid-compact": {
+            "common": 1358,
+            "bestEffortRatio": 1.083954297579014
+          }
+        }
+      },
+      "verification": [
+        {
+          "name": "verification",
+          "f": 0,
+          "passed": true,
+          "winning_claims": 12166,
+          "distinct_paths": 2552,
+          "gpu_queries": 89035,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 0,
+          "passed": true,
+          "claims": 4776,
+          "unique_attempts": 2513
+        },
+        {
+          "name": "verification",
+          "f": 1,
+          "passed": true,
+          "winning_claims": 20406,
+          "distinct_paths": 5223,
+          "gpu_queries": 118142,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 1,
+          "passed": true,
+          "claims": 7863,
+          "unique_attempts": 4936
+        },
+        {
+          "name": "verification",
+          "f": 2,
+          "passed": true,
+          "winning_claims": 9875,
+          "distinct_paths": 1274,
+          "gpu_queries": 3560,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 2,
+          "passed": true,
+          "claims": 887,
+          "unique_attempts": 277
+        },
+        {
+          "name": "verification",
+          "f": 3,
+          "passed": true,
+          "winning_claims": 5160,
+          "distinct_paths": 585,
+          "gpu_queries": 19406,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 3,
+          "passed": true,
+          "claims": 856,
+          "unique_attempts": 248
+        },
+        {
+          "name": "verification",
+          "f": 4,
+          "passed": true,
+          "winning_claims": 16094,
+          "distinct_paths": 2114,
+          "gpu_queries": 46372,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 4,
+          "passed": true,
+          "claims": 2912,
+          "unique_attempts": 1137
+        },
+        {
+          "name": "verification",
+          "f": 5,
+          "passed": true,
+          "winning_claims": 40210,
+          "distinct_paths": 7065,
+          "gpu_queries": 109441,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 5,
+          "passed": true,
+          "claims": 10095,
+          "unique_attempts": 4898
+        }
+      ]
+    },
+    "followup": {
+      "aggregate": {
+        "hybrid-both": {
+          "trials": [
+            {
+              "coverage": 132,
+              "distinct": 667,
+              "qual": 207,
+              "first": 78,
+              "fourth": 10,
+              "restricted1": 1075605.3388,
+              "restricted4": 1264384.8493,
+              "solvedGpu": 21,
+              "boundedGpu": 466,
+              "fallback": 8,
+              "gpuExpanded": 3603506,
+              "auxSolved": 494,
+              "emitted": 669
+            },
+            {
+              "coverage": 138,
+              "distinct": 635,
+              "qual": 205,
+              "first": 77,
+              "fourth": 11,
+              "restricted1": 1089042.0298000001,
+              "restricted4": 1263726.5385,
+              "solvedGpu": 13,
+              "boundedGpu": 462,
+              "fallback": 3,
+              "gpuExpanded": 3673087,
+              "auxSolved": 477,
+              "emitted": 637
+            },
+            {
+              "coverage": 141,
+              "distinct": 690,
+              "qual": 234,
+              "first": 77,
+              "fourth": 14,
+              "restricted1": 1082723.5527,
+              "restricted4": 1253725.6428,
+              "solvedGpu": 23,
+              "boundedGpu": 458,
+              "fallback": 4,
+              "gpuExpanded": 3640371,
+              "auxSolved": 482,
+              "emitted": 695
+            }
+          ],
+          "median": {
+            "coverage": 138,
+            "distinct": 667,
+            "qual": 207,
+            "first": 77,
+            "fourth": 11,
+            "restricted1": 1082723.5527,
+            "restricted4": 1263726.5385,
+            "solvedGpu": 21,
+            "boundedGpu": 462,
+            "fallback": 4,
+            "gpuExpanded": 3640371,
+            "auxSolved": 482,
+            "emitted": 669
+          }
+        },
+        "hybrid-credit": {
+          "trials": [
+            {
+              "coverage": 154,
+              "distinct": 766,
+              "qual": 237,
+              "first": 89,
+              "fourth": 19,
+              "restricted1": 1048800.6067999997,
+              "restricted4": 1252235.5283,
+              "solvedGpu": 77,
+              "boundedGpu": 512,
+              "fallback": 13,
+              "gpuExpanded": 3889116,
+              "auxSolved": 597,
+              "emitted": 773
+            },
+            {
+              "coverage": 159,
+              "distinct": 797,
+              "qual": 255,
+              "first": 97,
+              "fourth": 17,
+              "restricted1": 1045158.9782,
+              "restricted4": 1246243.2662,
+              "solvedGpu": 86,
+              "boundedGpu": 566,
+              "fallback": 7,
+              "gpuExpanded": 4079605,
+              "auxSolved": 655,
+              "emitted": 800
+            },
+            {
+              "coverage": 159,
+              "distinct": 818,
+              "qual": 264,
+              "first": 94,
+              "fourth": 19,
+              "restricted1": 1028640.0117999997,
+              "restricted4": 1245132.7962,
+              "solvedGpu": 78,
+              "boundedGpu": 542,
+              "fallback": 7,
+              "gpuExpanded": 4023789,
+              "auxSolved": 623,
+              "emitted": 822
+            }
+          ],
+          "median": {
+            "coverage": 159,
+            "distinct": 797,
+            "qual": 255,
+            "first": 94,
+            "fourth": 19,
+            "restricted1": 1045158.9782,
+            "restricted4": 1246243.2662,
+            "solvedGpu": 78,
+            "boundedGpu": 542,
+            "fallback": 7,
+            "gpuExpanded": 4023789,
+            "auxSolved": 623,
+            "emitted": 800
+          }
+        },
+        "hybrid-group": {
+          "trials": [
+            {
+              "coverage": 159,
+              "distinct": 802,
+              "qual": 250,
+              "first": 91,
+              "fourth": 17,
+              "restricted1": 1047064.8402,
+              "restricted4": 1253393.6612,
+              "solvedGpu": 73,
+              "boundedGpu": 555,
+              "fallback": 19,
+              "gpuExpanded": 4197750,
+              "auxSolved": 634,
+              "emitted": 808
+            },
+            {
+              "coverage": 155,
+              "distinct": 773,
+              "qual": 261,
+              "first": 94,
+              "fourth": 18,
+              "restricted1": 1045912.3799999999,
+              "restricted4": 1242694.5706000002,
+              "solvedGpu": 88,
+              "boundedGpu": 540,
+              "fallback": 9,
+              "gpuExpanded": 4197595,
+              "auxSolved": 632,
+              "emitted": 778
+            },
+            {
+              "coverage": 160,
+              "distinct": 842,
+              "qual": 269,
+              "first": 93,
+              "fourth": 18,
+              "restricted1": 1026390.9741000002,
+              "restricted4": 1247440.1124,
+              "solvedGpu": 73,
+              "boundedGpu": 573,
+              "fallback": 9,
+              "gpuExpanded": 4158467,
+              "auxSolved": 648,
+              "emitted": 847
+            }
+          ],
+          "median": {
+            "coverage": 159,
+            "distinct": 802,
+            "qual": 261,
+            "first": 93,
+            "fourth": 18,
+            "restricted1": 1045912.3799999999,
+            "restricted4": 1247440.1124,
+            "solvedGpu": 73,
+            "boundedGpu": 555,
+            "fallback": 9,
+            "gpuExpanded": 4197595,
+            "auxSolved": 634,
+            "emitted": 808
+          }
+        },
+        "hybrid-native-score": {
+          "trials": [
+            {
+              "coverage": 139,
+              "distinct": 607,
+              "qual": 195,
+              "first": 81,
+              "fourth": 11,
+              "restricted1": 1065118.6226,
+              "restricted4": 1260897.3175,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 3756041,
+              "auxSolved": 432,
+              "emitted": 613
+            },
+            {
+              "coverage": 139,
+              "distinct": 538,
+              "qual": 186,
+              "first": 76,
+              "fourth": 10,
+              "restricted1": 1088179.7957000001,
+              "restricted4": 1263883.4116000002,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 3722819,
+              "auxSolved": 381,
+              "emitted": 539
+            },
+            {
+              "coverage": 146,
+              "distinct": 614,
+              "qual": 202,
+              "first": 80,
+              "fourth": 15,
+              "restricted1": 1070575.4353,
+              "restricted4": 1250362.3948,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 3729774,
+              "auxSolved": 407,
+              "emitted": 617
+            }
+          ],
+          "median": {
+            "coverage": 139,
+            "distinct": 607,
+            "qual": 195,
+            "first": 80,
+            "fourth": 11,
+            "restricted1": 1070575.4353,
+            "restricted4": 1260897.3175,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 3729774,
+            "auxSolved": 407,
+            "emitted": 613
+          }
+        }
+      },
+      "family": {
+        "0": {
+          "hybrid-both": {
+            "coverage": 34,
+            "distinct": 413,
+            "qual": 123,
+            "first": 20,
+            "fourth": 9,
+            "restricted1": 595911.0913999999,
+            "restricted4": 622568.9298,
+            "solvedGpu": 0,
+            "boundedGpu": 412,
+            "fallback": 0,
+            "gpuExpanded": 3589953,
+            "auxSolved": 413,
+            "emitted": 415
+          },
+          "hybrid-credit": {
+            "coverage": 36,
+            "distinct": 399,
+            "qual": 111,
+            "first": 20,
+            "fourth": 8,
+            "restricted1": 591584.3541,
+            "restricted4": 620976.5029,
+            "solvedGpu": 0,
+            "boundedGpu": 397,
+            "fallback": 0,
+            "gpuExpanded": 3862240,
+            "auxSolved": 397,
+            "emitted": 403
+          },
+          "hybrid-group": {
+            "coverage": 37,
+            "distinct": 425,
+            "qual": 119,
+            "first": 21,
+            "fourth": 8,
+            "restricted1": 592915.649,
+            "restricted4": 621004.2785,
+            "solvedGpu": 0,
+            "boundedGpu": 425,
+            "fallback": 0,
+            "gpuExpanded": 4032208,
+            "auxSolved": 425,
+            "emitted": 430
+          },
+          "hybrid-native-score": {
+            "coverage": 36,
+            "distinct": 311,
+            "qual": 90,
+            "first": 19,
+            "fourth": 9,
+            "restricted1": 595305.8965,
+            "restricted4": 623075.2379000001,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 3679126,
+            "auxSolved": 309,
+            "emitted": 314
+          }
+        },
+        "2": {
+          "hybrid-both": {
+            "coverage": 102,
+            "distinct": 250,
+            "qual": 94,
+            "first": 57,
+            "fourth": 3,
+            "restricted1": 486812.4612999999,
+            "restricted4": 641157.6087,
+            "solvedGpu": 21,
+            "boundedGpu": 50,
+            "fallback": 4,
+            "gpuExpanded": 50418,
+            "auxSolved": 78,
+            "emitted": 250
+          },
+          "hybrid-credit": {
+            "coverage": 120,
+            "distinct": 388,
+            "qual": 142,
+            "first": 74,
+            "fourth": 11,
+            "restricted1": 443354.3949999999,
+            "restricted4": 625382.2490000001,
+            "solvedGpu": 78,
+            "boundedGpu": 145,
+            "fallback": 7,
+            "gpuExpanded": 161549,
+            "auxSolved": 226,
+            "emitted": 389
+          },
+          "hybrid-group": {
+            "coverage": 121,
+            "distinct": 386,
+            "qual": 141,
+            "first": 72,
+            "fourth": 9,
+            "restricted1": 444279.23749999993,
+            "restricted4": 624174.8644000001,
+            "solvedGpu": 73,
+            "boundedGpu": 147,
+            "fallback": 9,
+            "gpuExpanded": 161143,
+            "auxSolved": 222,
+            "emitted": 386
+          },
+          "hybrid-native-score": {
+            "coverage": 104,
+            "distinct": 271,
+            "qual": 105,
+            "first": 61,
+            "fourth": 5,
+            "restricted1": 479743.9761999999,
+            "restricted4": 634706.6366999999,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 50648,
+            "auxSolved": 97,
+            "emitted": 272
+          }
+        }
+      },
+      "matched": {
+        "hybrid-both": {
+          "hybrid-credit": {
+            "common": 403,
+            "bestEffortRatio": 0.8887942603421997
+          },
+          "hybrid-group": {
+            "common": 403,
+            "bestEffortRatio": 0.9048345924002918
+          },
+          "hybrid-native-score": {
+            "common": 403,
+            "bestEffortRatio": 1.0061443357192434
+          }
+        },
+        "hybrid-credit": {
+          "hybrid-both": {
+            "common": 403,
+            "bestEffortRatio": 1.125119777005518
+          },
+          "hybrid-group": {
+            "common": 456,
+            "bestEffortRatio": 1.0026542356340657
+          },
+          "hybrid-native-score": {
+            "common": 411,
+            "bestEffortRatio": 1.1122963703337811
+          }
+        },
+        "hybrid-group": {
+          "hybrid-both": {
+            "common": 403,
+            "bestEffortRatio": 1.1051743693256233
+          },
+          "hybrid-credit": {
+            "common": 456,
+            "bestEffortRatio": 0.9973527906832337
+          },
+          "hybrid-native-score": {
+            "common": 417,
+            "bestEffortRatio": 1.077846050161559
+          }
+        },
+        "hybrid-native-score": {
+          "hybrid-both": {
+            "common": 403,
+            "bestEffortRatio": 0.9938931865925069
+          },
+          "hybrid-credit": {
+            "common": 411,
+            "bestEffortRatio": 0.8990409630662708
+          },
+          "hybrid-group": {
+            "common": 417,
+            "bestEffortRatio": 0.9277762810840281
+          }
+        }
+      },
+      "verification": [
+        {
+          "name": "verification",
+          "f": 0,
+          "passed": true,
+          "winning_claims": 11651,
+          "distinct_paths": 2535,
+          "gpu_queries": 93693,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 0,
+          "passed": true,
+          "claims": 3647,
+          "unique_attempts": 2140
+        },
+        {
+          "name": "verification",
+          "f": 2,
+          "passed": true,
+          "winning_claims": 9706,
+          "distinct_paths": 1297,
+          "gpu_queries": 6132,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 2,
+          "passed": true,
+          "claims": 1591,
+          "unique_attempts": 746
+        }
+      ]
+    },
+    "credit": {
+      "aggregate": {
+        "native-cache": {
+          "trials": [
+            {
+              "coverage": 322,
+              "distinct": 1400,
+              "qual": 312,
+              "first": 187,
+              "fourth": 14,
+              "restricted1": 3360033.9854999995,
+              "restricted4": 3852496.9521000003,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1400
+            },
+            {
+              "coverage": 328,
+              "distinct": 1431,
+              "qual": 280,
+              "first": 172,
+              "fourth": 5,
+              "restricted1": 3402380.1709000003,
+              "restricted4": 3863233.2405000003,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1431
+            },
+            {
+              "coverage": 344,
+              "distinct": 1560,
+              "qual": 377,
+              "first": 208,
+              "fourth": 18,
+              "restricted1": 3304270.6823000005,
+              "restricted4": 3840584.3448,
+              "solvedGpu": 0,
+              "boundedGpu": 0,
+              "fallback": 0,
+              "gpuExpanded": 0,
+              "auxSolved": 0,
+              "emitted": 1560
+            }
+          ],
+          "median": {
+            "coverage": 328,
+            "distinct": 1431,
+            "qual": 312,
+            "first": 187,
+            "fourth": 14,
+            "restricted1": 3360033.9854999995,
+            "restricted4": 3852496.9521000003,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 1431
+          }
+        },
+        "hybrid-control": {
+          "trials": [
+            {
+              "coverage": 471,
+              "distinct": 2691,
+              "qual": 704,
+              "first": 264,
+              "fourth": 45,
+              "restricted1": 3210593.9128000005,
+              "restricted4": 3763961.0568000004,
+              "solvedGpu": 445,
+              "boundedGpu": 1560,
+              "fallback": 16,
+              "gpuExpanded": 10458948,
+              "auxSolved": 2023,
+              "emitted": 2809
+            },
+            {
+              "coverage": 472,
+              "distinct": 2632,
+              "qual": 699,
+              "first": 260,
+              "fourth": 43,
+              "restricted1": 3229715.1461000005,
+              "restricted4": 3774244.6703999997,
+              "solvedGpu": 401,
+              "boundedGpu": 1544,
+              "fallback": 20,
+              "gpuExpanded": 10493553,
+              "auxSolved": 1991,
+              "emitted": 2772
+            },
+            {
+              "coverage": 468,
+              "distinct": 2684,
+              "qual": 673,
+              "first": 237,
+              "fourth": 52,
+              "restricted1": 3251132.6599,
+              "restricted4": 3775852.7652,
+              "solvedGpu": 420,
+              "boundedGpu": 1550,
+              "fallback": 25,
+              "gpuExpanded": 10633376,
+              "auxSolved": 1997,
+              "emitted": 2816
+            }
+          ],
+          "median": {
+            "coverage": 471,
+            "distinct": 2684,
+            "qual": 699,
+            "first": 260,
+            "fourth": 45,
+            "restricted1": 3229715.1461000005,
+            "restricted4": 3774244.6703999997,
+            "solvedGpu": 420,
+            "boundedGpu": 1550,
+            "fallback": 20,
+            "gpuExpanded": 10493553,
+            "auxSolved": 1997,
+            "emitted": 2809
+          }
+        },
+        "hybrid-both": {
+          "trials": [
+            {
+              "coverage": 468,
+              "distinct": 3349,
+              "qual": 839,
+              "first": 279,
+              "fourth": 51,
+              "restricted1": 3115163.9132999997,
+              "restricted4": 3756512.6969000003,
+              "solvedGpu": 585,
+              "boundedGpu": 1927,
+              "fallback": 26,
+              "gpuExpanded": 10434856,
+              "auxSolved": 2545,
+              "emitted": 3487
+            },
+            {
+              "coverage": 472,
+              "distinct": 3287,
+              "qual": 805,
+              "first": 280,
+              "fourth": 52,
+              "restricted1": 3142681.1844,
+              "restricted4": 3751131.3726,
+              "solvedGpu": 589,
+              "boundedGpu": 1857,
+              "fallback": 22,
+              "gpuExpanded": 10420751,
+              "auxSolved": 2485,
+              "emitted": 3452
+            },
+            {
+              "coverage": 475,
+              "distinct": 3539,
+              "qual": 926,
+              "first": 283,
+              "fourth": 62,
+              "restricted1": 3107788.4441,
+              "restricted4": 3731657.392999999,
+              "solvedGpu": 611,
+              "boundedGpu": 2009,
+              "fallback": 32,
+              "gpuExpanded": 10667501,
+              "auxSolved": 2669,
+              "emitted": 3709
+            }
+          ],
+          "median": {
+            "coverage": 472,
+            "distinct": 3349,
+            "qual": 839,
+            "first": 280,
+            "fourth": 52,
+            "restricted1": 3115163.9132999997,
+            "restricted4": 3751131.3726,
+            "solvedGpu": 589,
+            "boundedGpu": 1927,
+            "fallback": 26,
+            "gpuExpanded": 10434856,
+            "auxSolved": 2545,
+            "emitted": 3487
+          }
+        },
+        "hybrid-credit": {
+          "trials": [
+            {
+              "coverage": 505,
+              "distinct": 3140,
+              "qual": 786,
+              "first": 295,
+              "fourth": 51,
+              "restricted1": 3107547.0807000003,
+              "restricted4": 3749850.4574,
+              "solvedGpu": 588,
+              "boundedGpu": 1795,
+              "fallback": 38,
+              "gpuExpanded": 11764836,
+              "auxSolved": 2414,
+              "emitted": 3299
+            },
+            {
+              "coverage": 504,
+              "distinct": 3189,
+              "qual": 757,
+              "first": 300,
+              "fourth": 54,
+              "restricted1": 3118600.4673,
+              "restricted4": 3748067.8063,
+              "solvedGpu": 558,
+              "boundedGpu": 1845,
+              "fallback": 41,
+              "gpuExpanded": 12027529,
+              "auxSolved": 2442,
+              "emitted": 3350
+            },
+            {
+              "coverage": 504,
+              "distinct": 3546,
+              "qual": 932,
+              "first": 311,
+              "fourth": 63,
+              "restricted1": 3048267.0124999993,
+              "restricted4": 3721968.6377,
+              "solvedGpu": 607,
+              "boundedGpu": 2035,
+              "fallback": 38,
+              "gpuExpanded": 12316444,
+              "auxSolved": 2702,
+              "emitted": 3709
+            }
+          ],
+          "median": {
+            "coverage": 504,
+            "distinct": 3189,
+            "qual": 786,
+            "first": 300,
+            "fourth": 54,
+            "restricted1": 3107547.0807000003,
+            "restricted4": 3748067.8063,
+            "solvedGpu": 588,
+            "boundedGpu": 1845,
+            "fallback": 38,
+            "gpuExpanded": 12027529,
+            "auxSolved": 2442,
+            "emitted": 3350
+          }
+        }
+      },
+      "family": {
+        "0": {
+          "native-cache": {
+            "coverage": 10,
+            "distinct": 10,
+            "qual": 2,
+            "first": 2,
+            "fourth": 0,
+            "restricted1": 639435.6289000001,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 10
+          },
+          "hybrid-control": {
+            "coverage": 35,
+            "distinct": 332,
+            "qual": 94,
+            "first": 18,
+            "fourth": 7,
+            "restricted1": 599985.8385,
+            "restricted4": 624346.9341,
+            "solvedGpu": 0,
+            "boundedGpu": 330,
+            "fallback": 1,
+            "gpuExpanded": 3617939,
+            "auxSolved": 330,
+            "emitted": 336
+          },
+          "hybrid-both": {
+            "coverage": 34,
+            "distinct": 413,
+            "qual": 123,
+            "first": 20,
+            "fourth": 9,
+            "restricted1": 595911.0913999999,
+            "restricted4": 622568.9298,
+            "solvedGpu": 0,
+            "boundedGpu": 412,
+            "fallback": 0,
+            "gpuExpanded": 3589953,
+            "auxSolved": 413,
+            "emitted": 415
+          },
+          "hybrid-credit": {
+            "coverage": 36,
+            "distinct": 399,
+            "qual": 111,
+            "first": 20,
+            "fourth": 8,
+            "restricted1": 591584.3541,
+            "restricted4": 620976.5029,
+            "solvedGpu": 0,
+            "boundedGpu": 397,
+            "fallback": 0,
+            "gpuExpanded": 3862240,
+            "auxSolved": 397,
+            "emitted": 403
+          }
+        },
+        "1": {
+          "native-cache": {
+            "coverage": 26,
+            "distinct": 32,
+            "qual": 13,
+            "first": 12,
+            "fourth": 0,
+            "restricted1": 614282.4667,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 32
+          },
+          "hybrid-control": {
+            "coverage": 46,
+            "distinct": 679,
+            "qual": 258,
+            "first": 37,
+            "fourth": 20,
+            "restricted1": 544859.7816999999,
+            "restricted4": 599577.7796,
+            "solvedGpu": 2,
+            "boundedGpu": 623,
+            "fallback": 16,
+            "gpuExpanded": 3483879,
+            "auxSolved": 665,
+            "emitted": 692
+          },
+          "hybrid-both": {
+            "coverage": 44,
+            "distinct": 711,
+            "qual": 271,
+            "first": 36,
+            "fourth": 21,
+            "restricted1": 549171.8015999999,
+            "restricted4": 594437.2869,
+            "solvedGpu": 3,
+            "boundedGpu": 668,
+            "fallback": 16,
+            "gpuExpanded": 3497705,
+            "auxSolved": 696,
+            "emitted": 725
+          },
+          "hybrid-credit": {
+            "coverage": 43,
+            "distinct": 546,
+            "qual": 215,
+            "first": 36,
+            "fourth": 20,
+            "restricted1": 547773.0634,
+            "restricted4": 593899.8038,
+            "solvedGpu": 1,
+            "boundedGpu": 522,
+            "fallback": 15,
+            "gpuExpanded": 3255535,
+            "auxSolved": 533,
+            "emitted": 561
+          }
+        },
+        "2": {
+          "native-cache": {
+            "coverage": 102,
+            "distinct": 272,
+            "qual": 92,
+            "first": 53,
+            "fourth": 4,
+            "restricted1": 479182.7541999998,
+            "restricted4": 640403.4054,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 272
+          },
+          "hybrid-control": {
+            "coverage": 101,
+            "distinct": 230,
+            "qual": 91,
+            "first": 51,
+            "fourth": 3,
+            "restricted1": 505561.6984999998,
+            "restricted4": 640837.277,
+            "solvedGpu": 17,
+            "boundedGpu": 50,
+            "fallback": 0,
+            "gpuExpanded": 51426,
+            "auxSolved": 70,
+            "emitted": 230
+          },
+          "hybrid-both": {
+            "coverage": 102,
+            "distinct": 250,
+            "qual": 94,
+            "first": 57,
+            "fourth": 3,
+            "restricted1": 486812.4612999999,
+            "restricted4": 641157.6087,
+            "solvedGpu": 21,
+            "boundedGpu": 50,
+            "fallback": 4,
+            "gpuExpanded": 50418,
+            "auxSolved": 78,
+            "emitted": 250
+          },
+          "hybrid-credit": {
+            "coverage": 120,
+            "distinct": 388,
+            "qual": 142,
+            "first": 74,
+            "fourth": 11,
+            "restricted1": 443354.3949999999,
+            "restricted4": 625382.2490000001,
+            "solvedGpu": 78,
+            "boundedGpu": 145,
+            "fallback": 7,
+            "gpuExpanded": 161549,
+            "auxSolved": 226,
+            "emitted": 389
+          }
+        },
+        "3": {
+          "native-cache": {
+            "coverage": 48,
+            "distinct": 97,
+            "qual": 38,
+            "first": 28,
+            "fourth": 0,
+            "restricted1": 577340.7023,
+            "restricted4": 645000,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 97
+          },
+          "hybrid-control": {
+            "coverage": 59,
+            "distinct": 122,
+            "qual": 41,
+            "first": 27,
+            "fourth": 1,
+            "restricted1": 586940.5014,
+            "restricted4": 643699.438,
+            "solvedGpu": 11,
+            "boundedGpu": 55,
+            "fallback": 3,
+            "gpuExpanded": 279779,
+            "auxSolved": 70,
+            "emitted": 123
+          },
+          "hybrid-both": {
+            "coverage": 63,
+            "distinct": 141,
+            "qual": 52,
+            "first": 34,
+            "fourth": 2,
+            "restricted1": 570034.9396,
+            "restricted4": 642809.9039,
+            "solvedGpu": 11,
+            "boundedGpu": 60,
+            "fallback": 1,
+            "gpuExpanded": 281356,
+            "auxSolved": 72,
+            "emitted": 141
+          },
+          "hybrid-credit": {
+            "coverage": 65,
+            "distinct": 169,
+            "qual": 57,
+            "first": 37,
+            "fourth": 1,
+            "restricted1": 569464.3009,
+            "restricted4": 643217.9041,
+            "solvedGpu": 17,
+            "boundedGpu": 98,
+            "fallback": 14,
+            "gpuExpanded": 435326,
+            "auxSolved": 127,
+            "emitted": 171
+          }
+        },
+        "4": {
+          "native-cache": {
+            "coverage": 73,
+            "distinct": 297,
+            "qual": 66,
+            "first": 44,
+            "fourth": 1,
+            "restricted1": 527321.5144,
+            "restricted4": 643558.2039,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 297
+          },
+          "hybrid-control": {
+            "coverage": 107,
+            "distinct": 304,
+            "qual": 92,
+            "first": 66,
+            "fourth": 3,
+            "restricted1": 480457.08629999997,
+            "restricted4": 639619.3121,
+            "solvedGpu": 2,
+            "boundedGpu": 170,
+            "fallback": 0,
+            "gpuExpanded": 1502205,
+            "auxSolved": 173,
+            "emitted": 372
+          },
+          "hybrid-both": {
+            "coverage": 108,
+            "distinct": 509,
+            "qual": 141,
+            "first": 80,
+            "fourth": 7,
+            "restricted1": 424408.64379999996,
+            "restricted4": 633965.9712,
+            "solvedGpu": 6,
+            "boundedGpu": 302,
+            "fallback": 0,
+            "gpuExpanded": 1496089,
+            "auxSolved": 308,
+            "emitted": 583
+          },
+          "hybrid-credit": {
+            "coverage": 110,
+            "distinct": 487,
+            "qual": 139,
+            "first": 80,
+            "fourth": 6,
+            "restricted1": 431872.7656999998,
+            "restricted4": 637490.2062,
+            "solvedGpu": 6,
+            "boundedGpu": 288,
+            "fallback": 0,
+            "gpuExpanded": 2054920,
+            "auxSolved": 294,
+            "emitted": 560
+          }
+        },
+        "5": {
+          "native-cache": {
+            "coverage": 71,
+            "distinct": 722,
+            "qual": 102,
+            "first": 42,
+            "fourth": 7,
+            "restricted1": 521013.6349000002,
+            "restricted4": 632093.5467000001,
+            "solvedGpu": 0,
+            "boundedGpu": 0,
+            "fallback": 0,
+            "gpuExpanded": 0,
+            "auxSolved": 0,
+            "emitted": 722
+          },
+          "hybrid-control": {
+            "coverage": 124,
+            "distinct": 995,
+            "qual": 122,
+            "first": 50,
+            "fourth": 12,
+            "restricted1": 516748.7860000001,
+            "restricted4": 620800.4391,
+            "solvedGpu": 394,
+            "boundedGpu": 311,
+            "fallback": 1,
+            "gpuExpanded": 1549993,
+            "auxSolved": 695,
+            "emitted": 1044
+          },
+          "hybrid-both": {
+            "coverage": 120,
+            "distinct": 1336,
+            "qual": 167,
+            "first": 53,
+            "fourth": 13,
+            "restricted1": 495778.4517999999,
+            "restricted4": 615570.9537,
+            "solvedGpu": 558,
+            "boundedGpu": 422,
+            "fallback": 0,
+            "gpuExpanded": 1565923,
+            "auxSolved": 970,
+            "emitted": 1401
+          },
+          "hybrid-credit": {
+            "coverage": 127,
+            "distinct": 1237,
+            "qual": 141,
+            "first": 53,
+            "fourth": 11,
+            "restricted1": 498397.61260000017,
+            "restricted4": 619570.5424,
+            "solvedGpu": 487,
+            "boundedGpu": 388,
+            "fallback": 2,
+            "gpuExpanded": 2265396,
+            "auxSolved": 876,
+            "emitted": 1302
+          }
+        }
+      },
+      "matched": {
+        "native-cache": {
+          "hybrid-control": {
+            "common": 905,
+            "bestEffortRatio": 0.9711749131161932
+          },
+          "hybrid-both": {
+            "common": 918,
+            "bestEffortRatio": 0.8435520585628993
+          },
+          "hybrid-credit": {
+            "common": 930,
+            "bestEffortRatio": 0.8078685868459715
+          }
+        },
+        "hybrid-control": {
+          "native-cache": {
+            "common": 905,
+            "bestEffortRatio": 1.0296806337298356
+          },
+          "hybrid-both": {
+            "common": 1366,
+            "bestEffortRatio": 0.9102702201867098
+          },
+          "hybrid-credit": {
+            "common": 1374,
+            "bestEffortRatio": 0.8315811597320925
+          }
+        },
+        "hybrid-both": {
+          "native-cache": {
+            "common": 918,
+            "bestEffortRatio": 1.1854632916237917
+          },
+          "hybrid-control": {
+            "common": 1366,
+            "bestEffortRatio": 1.0985748822969132
+          },
+          "hybrid-credit": {
+            "common": 1382,
+            "bestEffortRatio": 0.9223440347613739
+          }
+        },
+        "hybrid-credit": {
+          "native-cache": {
+            "common": 930,
+            "bestEffortRatio": 1.2378250822997532
+          },
+          "hybrid-control": {
+            "common": 1374,
+            "bestEffortRatio": 1.2025284463180557
+          },
+          "hybrid-both": {
+            "common": 1382,
+            "bestEffortRatio": 1.0841941426538493
+          }
+        }
+      },
+      "verification": [
+        {
+          "name": "verification",
+          "f": 0,
+          "passed": true,
+          "winning_claims": 11651,
+          "distinct_paths": 2535,
+          "gpu_queries": 93693,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 0,
+          "passed": true,
+          "claims": 3647,
+          "unique_attempts": 2140
+        },
+        {
+          "name": "verification",
+          "f": 1,
+          "passed": true,
+          "winning_claims": 9788,
+          "distinct_paths": 3070,
+          "gpu_queries": 57986,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 1,
+          "passed": true,
+          "claims": 3818,
+          "unique_attempts": 2910
+        },
+        {
+          "name": "verification",
+          "f": 2,
+          "passed": true,
+          "winning_claims": 9706,
+          "distinct_paths": 1297,
+          "gpu_queries": 6132,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 2,
+          "passed": true,
+          "claims": 1591,
+          "unique_attempts": 746
+        },
+        {
+          "name": "verification",
+          "f": 3,
+          "passed": true,
+          "winning_claims": 2507,
+          "distinct_paths": 567,
+          "gpu_queries": 11319,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 3,
+          "passed": true,
+          "claims": 611,
+          "unique_attempts": 389
+        },
+        {
+          "name": "verification",
+          "f": 4,
+          "passed": true,
+          "winning_claims": 7985,
+          "distinct_paths": 1635,
+          "gpu_queries": 27421,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 4,
+          "passed": true,
+          "claims": 1823,
+          "unique_attempts": 1046
+        },
+        {
+          "name": "verification",
+          "f": 5,
+          "passed": true,
+          "winning_claims": 18309,
+          "distinct_paths": 4475,
+          "gpu_queries": 70448,
+          "gpu_deferred_rejected": 0
+        },
+        {
+          "name": "score-verification",
+          "f": 5,
+          "passed": true,
+          "claims": 5557,
+          "unique_attempts": 3709
+        }
+      ]
+    }
+  },
+  "live": {
+    "live": {
+      "cpu-cache": {
+        "overall": {
+          "jobs": 18,
+          "qual": 94,
+          "first": 9,
+          "fourth": 8,
+          "restricted1": 2957.941927777778,
+          "restricted4": 4138.3995166666655,
+          "best": 426.5,
+          "loans": 0,
+          "peakLoans": 0,
+          "donors": 0,
+          "cpuPeak": 2,
+          "replays": 1460,
+          "setup": 231.4111000000048
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 3,
+            "qual": 19,
+            "first": 1,
+            "fourth": 1,
+            "restricted1": 3372.6696999999986,
+            "restricted4": 4150.3388,
+            "best": 150,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 1,
+            "replays": 445,
+            "setup": 275.7164000000048
+          },
+          "0-2": {
+            "jobs": 6,
+            "qual": 35,
+            "first": 2,
+            "fourth": 2,
+            "restricted1": 3467.651383333335,
+            "restricted4": 4320.91845,
+            "best": 68.5,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 2,
+            "replays": 191,
+            "setup": 265.9676999999938
+          },
+          "5-1": {
+            "jobs": 3,
+            "qual": 19,
+            "first": 3,
+            "fourth": 2,
+            "restricted1": 1637.62943333334,
+            "restricted4": 3191.0013999999987,
+            "best": 2440,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 1,
+            "replays": 216,
+            "setup": 185.2373999999836
+          },
+          "5-2": {
+            "jobs": 6,
+            "qual": 21,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 2901.0248333333293,
+            "restricted4": 4423.609999999996,
+            "best": 1331.5,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 2,
+            "replays": 608,
+            "setup": 191.71689999999944
+          }
+        }
+      },
+      "hybrid-control": {
+        "overall": {
+          "jobs": 18,
+          "qual": 284,
+          "first": 13,
+          "fourth": 11,
+          "restricted1": 2000.6802833333334,
+          "restricted4": 2683.100950000001,
+          "best": 1469,
+          "loans": 0,
+          "peakLoans": 0,
+          "donors": 0,
+          "cpuPeak": 2,
+          "replays": 6502,
+          "setup": 671.7492499999862
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 3,
+            "qual": 80,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 520.961566666671,
+            "restricted4": 797.8142666666694,
+            "best": 1469,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 1,
+            "replays": 1983,
+            "setup": 746.5144999999975
+          },
+          "0-2": {
+            "jobs": 6,
+            "qual": 152,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 2701.3000333333307,
+            "restricted4": 2773.6521666666645,
+            "best": 853.5,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 2,
+            "replays": 1622,
+            "setup": 763.3417999999947
+          },
+          "5-1": {
+            "jobs": 3,
+            "qual": 4,
+            "first": 1,
+            "fourth": 1,
+            "restricted1": 3798.1226333333375,
+            "restricted4": 4740.669933333334,
+            "best": 1667,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 1,
+            "replays": 1268,
+            "setup": 585.4490000000224
+          },
+          "5-2": {
+            "jobs": 6,
+            "qual": 48,
+            "first": 6,
+            "fourth": 4,
+            "restricted1": 1141.1987166666659,
+            "restricted4": 2506.4085833333374,
+            "best": 1313,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 2,
+            "replays": 1629,
+            "setup": 596.2163000000292
+          }
+        }
+      },
+      "loan": {
+        "overall": {
+          "jobs": 18,
+          "qual": 1002,
+          "first": 15,
+          "fourth": 13,
+          "restricted1": 1586.5245000000052,
+          "restricted4": 2580.998216666672,
+          "best": 1907,
+          "loans": 11347,
+          "peakLoans": 6,
+          "donors": 0,
+          "cpuPeak": 7,
+          "replays": 13623,
+          "setup": 664.5427500000005
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 3,
+            "qual": 532,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 484.33683333333465,
+            "restricted4": 751.1447333333357,
+            "best": 2085,
+            "loans": 3057,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 3979,
+            "setup": 751.9051
+          },
+          "0-2": {
+            "jobs": 6,
+            "qual": 385,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 2679.3308000000034,
+            "restricted4": 2785.0306500000056,
+            "best": 1120.5,
+            "loans": 2024,
+            "peakLoans": 5,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 2781,
+            "setup": 734.7367999999842
+          },
+          "5-1": {
+            "jobs": 3,
+            "qual": 16,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 1366.5209333333285,
+            "restricted4": 4188.631333333334,
+            "best": 2477,
+            "loans": 3023,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 3369,
+            "setup": 584.3288000000175
+          },
+          "5-2": {
+            "jobs": 6,
+            "qual": 69,
+            "first": 6,
+            "fourth": 4,
+            "restricted1": 1154.8138166666806,
+            "restricted4": 2488.075966666676,
+            "best": 1230.5,
+            "loans": 3243,
+            "peakLoans": 5,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 3494,
+            "setup": 580.2206000000006
+          }
+        }
+      },
+      "parents": {
+        "overall": {
+          "jobs": 18,
+          "qual": 377,
+          "first": 13,
+          "fourth": 11,
+          "restricted1": 2046.033488888885,
+          "restricted4": 2561.610316666664,
+          "best": 1670,
+          "loans": 0,
+          "peakLoans": 0,
+          "donors": 7963,
+          "cpuPeak": 2,
+          "replays": 7429,
+          "setup": 659.4741499999982
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 3,
+            "qual": 129,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 508.2141666666648,
+            "restricted4": 746.8779999999994,
+            "best": 1865,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 748,
+            "cpuPeak": 1,
+            "replays": 1952,
+            "setup": 743.2611000000034
+          },
+          "0-2": {
+            "jobs": 6,
+            "qual": 155,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 2677.239899999998,
+            "restricted4": 2786.222283333334,
+            "best": 1037,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 1091,
+            "cpuPeak": 2,
+            "replays": 1814,
+            "setup": 745.2209999999905
+          },
+          "5-1": {
+            "jobs": 3,
+            "qual": 11,
+            "first": 2,
+            "fourth": 1,
+            "restricted1": 2989.064466666663,
+            "restricted4": 4401.6475333333265,
+            "best": 2602,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 2754,
+            "cpuPeak": 1,
+            "replays": 1474,
+            "setup": 580.1517999999924
+          },
+          "5-2": {
+            "jobs": 6,
+            "qual": 82,
+            "first": 5,
+            "fourth": 4,
+            "restricted1": 1712.2212499999926,
+            "restricted4": 2324.3458999999953,
+            "best": 1228.5,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 3370,
+            "cpuPeak": 2,
+            "replays": 2189,
+            "setup": 584.0074000000022
+          }
+        }
+      },
+      "combined": {
+        "overall": {
+          "jobs": 18,
+          "qual": 1124,
+          "first": 15,
+          "fourth": 14,
+          "restricted1": 1511.6979722222247,
+          "restricted4": 2571.3745944444436,
+          "best": 2058,
+          "loans": 14202,
+          "peakLoans": 6,
+          "donors": 0,
+          "cpuPeak": 7,
+          "replays": 14638,
+          "setup": 657.4651999999842
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 3,
+            "qual": 547,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 476.4949666666641,
+            "restricted4": 715.4524999999982,
+            "best": 2555,
+            "loans": 3904,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 4072,
+            "setup": 734.7137000000002
+          },
+          "0-2": {
+            "jobs": 6,
+            "qual": 453,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 2679.673833333332,
+            "restricted4": 2771.175866666667,
+            "best": 901.5,
+            "loans": 2078,
+            "peakLoans": 5,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 3091,
+            "setup": 739.7396000000008
+          },
+          "5-1": {
+            "jobs": 3,
+            "qual": 16,
+            "first": 3,
+            "fourth": 2,
+            "restricted1": 1849.4157999999977,
+            "restricted4": 4467.310333333337,
+            "best": 3379,
+            "loans": 3671,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 3474,
+            "setup": 564.8166999999958
+          },
+          "5-2": {
+            "jobs": 6,
+            "qual": 108,
+            "first": 6,
+            "fourth": 6,
+            "restricted1": 692.4647000000114,
+            "restricted4": 2351.566499999996,
+            "best": 1418,
+            "loans": 4549,
+            "peakLoans": 5,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 4001,
+            "setup": 581.8746000000392
+          }
+        }
+      }
+    },
+    "live-cold": {
+      "cpu-cache": {
+        "overall": {
+          "jobs": 4,
+          "qual": 20,
+          "first": 3,
+          "fourth": 2,
+          "restricted1": 2452.5072,
+          "restricted4": 4594.989750000002,
+          "best": 1541,
+          "loans": 0,
+          "peakLoans": 0,
+          "donors": 0,
+          "cpuPeak": 1,
+          "replays": 709,
+          "setup": 225.92764999999963
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 2,
+            "qual": 13,
+            "first": 1,
+            "fourth": 1,
+            "restricted1": 2687.1188500000007,
+            "restricted4": 4392.56515,
+            "best": 362.5,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 1,
+            "replays": 546,
+            "setup": 274.4563999999997
+          },
+          "5-1": {
+            "jobs": 2,
+            "qual": 7,
+            "first": 2,
+            "fourth": 1,
+            "restricted1": 2217.8955499999993,
+            "restricted4": 4797.414350000003,
+            "best": 2709,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 1,
+            "replays": 163,
+            "setup": 190.76434999999947
+          }
+        }
+      },
+      "combined": {
+        "overall": {
+          "jobs": 4,
+          "qual": 299,
+          "first": 4,
+          "fourth": 4,
+          "restricted1": 1462.9764750000004,
+          "restricted4": 3100.0323250000006,
+          "best": 2382,
+          "loans": 4465,
+          "peakLoans": 6,
+          "donors": 0,
+          "cpuPeak": 7,
+          "replays": 4500,
+          "setup": 597.3254999999999
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 2,
+            "qual": 289,
+            "first": 2,
+            "fourth": 2,
+            "restricted1": 1059.0820999999996,
+            "restricted4": 1990.37165,
+            "best": 1886.5,
+            "loans": 2234,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 2464,
+            "setup": 679.7392999999993
+          },
+          "5-1": {
+            "jobs": 2,
+            "qual": 10,
+            "first": 2,
+            "fourth": 2,
+            "restricted1": 1866.8708500000012,
+            "restricted4": 4209.693000000001,
+            "best": 2879.5,
+            "loans": 2231,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 2036,
+            "setup": 526.5322500000002
+          }
+        }
+      }
+    },
+    "live-saturated": {
+      "cpu-saturated": {
+        "overall": {
+          "jobs": 18,
+          "qual": 252,
+          "first": 12,
+          "fourth": 12,
+          "restricted1": 2254.101138888889,
+          "restricted4": 2958.9930888888875,
+          "best": 2085,
+          "loans": 0,
+          "peakLoans": 0,
+          "donors": 0,
+          "cpuPeak": 9,
+          "replays": 4740,
+          "setup": 227.80979999999545
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 3,
+            "qual": 87,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 659.8612000000008,
+            "restricted4": 1064.594666666667,
+            "best": 2062,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 9,
+            "replays": 1076,
+            "setup": 268.1231000000007
+          },
+          "0-2": {
+            "jobs": 6,
+            "qual": 77,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 2829.752900000001,
+            "restricted4": 3253.9939166666677,
+            "best": 1032,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 9,
+            "replays": 543,
+            "setup": 263.6671999999962
+          },
+          "5-1": {
+            "jobs": 3,
+            "qual": 45,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 764.633799999996,
+            "restricted4": 2501.3445666666616,
+            "best": 2565,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 9,
+            "replays": 1688,
+            "setup": 192.4701000000059
+          },
+          "5-2": {
+            "jobs": 6,
+            "qual": 43,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 3220.303016666667,
+            "restricted4": 3840.0157333333314,
+            "best": 1175,
+            "loans": 0,
+            "peakLoans": 0,
+            "donors": 0,
+            "cpuPeak": 9,
+            "replays": 1433,
+            "setup": 185.1591999999946
+          }
+        }
+      },
+      "combined": {
+        "overall": {
+          "jobs": 18,
+          "qual": 1148,
+          "first": 16,
+          "fourth": 13,
+          "restricted1": 1466.7587333333342,
+          "restricted4": 2525.860638888888,
+          "best": 1871,
+          "loans": 14250,
+          "peakLoans": 6,
+          "donors": 0,
+          "cpuPeak": 7,
+          "replays": 14684,
+          "setup": 663.6473500000029
+        },
+        "separate": {
+          "0-1": {
+            "jobs": 3,
+            "qual": 569,
+            "first": 3,
+            "fourth": 3,
+            "restricted1": 438.88996666666634,
+            "restricted4": 737.9569666666666,
+            "best": 2593,
+            "loans": 3902,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 4146,
+            "setup": 778.8223999999991
+          },
+          "0-2": {
+            "jobs": 6,
+            "qual": 453,
+            "first": 4,
+            "fourth": 3,
+            "restricted1": 2334.152433333335,
+            "restricted4": 2751.8595333333337,
+            "best": 1133,
+            "loans": 2068,
+            "peakLoans": 5,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 2951,
+            "setup": 747.8205999999991
+          },
+          "5-1": {
+            "jobs": 3,
+            "qual": 10,
+            "first": 3,
+            "fourth": 1,
+            "restricted1": 2146.955599999996,
+            "restricted4": 4532.896966666667,
+            "best": 2042,
+            "loans": 3722,
+            "peakLoans": 6,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 3489,
+            "setup": 568.2520999999979
+          },
+          "5-2": {
+            "jobs": 6,
+            "qual": 116,
+            "first": 6,
+            "fourth": 6,
+            "restricted1": 773.2009833333359,
+            "restricted4": 2190.2954166666627,
+            "best": 1465,
+            "loans": 4558,
+            "peakLoans": 5,
+            "donors": 0,
+            "cpuPeak": 7,
+            "replays": 4098,
+            "setup": 583.517599999992
+          }
+        }
+      }
+    }
+  },
+  "pools": [
+    {
+      "f": 0,
+      "mode": "hybrid-both",
+      "role": "gpu",
+      "slots": 64,
+      "nodes": 4096,
+      "words": 56,
+      "count": 7304
+    },
+    {
+      "f": 0,
+      "mode": "hybrid-both",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 56,
+      "count": 416
+    },
+    {
+      "f": 0,
+      "mode": "hybrid-credit",
+      "role": "gpu",
+      "slots": 128,
+      "nodes": 4096,
+      "words": 56,
+      "count": 7655
+    },
+    {
+      "f": 0,
+      "mode": "hybrid-credit",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 56,
+      "count": 377
+    },
+    {
+      "f": 1,
+      "mode": "hybrid-both",
+      "role": "gpu",
+      "slots": 64,
+      "nodes": 4096,
+      "words": 64,
+      "count": 9760
+    },
+    {
+      "f": 1,
+      "mode": "hybrid-both",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 64,
+      "count": 682
+    },
+    {
+      "f": 1,
+      "mode": "hybrid-credit",
+      "role": "gpu",
+      "slots": 128,
+      "nodes": 4096,
+      "words": 64,
+      "count": 8986
+    },
+    {
+      "f": 1,
+      "mode": "hybrid-credit",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 64,
+      "count": 530
+    },
+    {
+      "f": 2,
+      "mode": "hybrid-both",
+      "role": "gpu",
+      "slots": 8,
+      "nodes": 4096,
+      "words": 424,
+      "count": 170
+    },
+    {
+      "f": 2,
+      "mode": "hybrid-both",
+      "role": "score",
+      "slots": 8,
+      "nodes": 4096,
+      "words": 424,
+      "count": 78
+    },
+    {
+      "f": 2,
+      "mode": "hybrid-credit",
+      "role": "gpu",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 424,
+      "count": 617
+    },
+    {
+      "f": 2,
+      "mode": "hybrid-credit",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 424,
+      "count": 219
+    },
+    {
+      "f": 3,
+      "mode": "hybrid-both",
+      "role": "gpu",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 62,
+      "count": 1508
+    },
+    {
+      "f": 3,
+      "mode": "hybrid-both",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 62,
+      "count": 81
+    },
+    {
+      "f": 3,
+      "mode": "hybrid-credit",
+      "role": "gpu",
+      "slots": 128,
+      "nodes": 4096,
+      "words": 62,
+      "count": 2145
+    },
+    {
+      "f": 3,
+      "mode": "hybrid-credit",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 62,
+      "count": 140
+    },
+    {
+      "f": 4,
+      "mode": "hybrid-both",
+      "role": "gpu",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 85,
+      "count": 3740
+    },
+    {
+      "f": 4,
+      "mode": "hybrid-both",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 85,
+      "count": 308
+    },
+    {
+      "f": 4,
+      "mode": "hybrid-credit",
+      "role": "gpu",
+      "slots": 128,
+      "nodes": 4096,
+      "words": 85,
+      "count": 5118
+    },
+    {
+      "f": 4,
+      "mode": "hybrid-credit",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 85,
+      "count": 269
+    },
+    {
+      "f": 5,
+      "mode": "hybrid-both",
+      "role": "gpu",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 80,
+      "count": 9002
+    },
+    {
+      "f": 5,
+      "mode": "hybrid-both",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 80,
+      "count": 966
+    },
+    {
+      "f": 5,
+      "mode": "hybrid-credit",
+      "role": "gpu",
+      "slots": 128,
+      "nodes": 4096,
+      "words": 80,
+      "count": 14392
+    },
+    {
+      "f": 5,
+      "mode": "hybrid-credit",
+      "role": "score",
+      "slots": 32,
+      "nodes": 4096,
+      "words": 80,
+      "count": 875
+    }
+  ]
+}

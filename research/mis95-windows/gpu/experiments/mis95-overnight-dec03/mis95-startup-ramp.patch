@@ -1,0 +1,45 @@
+--- a/desktop/mis/backend/mis/live-generation.cjs
++++ b/desktop/mis/backend/mis/live-generation.cjs
+@@ -10,7 +10,9 @@
+  async initialize(source){const r=await super.initialize(source);this.gpuReady.then(i=>{this.gpuAvailable=i.available;this.kick();});return r;}
+  emit(job,event){this.onEvent?.({owner:job.owner,...event,jobId:job.originalId,revision:job.msg.revision,generationEpoch:job.msg.generationEpoch});}
+  assign(owner,messages){assert(!this.closing&&typeof owner==='string'&&owner.length<=128&&Array.isArray(messages)&&messages.length<=1024);const copy=structuredClone(messages);const change=this.edits.then(()=>this.edit(owner,copy));this.edits=change.catch(()=>{});return change;}
+- async edit(owner,messages){assert(!this.closed);const ids=new Set(),next=[];
++ async edit(owner,messages){assert(!this.closed);
++  const wasIdle = this.entries.size === 0;
++  const ids=new Set(),next=[];
+   // Validate replacements completely before changing any existing assignment.
+   for(const m of messages){assert((typeof m.jobId==='string'&&m.jobId.length<=128||Number.isSafeInteger(m.jobId))&&!ids.has(m.jobId),'Unique live job identity');ids.add(m.jobId);const id=JSON.stringify([owner,typeof m.jobId,m.jobId]),old=this.entries.get(id);
+    if(old&&old.msg.revision===m.revision&&old.msg.generationEpoch===m.generationEpoch){next.push(old);continue;}
+@@ -20,6 +22,14 @@
+   const retain=new Set(next),removed=[...this.entries.values()].filter(j=>j.owner===owner&&!retain.has(j));
+   for(const j of removed){this.entries.delete(j.msg.id);this.lastStats.delete(j.msg.id);j.controller.abort();}
+   await Promise.allSettled(removed.flatMap(j=>[...j.tasks]));for(const j of next)this.entries.set(j.msg.id,j);
++  if (!this.entries.size || next.some(job => job.msg.parents==='elite')) {
++    clearTimeout(this.gpuStartupTimer);
++    this.gpuStartupUntil = 0;
++  } else if (wasIdle && this.useGpu && next.some(job => job.base.w*job.base.h <= 512)) {
++    this.gpuStartupUntil = performance.now() + 250;
++    this.gpuStartupTimer = setTimeout(() => this.kick(), 250);
++    this.gpuStartupTimer.unref();
++  }
+   this.rebalance();this.kick();return {jobs:next.length,total:this.entries.size};
+  }
+  rebalance(){this.jobs=[...this.entries.values()];const count=this.jobs.length,perGpu=count?Math.max(1,Math.floor(this.auxStreams/count)):0,totalGpu=count*perGpu;this.contexts={cpu:[],gpu:[]};
+@@ -36,7 +46,7 @@
+  }
+  kick(){if(this.pumpQueued||this.closed)return;this.pumpQueued=true;setImmediate(()=>{this.pumpQueued=false;this.pump();});}
+  pump(){if(this.closed)return;for(const role of ['cpu',...(this.gpuAvailable?['gpu']:[])]){
+-  const list=this.contexts[role],limit=role==='cpu'?this.workers:512;if(!list.length)continue;
++  const list=this.contexts[role],limit=role==='cpu'?this.workers:(performance.now()<this.gpuStartupUntil?32:512);if(!list.length)continue;
+   while(this.active[role].size<limit){let chosen;for(let k=0;k<list.length;k++){const c=list[this.cursor[role]++%list.length];if(!c.busy&&!this.stopped(c.job)&&(role==='cpu'||c.job.baseline)){chosen=c;break;}}if(!chosen)break;
+    const c=chosen;c.busy=true;const task=(async()=>{const gen=await this.context(c);if(!gen||this.stopped(c.job))return;this.accept(c,await gen.step());c.steps++;
+     const now=performance.now();if(now-(this.lastStats.get(c.job.msg.id)||0)>250){this.lastStats.set(c.job.msg.id,now);this.emitStats(c.job);}
+@@ -47,6 +57,6 @@
+  mergeStats(target,source){for(const[k,v]of Object.entries(source))if(typeof v==='number')target[k]=k==='budgetMs'?Math.max(target[k]||0,v):(target[k]||0)+v;}
+  archive(job,c){if(c.archived||!c.gen)return;c.archived=true;this.mergeStats(job.retiredStats??={},c.gen.stats());this.mergeStats(job.retiredProfile??={},c.gen.profile());}
+  emitStats(job){const stats={...job.retiredStats},profile={...job.retiredProfile};let exhausted=true;for(const c of job.contexts){if(!c.gen)continue;this.mergeStats(stats,c.gen.stats());this.mergeStats(profile,c.gen.profile());exhausted&&=c.gen.exhausted();}this.emit(job,{type:'stats',stats,profile,arms:job.contexts[0]?.gen?.arms()||[],transforms:job.contexts[0]?.gen?.transforms()||[],exhausted});}
+- close(){if(this.closing)return this.closing;this.closing=(async()=>{await this.edits;for(const j of this.entries.values())j.controller.abort();this.controller.abort();await Promise.allSettled([...this.active.cpu,...this.active.gpu]);await super.close();this.entries.clear();this.contexts={cpu:[],gpu:[]};})();return this.closing;}
++ close(){if(this.closing)return this.closing;this.closing=(async()=>{await this.edits;clearTimeout(this.gpuStartupTimer);for(const j of this.entries.values())j.controller.abort();this.controller.abort();await Promise.allSettled([...this.active.cpu,...this.active.gpu]);await super.close();this.entries.clear();this.contexts={cpu:[],gpu:[]};})();return this.closing;}
+ }
+ module.exports={LiveGeneration};

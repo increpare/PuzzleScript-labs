@@ -1,0 +1,84 @@
+(Shuffle movers / move)
+(slide the player and movable objects around)
+choose 12 [ PlayerL | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerL ]
+or [ PlayerR | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerR ]
+or [ PlayerS | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerS ]
+or [ PlayerRH | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerRH ]
+or [ PlayerLH | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerLH ]
+or [ WallUD | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallUD ]
+or [ WallRL | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallRL ]
+or [ WallR | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallR ]
+or [ WallL | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallL ]
+or [ WallM | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallM ]
+or [ Wallsolo | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | Wallsolo ]
+or [ WallU | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallU ]
+or [ WallD | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallD ]
+or [ H_step | no H_pickup no H_drop no H_grav no H_step ] -> [ | H_step ]
+or [ Crate | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | Crate ]
+or [ Heldcrate | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | Heldcrate ]
+or [ H_pickup | no H_pickup no H_drop no H_grav no H_step ] -> [ | H_pickup ]
+
+(Add/remove Door / walls-22)
+(randomly remove or add Door)
+choose 8 option 0.4 [ Door ] -> [ ]
+or option 0.6 [ no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ Door ]
+
+(Add/remove Shadowcrate / walls-23)
+(randomly remove or add Shadowcrate)
+choose 8 option 0.4 [ Shadowcrate ] -> [ ]
+or option 0.6 [ no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ Shadowcrate ]
+
+(Add/remove ShadowDoor / walls-24)
+(randomly remove or add ShadowDoor)
+choose 8 option 0.4 [ ShadowDoor ] -> [ ]
+or option 0.6 [ no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ ShadowDoor ]
+
+(Add/remove H_drop / walls-26)
+(randomly remove or add H_drop)
+choose 8 option 0.4 [ H_drop ] -> [ ]
+or option 0.6 [ no H_pickup no H_drop no H_grav no H_step no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ H_drop ]
+
+(Add/remove H_grav / walls-27)
+(randomly remove or add H_grav)
+choose 8 option 0.4 [ H_grav ] -> [ ]
+or option 0.6 [ no H_pickup no H_drop no H_grav no H_step no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ H_grav ]
+
+(A bit of everything / mix)
+(slide the player and movable objects around)
+choose 6 [ PlayerL | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerL ]
+or [ PlayerR | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerR ]
+or [ PlayerS | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerS ]
+or [ PlayerRH | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerRH ]
+or [ PlayerLH | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | PlayerLH ]
+or [ WallUD | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallUD ]
+or [ WallRL | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallRL ]
+or [ WallR | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallR ]
+or [ WallL | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallL ]
+or [ WallM | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallM ]
+or [ Wallsolo | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | Wallsolo ]
+or [ WallU | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallU ]
+or [ WallD | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | WallD ]
+or [ H_step | no H_pickup no H_drop no H_grav no H_step ] -> [ | H_step ]
+or [ Crate | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | Crate ]
+or [ Heldcrate | no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ | Heldcrate ]
+or [ H_pickup | no H_pickup no H_drop no H_grav no H_step ] -> [ | H_pickup ]
+
+(randomly remove or add Door)
+choose 4 option 0.4 [ Door ] -> [ ]
+or option 0.6 [ no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ Door ]
+
+(randomly remove or add Shadowcrate)
+choose 4 option 0.4 [ Shadowcrate ] -> [ ]
+or option 0.6 [ no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ Shadowcrate ]
+
+(randomly remove or add ShadowDoor)
+choose 4 option 0.4 [ ShadowDoor ] -> [ ]
+or option 0.6 [ no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ ShadowDoor ]
+
+(randomly remove or add H_drop)
+choose 4 option 0.4 [ H_drop ] -> [ ]
+or option 0.6 [ no H_pickup no H_drop no H_grav no H_step no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ H_drop ]
+
+(randomly remove or add H_grav)
+choose 4 option 0.4 [ H_grav ] -> [ ]
+or option 0.6 [ no H_pickup no H_drop no H_grav no H_step no PlayerL no PlayerR no PlayerS no PlayerRH no PlayerLH no Crate no WallUD no WallRL no WallR no WallL no WallM no Wallsolo no WallU no WallD no Heldcrate no Door no Shadowcrate no ShadowDoor ] -> [ H_grav ]

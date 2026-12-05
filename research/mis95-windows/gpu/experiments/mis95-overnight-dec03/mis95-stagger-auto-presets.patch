@@ -1,0 +1,17 @@
+--- a/desktop/mis/backend/mis/fair-generation.cjs
++++ b/desktop/mis/backend/mis/fair-generation.cjs
+@@ -11,7 +11,13 @@
+   const signal=this.signalFor(c.job);let abort;const cancelled=new Promise(resolve=>{abort=()=>resolve(null);signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();});
+   let baseline;try{baseline=await Promise.race([c.job.baselineReady,cancelled]);}finally{signal.removeEventListener('abort',abort);}if(!baseline)return null;
+   const msg=c.job.msg;
+-  c.gen=this.adapted.generator.create({...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs.length>1?c.job.programs:null,
++  // Each Auto preset gets early samples while the GPU replicas warm up.
++  let programs = c.job.programs;
++  if (programs.length > 1) {
++    const offset = (c.index - 1 + (msg.seed >>> 0) % programs.length) % programs.length;
++    if (offset) programs = programs.slice(offset).concat(programs.slice(0, offset));
++  }
++  c.gen=this.adapted.generator.create({...msg,model:this.model,base:c.job.base,program:programs[0].program,programs:programs.length>1?programs:null,
+    backend:{assess:(board,options)=>{if(this.observeScoringState){const s=c.gen.scoringState(),t=this.thresholdStats;t.requests++;t.privateEliteFull+=+s.eliteFull;t.localShortlistFull+=+s.localFull;t.globalShortlistFull+=+(c.job.top.length>=(c.job.msg.keep||8));t.eliteCounts[Math.min(16,s.eliteCount)]++;t.localFloorBins[s.localFloor?Math.min(31,1+Math.floor(Math.log2(s.localFloor))):0]++;}return this.stopped(c.job)?Promise.resolve(stopped()):this.auxiliary(c.job,board,options,c.index);},solve:()=>{throw Error('GPU discovery cannot provide shortest-path proofs');}},
+    gate:this.analysis.gate(this.model,c.job.certificate),...baseline,seed:c.seed,frozen:msg.frozen?Uint8Array.from(msg.frozen):null,maxSeen:c.maxSeen,shard:msg.shardCount>1?{index:msg.shardIndex,count:msg.shardCount}:null});return c.gen;
+  }

@@ -1,0 +1,201 @@
+diff --git a/desktop/mis/backend/mis/fair-generation.cjs b/desktop/mis/backend/mis/fair-generation.cjs
+--- a/desktop/mis/backend/mis/fair-generation.cjs
++++ b/desktop/mis/backend/mis/fair-generation.cjs
+@@ -4,14 +4,19 @@
+ class FairGeneration extends GenerationSession {
+  constructor(options){super(options);this.boundedDiscovery=options.boundedDiscovery===true;this.observeScoringState=options.observeScoringState===true;this.thresholdStats={requests:0,privateEliteFull:0,localShortlistFull:0,globalShortlistFull:0,eliteCounts:Array(17).fill(0),localFloorBins:Array(32).fill(0)};this.broker=new FairBroker({slots:this.scoreWorkers,uncoveredBurst:options.uncoveredBurst||8});this.assessmentCache=new Map();this.assessmentBytes=0;
+   if(this.boundedDiscovery)this.discoveryCache=new DiscoveryCache();
+-  if(this.boundedDiscovery||options.observeScoringState)this.adapted=loadAsyncGenerator(path.join(this.engine,'src/js/mis/mis_generator.js'),this.core,performance,{boundedDiscovery:this.boundedDiscovery,observeScoringState:options.observeScoringState===true});
++  if(this.boundedDiscovery||options.observeScoringState)this.adapted=loadAsyncGenerator(path.join(this.engine,'src/js/mis/mis_generator.js'),this.core,performance,{sharedParents:['best','diverse'].includes(process.env.MIS95_PARENT_ARCHIVE),boundedDiscovery:this.boundedDiscovery,observeScoringState:options.observeScoringState===true});
+  }
+  async context(c){
+   if(c.role==='cpu'||c.gen)return super.context(c);
+   const signal=this.signalFor(c.job);let abort;const cancelled=new Promise(resolve=>{abort=()=>resolve(null);signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();});
+   let baseline;try{baseline=await Promise.race([c.job.baselineReady,cancelled]);}finally{signal.removeEventListener('abort',abort);}if(!baseline)return null;
+   const msg=c.job.msg;
+-  c.gen=this.adapted.generator.create({...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs.length>1?c.job.programs:null,
++  let parentArchive;
++  if(msg.parents==='elite' && ['best','diverse'].includes(process.env.MIS95_PARENT_ARCHIVE)){
++   const {ParentArchive}=require('./parent-archive.cjs');
++   parentArchive=c.job.parentArchive??=new ParentArchive(c.job.base,process.env.MIS95_PARENT_ARCHIVE,msg.frozen);
++  }
++  c.gen=this.adapted.generator.create({...msg,parentArchive,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs.length>1?c.job.programs:null,
+    backend:{assess:(board,options)=>{if(this.observeScoringState){const s=c.gen.scoringState(),t=this.thresholdStats;t.requests++;t.privateEliteFull+=+s.eliteFull;t.localShortlistFull+=+s.localFull;t.globalShortlistFull+=+(c.job.top.length>=(c.job.msg.keep||8));t.eliteCounts[Math.min(16,s.eliteCount)]++;t.localFloorBins[s.localFloor?Math.min(31,1+Math.floor(Math.log2(s.localFloor))):0]++;}return this.stopped(c.job)?Promise.resolve(stopped()):this.auxiliary(c.job,board,options,c.index);},solve:()=>{throw Error('GPU discovery cannot provide shortest-path proofs');}},
+    gate:this.analysis.gate(this.model,c.job.certificate),...baseline,seed:c.seed,frozen:msg.frozen?Uint8Array.from(msg.frozen):null,maxSeen:c.maxSeen,shard:msg.shardCount>1?{index:msg.shardIndex,count:msg.shardCount}:null});return c.gen;
+  }
+diff --git a/desktop/mis/backend/mis/gpu-assistant.cjs b/desktop/mis/backend/mis/gpu-assistant.cjs
+--- a/desktop/mis/backend/mis/gpu-assistant.cjs
++++ b/desktop/mis/backend/mis/gpu-assistant.cjs
+@@ -17,6 +17,9 @@
+  async initialize(source){assert(!this.initializing&&!this.prepared&&!this.closed);this.initializing=true;const start=performance.now();try{
+   this.prepared=await this.engine.request({op:'compile',source});this.gpuModel=await this.compiler.request({op:'compile',source:this.prepared.source});
+   const map=new Map(this.gpuModel.objects.filter(Boolean).map(o=>[o.name,o]));this.objectMap=this.prepared.solver.objects.map(o=>{if(!o)return -1;const target=map.get(o.name);assert(target&&target.layer>=0,'Canonical GPU object mapping: '+o.name);return target.id;});
++  if (process.env.MIS95_LOCAL_GPU_PROJECTION === '1') {
++    this.projectBoard = require('./gpu-board-projection.cjs').makeProjector(this.prepared, this.objectMap, this.gpuModel.stride);
++  }
+   assert.equal(this.prepared.solver.layerCount,this.gpuModel.layerCount,'Canonical layer tables differ');
+   this.configuration=await this.request({op:'configure',mode:'cuda',parents_per_job:16,gpu_contexts:this.contexts,batch:this.capacity,nodes_per_query:4096,root_count_slots:true,search_mode:'greedy',device_mb:this.deviceMb,key_mb:this.keyMb,waves:4});
+   assert(this.configuration.device.hardware&&this.configuration.device.backend==='CUDA','Hardware CUDA execution required');this.initialized=true;
+@@ -48,9 +51,18 @@
+  }
+  finish(j,error,result){clearTimeout(j.timer);j.signal?.removeEventListener('abort',j.abort);this.active.delete(j);this.retainedBytes-=j.bytes;error?j.reject(error):j.resolve(result);queueMicrotask(()=>this.pump());}
+  async run(j){let lease;const timing={};try{
++  let objects;
++  if (this.projectBoard) {
++    const start = performance.now();
++    objects = this.projectBoard(j.board);
++    timing.project_ms = performance.now() - start;
++    this.stats.localProjections = (this.stats.localProjections || 0) + 1;
++    if (this.stopped(j)) return this.unknown(j,'cancelled_or_deadline');
++  } else {
+   const t=performance.now(),projected=await this.engine.request({op:'project',revision:this.prepared.revision,board:j.board});timing.project_ms=performance.now()-t;if(this.stopped(j))return this.unknown(j,'cancelled_or_deadline');
+-  const objects=Array(j.board.w*j.board.h*this.gpuModel.stride).fill(0),stride=this.prepared.solver.stride;
++  const stride=this.prepared.solver.stride;objects=Array(j.board.w*j.board.h*this.gpuModel.stride).fill(0);
+   for(let tile=0;tile<j.board.w*j.board.h;tile++)for(let word=0;word<stride;word++){let bits=projected.cells[tile*stride+word]>>>0;while(bits){const bit=31-Math.clz32(bits&-bits),mapped=this.objectMap[word*32+bit];assert(Number.isInteger(mapped)&&mapped>=0,'Missing GPU object provenance');const at=tile*this.gpuModel.stride+(mapped>>>5);objects[at]=(objects[at]|(1<<(mapped&31)))>>>0;bits=(bits&(bits-1))>>>0;}}
++  }
+   const prepare=performance.now(),group=await this.shape(j.board.w,j.board.h);if(this.stopped(j))return this.unknown(j,'cancelled_or_deadline');lease=await this.cache.acquire(group,()=>this.stopped(j));timing.prepare_ms=performance.now()-prepare;if(!lease||this.stopped(j))return this.unknown(j,'cancelled_or_deadline');
+   j.query='mis-'+(++this.serial);const submitted=performance.now();this.stats.submitted++;
+   const r=await this.client.submit({query:j.query,handle:lease.handle,root_index:0,objects,strategy:'greedy',executor:'cuda',max_expanded:j.maxExpanded,max_states:1000000,timeout_ms:Math.max(1,Math.floor(j.deadline-submitted))});j.query=null;
+diff --git a/desktop/mis/backend/mis/gpu-board-projection.cjs b/desktop/mis/backend/mis/gpu-board-projection.cjs
+new file mode 100644
+--- /dev/null
++++ b/desktop/mis/backend/mis/gpu-board-projection.cjs
+@@ -0,0 +1,46 @@
++'use strict';
++const assert = require('node:assert/strict');
++
++// Compose the original -> MIS solver -> CUDA object maps once per compilation.
++// The worker path combines aliases with bitwise OR and omits removed objects.
++function makeProjector(prepared, objectMap, gpuStride) {
++  const { original, idMap } = prepared;
++  const mappings = original.objects.map((object, id) => {
++    if (!object || object.layer < 0) return null;
++    const solverId = idMap[id];
++    assert(Number.isInteger(solverId), 'Missing MIS object provenance');
++    const gpuId = solverId < 0 ? -1 : objectMap[solverId];
++    assert(solverId < 0 || (Number.isInteger(gpuId) && gpuId >= 0 && gpuId < 32 * gpuStride),
++      'Missing GPU object provenance');
++    return { layer: object.layer, word: gpuId < 0 ? -1 : gpuId >>> 5, mask: 1 << (gpuId & 31) };
++  });
++  return function project(board) {
++    const { w, h, cells } = board;
++    assert(Number.isInteger(w) && w > 0 && Number.isInteger(h) && h > 0 && w * h <= 512,
++      'GPU board capacity512 cells');
++    assert((Array.isArray(cells) || ArrayBuffer.isView(cells)) && cells.length === w * h * original.stride,
++      'MIS board stride');
++    const objects = Array(w * h * gpuStride).fill(0);
++    const lastTile = new Int32Array(original.layerCount);
++    for (let tile = 0; tile < w * h; tile++) {
++      for (let word = 0; word < original.stride; word++) {
++        const value = cells[tile * original.stride + word];
++        assert(Number.isInteger(value) && value >= -2147483648 && value <= 0xffffffff, 'MIS object word');
++        let bits = value >>> 0;
++        while (bits) {
++          const entry = mappings[word * 32 + 31 - Math.clz32(bits & -bits)];
++          assert(entry, 'MIS unknown object bit');
++          assert(lastTile[entry.layer] !== tile + 1, 'MIS multiple objects in one collision layer');
++          lastTile[entry.layer] = tile + 1;
++          if (entry.word >= 0) {
++            const index = tile * gpuStride + entry.word;
++            objects[index] = (objects[index] | entry.mask) >>> 0;
++          }
++          bits = (bits & (bits - 1)) >>> 0;
++        }
++      }
++    }
++    return objects;
++  };
++}
++module.exports = { makeProjector };
+diff --git a/desktop/mis/backend/mis/live-generation.cjs b/desktop/mis/backend/mis/live-generation.cjs
+--- a/desktop/mis/backend/mis/live-generation.cjs
++++ b/desktop/mis/backend/mis/live-generation.cjs
+@@ -5,7 +5,10 @@
+ const {GpuGeneration:GenerationSession}=require('./gpu-generation.cjs');
+ class LiveGeneration extends GenerationSession {
+  constructor(options){super(options);this.entries=new Map();this.version=0;this.cursor={cpu:0,gpu:0};this.active={cpu:new Set(),gpu:new Set()};this.edits=Promise.resolve();this.deadline=Infinity;this.began=performance.now();this.onEvent=options.onEvent;this.lastStats=new Map();this.controller=new AbortController();setMaxListeners(2048,this.controller.signal);
+-  this.onCandidate=row=>{const job=this.entries.get(row.jobId);if(job&&!this.stopped(job))this.emit(job,{type:'candidate',board:row.board,result:row.result,role:row.role});};
++  this.onCandidate=row=>{const job=this.entries.get(row.jobId);if(job&&!this.stopped(job)){
++   job.parentArchive?.observe(row.board,row.result,row.key);
++   this.emit(job,{type:'candidate',board:row.board,result:row.result,role:row.role});
++  }};
+  }
+  async initialize(source){const r=await super.initialize(source);this.gpuReady.then(i=>{this.gpuAvailable=i.available;this.kick();});return r;}
+  emit(job,event){this.onEvent?.({owner:job.owner,...event,jobId:job.originalId,revision:job.msg.revision,generationEpoch:job.msg.generationEpoch});}
+diff --git a/desktop/mis/backend/mis/parent-archive.cjs b/desktop/mis/backend/mis/parent-archive.cjs
+new file mode 100644
+--- /dev/null
++++ b/desktop/mis/backend/mis/parent-archive.cjs
+@@ -0,0 +1,61 @@
++'use strict';
++const assert = require('node:assert/strict');
++
++// One archive belongs to one live assignment and dies with that revision.
++// Both policies retain at most 16 boards (and at most 64 KiB of cell words).
++class ParentArchive {
++  constructor(base, mode, frozen) {
++    assert(mode === 'best' || mode === 'diverse');
++    this.base = base;
++    this.mode = mode;
++    this.frozen = frozen;
++    this.stride = base.cells.length / (base.w * base.h);
++    this.capacity = Math.min(16, Math.floor(65536 / (base.cells.length * 4)));
++    this.entries = new Map();
++    this.promotions = 0;
++    this.draws = 0;
++  }
++  observe(board, result, key) {
++    if (!this.capacity || !result.validated_original || !result.refined || result.status !== 'solved' ||
++        board.w !== this.base.w || board.h !== this.base.h || board.cells.length !== this.base.cells.length) return;
++    const effort = result.effort;
++    let slot = key;
++    let changed = 0;
++    // Frozen cells must still equal the author's seed on every migrated parent.
++    for (let tile = 0; tile < board.w * board.h; tile++) {
++      for (let word = 0; word < this.stride; word++) {
++        const i = tile * this.stride + word;
++        if ((board.cells[i] | 0) === (this.base.cells[i] | 0)) continue;
++        if (this.frozen?.[tile]) return;
++        changed++;
++        break;
++      }
++    }
++    if (!changed) return;
++    if (this.mode === 'diverse') {
++      const edits = changed < 3 ? 0 : changed < 6 ? 1 : changed < 12 ? 2 : 3;
++      const moves = result.solution.length;
++      const length = moves < 5 ? 0 : moves < 10 ? 1 : moves < 20 ? 2 : 3;
++      slot = 4 * edits + length;
++    }
++    const current = this.entries.get(slot);
++    if (current && current.effort >= effort) return;
++    if (!current && this.entries.size === this.capacity) {
++      let lowest;
++      for (const pair of this.entries) if (!lowest || pair[1].effort < lowest[1].effort) lowest = pair;
++      if (lowest[1].effort >= effort) return;
++      this.entries.delete(lowest[0]);
++    }
++    this.entries.set(slot, { effort, board: { w: board.w, h: board.h, cells: Int32Array.from(board.cells) } });
++    this.promotions++;
++  }
++  sample(rng) {
++    let index = Math.floor(rng() * this.entries.size);
++    for (const entry of this.entries.values()) if (index-- === 0) {
++      this.draws++;
++      return entry.board;
++    }
++    return null;
++  }
++}
++module.exports = { ParentArchive };
+diff --git a/desktop/mis/backend/tools/async-mis-generator.cjs b/desktop/mis/backend/tools/async-mis-generator.cjs
+--- a/desktop/mis/backend/tools/async-mis-generator.cjs
++++ b/desktop/mis/backend/tools/async-mis-generator.cjs
+@@ -9,6 +9,7 @@
+  function replace(a,b,count){const actual=source.split(a).length-1;if(actual!==count)throw Error(`Unsupported MIS source shape: ${a} (${actual}, expected ${count})`);source=source.split(a).join(b);edits.push({from:a,to:b,count});}
+  for(const name of ['step()','stepWith(program)','assessLazy(board, retried)','assessLegacy(board, retried)'])replace('function '+name,'async function '+name,1);
+  replace('const found = stepWith(', 'const found = await stepWith(',1);replace('backend.assess(', 'await backend.assess(',4);replace('backend.solve(', 'await backend.solve(',2);
++ if(options.sharedParents)replace('if (!eliteParents || !elite.length || rng() < seedShare) return base;',"if (opts.parentArchive && opts.parentArchive.entries.size && eliteParents) {\n                if (rng() < seedShare) return base;\n                if (!elite.length || rng() < 0.5) return opts.parentArchive.sample(rng);\n                return elite[Math.floor(rng() * elite.length)].board;\n            }\n            if (!eliteParents || !elite.length || rng() < seedShare) return base;",1);
+  if(options.incrementalWork)replace('let n = r.expanded || 0;', 'let n = r.workExpanded !== undefined ? r.workExpanded : (r.expanded || 0);',1);
+  if(options.boundedDiscovery){
+   // A bounded discovery search did not run a MIS assessment. Preserve its

@@ -1,0 +1,82 @@
+--- a/desktop/mis/backend/mis/gpu-generation.cjs
++++ b/desktop/mis/backend/mis/gpu-generation.cjs
+@@ -1,11 +1,23 @@
+ 'use strict';
+ const path=require('node:path'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks'),{FairGeneration}=require('./fair-generation.cjs'),{ExactBfs}=require('./exact-bfs.cjs'),{SharedAssistant}=require('./shared-assistant.cjs'),{FairBroker}=require('./fair-broker.cjs');
++const {CompletedAssessments}=require('./completed-assessments.cjs');
+ class GpuGeneration extends FairGeneration {
+  constructor(options){super({...options,boundedDiscovery:true,uncoveredBurst:2,assistantClass:options.assistantClass||SharedAssistant});this.gpuAdmission=new FairBroker({slots:32,capacity:512});this.scoreStats={eligible:0,skipped_cpu_bfs:0,gpu_solved:0,gpu_bounded:0,cpu_fallbacks:0,native_full_fallbacks:0,unsupported:0,not_gated:0,request_ms:0};}
+  async initialize(source){const identity=await super.initialize(source);this.exactReady=this.gpuReady.then(async ready=>{if(ready.available&&!this.closed){
+   this.exact=new ExactBfs({engine:this.engine,engineClient:this.engineClient,prepared:this.prepared,directory:path.join(this.directory,'gpu-scoring'),client:this.assistant.shared.view('parallel-bfs'),reference:this.gpuOptions.reference,exe:this.assistant.exe,capacity:32,contexts:2});this.exactInfo=await this.exact.initialize(source);this.exactAvailable=true;
+  }return this.exactInfo;}).catch(e=>{this.lastGpuError=e.message;return null;});return identity;}
+  async scoreCandidate(job,board,options,context,key){
++  if(this.stopped(job))return {status:'timeout',cancelled:true};
++  if(job.originalId===undefined || job.msg.parents==='elite')return this.scoreUncached(job,board,options,context,key);
++  const cache=this.completedAssessments??=new CompletedAssessments();
++  const identity=cache.key(job,board,options,this.core);
++  const previous=cache.lookup(identity,job.owner);
++  if(previous)return previous;
++  const result=await this.scoreUncached(job,board,options,context,key);
++  if(!this.stopped(job))cache.remember(identity,job.owner,result);
++  return result;
++ }
++ async scoreUncached(job,board,options,context,key){
+   let shape;try{shape=this.exactAvailable?await this.exact.shape(board.w,board.h):null;}catch(e){this.lastGpuError=e.message;}
+   const supported=shape&&!shape.unsupported;
+   if(!supported){this.scoreStats.unsupported++;return super.scoreCandidate(job,board,options,context,key);}
+--- /dev/null
++++ b/desktop/mis/backend/mis/completed-assessments.cjs
+@@ -0,0 +1,53 @@
++'use strict';
++
++// Each instance belongs to one compiled game. An assessment is independent
++// of the renderer replica once the original board and all scorer inputs agree.
++class CompletedAssessments {
++  constructor(limitBytes=8*1024*1024, limitEntries=2048) {
++    this.limitBytes=limitBytes;
++    this.limitEntries=limitEntries;
++    this.entries=new Map();
++    this.stats={requests:0,hits:0,saved:0,evicted:0,retainedBytes:0};
++  }
++
++  key(job,board,options,core) {
++    const cells=board.cells instanceof Int32Array?board.cells:Int32Array.from(board.cells);
++    return JSON.stringify([job.originalId,job.msg.revision,board.w,board.h,core.cellsKey(cells),
++      Object.entries(options).sort(([a],[b])=>a.localeCompare(b))]);
++  }
++
++  lookup(key,owner) {
++    this.stats.requests++;
++    const entry=this.entries.get(key);
++    if (!entry || entry.owner===owner) return null;
++    this.stats.hits++;
++    const result=JSON.parse(entry.value);
++    result.assessment_reused=true;
++    return result;
++  }
++
++  remember(key,owner,result) {
++    if (result.status!=='solved' || !result.validated_original || !result.refined || result.bfsDeferred ||
++        !Array.isArray(result.solution) || result.cancelled ||
++        !['portfolio','greedy','astar','bfs'].every(lane=>Number.isSafeInteger(result.lanes?.[lane]) && result.lanes[lane]>=0)) return;
++    const value=JSON.stringify(result);
++    const bytes=2*(key.length+value.length)+128;
++    if (bytes>this.limitBytes) return;
++    const prior=this.entries.get(key);
++    if (prior) {
++      this.stats.retainedBytes-=prior.bytes;
++      this.entries.delete(key);
++    }
++    this.entries.set(key,{owner,value,bytes});
++    this.stats.retainedBytes+=bytes;
++    this.stats.saved++;
++    while (this.entries.size>this.limitEntries || this.stats.retainedBytes>this.limitBytes) {
++      const oldest=this.entries.keys().next().value;
++      this.stats.retainedBytes-=this.entries.get(oldest).bytes;
++      this.entries.delete(oldest);
++      this.stats.evicted++;
++    }
++  }
++}
++
++module.exports={CompletedAssessments};

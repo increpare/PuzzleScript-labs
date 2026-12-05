@@ -1,0 +1,130 @@
+--- a/desktop/mis/backend/mis/live-generation.cjs
++++ b/desktop/mis/backend/mis/live-generation.cjs
+@@ -3,9 +3,13 @@
+ // unchanged generator objects, RNGs, feedback, baselines and queues survive.
+ const assert=require('node:assert/strict'),{performance}=require('node:perf_hooks'),{setMaxListeners}=require('node:events');
+ const {GpuGeneration:GenerationSession}=require('./gpu-generation.cjs');
++const { attachBaseShares, observeBaseShare } = require('./base-share.cjs');
+ class LiveGeneration extends GenerationSession {
+  constructor(options){super(options);this.entries=new Map();this.version=0;this.cursor={cpu:0,gpu:0};this.active={cpu:new Set(),gpu:new Set()};this.edits=Promise.resolve();this.deadline=Infinity;this.began=performance.now();this.onEvent=options.onEvent;this.lastStats=new Map();this.controller=new AbortController();setMaxListeners(2048,this.controller.signal);
+-  this.onCandidate=row=>{const job=this.entries.get(row.jobId);if(job&&!this.stopped(job))this.emit(job,{type:'candidate',board:row.board,result:row.result,role:row.role});};
++  this.onCandidate=row=>{const job=this.entries.get(row.jobId);if (job && !this.stopped(job)) {
++    observeBaseShare(job, row, this.core, performance.now());
++    this.emit(job,{type:'candidate',board:row.board,result:row.result,role:row.role});
++   }};
+  }
+  async initialize(source){const r=await super.initialize(source);this.gpuReady.then(i=>{this.gpuAvailable=i.available;this.kick();});return r;}
+  emit(job,event){this.onEvent?.({owner:job.owner,...event,jobId:job.originalId,revision:job.msg.revision,generationEpoch:job.msg.generationEpoch});}
+@@ -22,7 +26,9 @@
+   await Promise.allSettled(removed.flatMap(j=>[...j.tasks]));for(const j of next)this.entries.set(j.msg.id,j);
+   this.rebalance();this.kick();return {jobs:next.length,total:this.entries.size};
+  }
+- rebalance(){this.jobs=[...this.entries.values()];const count=this.jobs.length,perGpu=count?Math.max(1,Math.floor(this.auxStreams/count)):0,totalGpu=count*perGpu;this.contexts={cpu:[],gpu:[]};
++ rebalance(){this.jobs=[...this.entries.values()];
++  if (this.useGpu) attachBaseShares(this.jobs,performance.now());
++  const count=this.jobs.length,perGpu=count?Math.max(1,Math.floor(this.auxStreams/count)):0,totalGpu=count*perGpu;this.contexts={cpu:[],gpu:[]};
+   for(const job of this.jobs){
+    const make=(role,index)=>({role,index,job,seed:role==='cpu'?(job.msg.seed>>>0):((job.msg.seed>>>0)+index*7919+0x9e3779b9)>>>0,maxSeen:role==='cpu'?job.msg.maxSeen:Math.max(1,Math.min(20000,Math.floor(64*1024*1024/Math.max(totalGpu,512)/(job.base.cells.byteLength*2+128)))),steps:0,gen:null,busy:false});
+    if(!job.contexts.length)job.contexts.push(make('cpu',0));this.contexts.cpu.push(job.contexts[0]);
+@@ -36,8 +42,9 @@
+  }
+  kick(){if(this.pumpQueued||this.closed)return;this.pumpQueued=true;setImmediate(()=>{this.pumpQueued=false;this.pump();});}
+  pump(){if(this.closed)return;for(const role of ['cpu',...(this.gpuAvailable?['gpu']:[])]){
++  const now = performance.now();
+   const list=this.contexts[role],limit=role==='cpu'?this.workers:512;if(!list.length)continue;
+-  while(this.active[role].size<limit){let chosen;for(let k=0;k<list.length;k++){const c=list[this.cursor[role]++%list.length];if(!c.busy&&!this.stopped(c.job)&&(role==='cpu'||c.job.baseline)){chosen=c;break;}}if(!chosen)break;
++  while(this.active[role].size<limit){let chosen;for(let k=0;k<list.length;k++){const c=list[this.cursor[role]++%list.length];if(!c.busy&&!this.stopped(c.job)&&(role==='cpu'||(c.job.baseline && (!c.job.gpuShare || c.job.gpuShare.allows(c.index, now))))){chosen=c;break;}}if(!chosen)break;
+    const c=chosen;c.busy=true;const task=(async()=>{const gen=await this.context(c);if(!gen||this.stopped(c.job))return;this.accept(c,await gen.step());c.steps++;
+     const now=performance.now();if(now-(this.lastStats.get(c.job.msg.id)||0)>250){this.lastStats.set(c.job.msg.id,now);this.emitStats(c.job);}
+    })().catch(e=>{if(!this.stopped(c.job)){c.job.controller.abort();this.emit(c.job,{type:'genError',message:e.message});}}).finally(()=>{c.busy=false;this.active[role].delete(task);c.job.tasks.delete(task);if(c.retiring){this.archive(c.job,c);c.job.contexts=c.job.contexts.filter(x=>x!==c);}this.kick();});
+--- /dev/null
++++ b/desktop/mis/backend/mis/gpu-share.cjs
+@@ -0,0 +1,46 @@
++'use strict';
++
++// Each live assignment has its own starting board, difficulty and lifetime.
++// Count the first producer of a harder board over a short observation window.
++const probeMs = 1000;
++const reducedMs = 3000;
++const reducedStreams = 2;
++
++class GpuShare {
++  constructor(now) {
++    this.probeUntil = now + probeMs;
++    this.reducedUntil = 0;
++    this.windows = 0;
++    this.reductions = 0;
++    this.seen = new Set();
++    this.cpu = 0;
++    this.gpu = 0;
++  }
++
++  observe(key, role, harder, now) {
++    if (now < this.reducedUntil) return;
++    if (now >= this.probeUntil) {
++      this.windows++;
++      const reduce = this.cpu >= 8 && this.cpu >= 8 * Math.max(1, this.gpu);
++      this.seen.clear();
++      this.cpu = 0;
++      this.gpu = 0;
++      this.reducedUntil = reduce ? now + reducedMs : 0;
++      this.probeUntil = (reduce ? this.reducedUntil : now) + probeMs;
++      if (reduce) {
++        this.reductions++;
++        return;
++      }
++    }
++    if (!harder || this.seen.size >= 128 || this.seen.has(key)) return;
++    this.seen.add(key);
++    if (role === 'cpu') this.cpu++;
++    else if (role === 'gpu') this.gpu++;
++  }
++
++  allows(index, now) {
++    return index <= reducedStreams || now >= this.reducedUntil;
++  }
++}
++
++module.exports = { GpuShare };
+--- /dev/null
++++ b/desktop/mis/backend/mis/base-share.cjs
+@@ -0,0 +1,39 @@
++'use strict';
++const {createHash} = require('node:crypto');
++const {GpuShare} = require('./gpu-share.cjs');
++
++function shareKey(job) {
++  // Renderer replicas of the same Generate click vary in owner, epoch and RNG.
++  // All other generation settings, including the revision and the full frozen
++  // mask, participate. This key is used only for pacing within one compiled game.
++  const {base, id, seed, generationEpoch, ...settings} = job.msg;
++  const words = Int32Array.from(base.cells);
++  return createHash('sha256')
++    .update(JSON.stringify([job.originalId,base.w,base.h,settings]))
++    .update(Buffer.from(words.buffer)).digest('hex');
++}
++
++function attachBaseShares(jobs,now) {
++  // Only live siblings can carry an observation into a rebalance. Pausing the
++  // last sibling retires the whole observation, including its reduced period.
++  const groups = new Map();
++  for (const job of jobs) if (job.gpuShare) groups.set(job.shareKey,job.gpuShare);
++  for (const job of jobs) {
++    if (job.gpuShare || job.msg.parents==='elite' || job.base.w*job.base.h>512) continue;
++    job.shareKey = shareKey(job);
++    job.gpuShare = groups.get(job.shareKey) || new GpuShare(now);
++    groups.set(job.shareKey,job.gpuShare);
++    job.shareEffort = job.msg.baseEffort || 0;
++    if (!job.shareEffort) job.baselineReady.then(value=>{job.shareEffort=value?.baseEffort || 0;});
++  }
++}
++
++function observeBaseShare(job, row, core, now) {
++  if (!job.gpuShare || !job.shareEffort) return;
++  const harder = row.result.effort > job.shareEffort;
++  // Row keys also contain the owner and epoch. Count the board itself once.
++  const key = harder && now>=job.gpuShare.reducedUntil && (job.gpuShare.seen.size<128 || now>=job.gpuShare.probeUntil)
++    ? row.board.w+'x'+row.board.h+'\0'+core.cellsKey(Int32Array.from(row.board.cells)) : undefined;
++  job.gpuShare.observe(key,row.role,harder && key!==undefined,now);
++}
++module.exports = {attachBaseShares,observeBaseShare};
