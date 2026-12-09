@@ -91,13 +91,13 @@ const MISGenerator = (function () {
 		// sample decides most of the useful yield (big steps are mostly
 		// unsolvable, tiny ones run out of distinct boards), and the best size
 		// differs per level and transform. Each arm scales every `choose`
-		// count; a UCB bandit spends time on the arm finding harder-than-base
-		// levels (and shortlist entries) fastest per second of work.
+		// count; a UCB bandit spends time on the arm that raises the shortlist
+		// fastest per second of work.
 		//
 		// Several transforms (opts.programs: [{ id, program }], the app's Auto
 		// mode): the same bandit first picks the transform, then that
-		// transform's step size, so time goes to whichever transform is finding
-		// harder levels fastest on this level.
+		// transform's step size, so time goes to whichever transform is raising
+		// the shortlist fastest on this level.
 		const baseEffort = opts.baseEffort || 0;
 		const groups = (opts.programs || [{ id: 'transform', program: program }]).map(function (entry) {
 			const arms = [];
@@ -215,17 +215,21 @@ const MISGenerator = (function () {
 		// One unit of work. Returns a solved candidate {board, result} or null.
 		function step() {
 			const t0 = now(), w0 = workStates;
-			const before = topEfforts.length ? topEfforts[topEfforts.length - 1] : 0;
-			const filled = topEfforts.length >= keepCount;
+			let sumBefore = 0;
+			topEfforts.forEach(function (x) { sumBefore += x; });
 			const group = groups[groupIndex];
 			const arm = group.arms[group.armIndex];
 			const found = stepWith(arm.program);
 			const spent = workClock ? (workStates - w0) / WORK_STATES_PER_MS : now() - t0;
+			// A step earns what it adds to the shortlist: the rise in its total
+			// effort, in base efforts. Counting harder boards instead favoured
+			// transforms that make many slightly harder ones (generator bench:
+			// docs/2026-12-06-mis95-generation-search-survey.md, Result 9).
 			let reward = 0;
 			if (found) {
-				const e = found.result.effort || 0;
-				if (e > baseEffort) reward += 1;
-				if (filled && e > before) reward += 3;
+				let sumAfter = 0;
+				topEfforts.forEach(function (x) { sumAfter += x; });
+				reward = Math.max(0, sumAfter - sumBefore) / Math.max(1, baseEffort);
 			}
 			[arm, group].forEach(function (a) { a.ms += spent; a.pulls++; a.reward += reward; });
 			group.armIndex = pickArm(group.arms);

@@ -3,7 +3,7 @@
 // Default adaptation preserves the authored policy exactly. Optional explicit
 // refinement replaces retry selection/feedback attribution, never transforms.
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),{performance}=require('node:perf_hooks');
-const SUPPORTED='78c93a3dbabcff6fd38791ac4217766ca4703dd81241dcaf2f16d5d2dc915d74';
+const SUPPORTED='f83e85cb5d8bef95185b5d2745d3484b1896d1e4259d26b57bb208ab947b7d78';
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 function loadAsyncGenerator(file,core,clock=performance,options={}){const original=fs.readFileSync(file,'utf8');if(hash(original)!==SUPPORTED)throw Error('Unsupported MIS generator source revision; rerun adaptation equivalence tests before updating its hash');let source=original;const edits=[];
  function replace(a,b,count){const actual=source.split(a).length-1;if(actual!==count)throw Error(`Unsupported MIS source shape: ${a} (${actual}, expected ${count})`);source=source.split(a).join(b);edits.push({from:a,to:b,count});}
