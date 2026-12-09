@@ -1,0 +1,782 @@
+[
+ {
+  "game": "sokoban_basic",
+  "base": 0,
+  "size": "6x7",
+  "baseEffort": 280,
+  "budget": 4750,
+  "n": 800,
+  "draws": 1088,
+  "dup": 287,
+  "seconds": 3,
+  "s": {
+   "n": 27,
+   "harder": 5,
+   "easier": 22,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 23682,
+   "workBy": {
+    "harder": 14342,
+    "easier": 9340,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 1.739,
+   "ratioMax": 2.175
+  },
+  "b": {
+   "n": 773,
+   "harder": 5,
+   "easier": 74,
+   "unsolvable": 694,
+   "timeout": 0,
+   "work": 110590,
+   "workBy": {
+    "harder": 9413,
+    "easier": 30555,
+    "unsolvable": 70622,
+    "timeout": 0
+   },
+   "ratioMedian": 1.036,
+   "ratioMax": 1.339
+  },
+  "work": 134272,
+  "big": {
+   "s": 4,
+   "b": 2
+  },
+  "eliteHit": {
+   "n": 8,
+   "harder": 0
+  }
+ },
+ {
+  "game": "sokoban_basic",
+  "base": 1,
+  "size": "6x7",
+  "baseEffort": 57,
+  "budget": 2000,
+  "n": 800,
+  "draws": 1002,
+  "dup": 200,
+  "seconds": 10,
+  "s": {
+   "n": 37,
+   "harder": 3,
+   "easier": 34,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 2581,
+   "workBy": {
+    "harder": 838,
+    "easier": 1743,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 1.175,
+   "ratioMax": 1.316
+  },
+  "b": {
+   "n": 763,
+   "harder": 22,
+   "easier": 52,
+   "unsolvable": 395,
+   "timeout": 294,
+   "work": 736371,
+   "workBy": {
+    "harder": 21554,
+    "easier": 5506,
+    "unsolvable": 121311,
+    "timeout": 588000
+   },
+   "ratioMedian": 2.982,
+   "ratioMax": 12.281
+  },
+  "work": 738952,
+  "big": {
+   "s": 1,
+   "b": 18
+  },
+  "eliteHit": {
+   "n": 25,
+   "harder": 4
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 1,
+  "size": "7x7",
+  "baseEffort": 6,
+  "budget": 2000,
+  "n": 800,
+  "draws": 921,
+  "dup": 32,
+  "seconds": 31,
+  "s": {
+   "n": 233,
+   "harder": 74,
+   "easier": 159,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 6579,
+   "workBy": {
+    "harder": 3661,
+    "easier": 2918,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 1.667,
+   "ratioMax": 1.667
+  },
+  "b": {
+   "n": 567,
+   "harder": 74,
+   "easier": 81,
+   "unsolvable": 412,
+   "timeout": 0,
+   "work": 20912,
+   "workBy": {
+    "harder": 3933,
+    "easier": 1455,
+    "unsolvable": 15524,
+    "timeout": 0
+   },
+   "ratioMedian": 1.833,
+   "ratioMax": 4.833
+  },
+  "work": 27491,
+  "big": {
+   "s": 74,
+   "b": 64
+  },
+  "eliteHit": {
+   "n": 51,
+   "harder": 17
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 3,
+  "size": "9x9",
+  "baseEffort": 8,
+  "budget": 2000,
+  "n": 800,
+  "draws": 901,
+  "dup": 10,
+  "seconds": 51,
+  "s": {
+   "n": 199,
+   "harder": 124,
+   "easier": 75,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 17249,
+   "workBy": {
+    "harder": 16247,
+    "easier": 1002,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 4,
+   "ratioMax": 7.125
+  },
+  "b": {
+   "n": 601,
+   "harder": 93,
+   "easier": 32,
+   "unsolvable": 475,
+   "timeout": 1,
+   "work": 43980,
+   "workBy": {
+    "harder": 16309,
+    "easier": 609,
+    "unsolvable": 25062,
+    "timeout": 2000
+   },
+   "ratioMedian": 4,
+   "ratioMax": 28
+  },
+  "work": 61229,
+  "big": {
+   "s": 118,
+   "b": 90
+  },
+  "eliteHit": {
+   "n": 44,
+   "harder": 29
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 5,
+  "size": "9x10",
+  "baseEffort": 48,
+  "budget": 2000,
+  "n": 800,
+  "draws": 889,
+  "dup": 5,
+  "seconds": 143,
+  "s": {
+   "n": 141,
+   "harder": 64,
+   "easier": 77,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 59031,
+   "workBy": {
+    "harder": 54869,
+    "easier": 4162,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 3.563,
+   "ratioMax": 6.333
+  },
+  "b": {
+   "n": 659,
+   "harder": 36,
+   "easier": 176,
+   "unsolvable": 447,
+   "timeout": 0,
+   "work": 108029,
+   "workBy": {
+    "harder": 19847,
+    "easier": 9915,
+    "unsolvable": 78267,
+    "timeout": 0
+   },
+   "ratioMedian": 1.708,
+   "ratioMax": 9.771
+  },
+  "work": 167060,
+  "big": {
+   "s": 64,
+   "b": 28
+  },
+  "eliteHit": {
+   "n": 102,
+   "harder": 10
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 7,
+  "size": "11x10",
+  "baseEffort": 673,
+  "budget": 9300,
+  "n": 800,
+  "draws": 888,
+  "dup": 12,
+  "seconds": 548,
+  "s": {
+   "n": 131,
+   "harder": 5,
+   "easier": 126,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 76288,
+   "workBy": {
+    "harder": 47180,
+    "easier": 29108,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 2.278,
+   "ratioMax": 2.881
+  },
+  "b": {
+   "n": 669,
+   "harder": 44,
+   "easier": 152,
+   "unsolvable": 463,
+   "timeout": 10,
+   "work": 1175620,
+   "workBy": {
+    "harder": 382486,
+    "easier": 190686,
+    "unsolvable": 509448,
+    "timeout": 93000
+   },
+   "ratioMedian": 2.305,
+   "ratioMax": 7.3
+  },
+  "work": 1251908,
+  "big": {
+   "s": 5,
+   "b": 39
+  },
+  "eliteHit": {
+   "n": 74,
+   "harder": 12
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 1,
+  "size": "15x7",
+  "baseEffort": 6,
+  "budget": 2000,
+  "n": 800,
+  "draws": 889,
+  "dup": 3,
+  "seconds": 20,
+  "s": {
+   "n": 515,
+   "harder": 0,
+   "easier": 515,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 18586,
+   "workBy": {
+    "harder": 0,
+    "easier": 18586,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": null,
+   "ratioMax": 0
+  },
+  "b": {
+   "n": 285,
+   "harder": 63,
+   "easier": 0,
+   "unsolvable": 220,
+   "timeout": 2,
+   "work": 20068,
+   "workBy": {
+    "harder": 9562,
+    "easier": 0,
+    "unsolvable": 6506,
+    "timeout": 4000
+   },
+   "ratioMedian": 1.5,
+   "ratioMax": 101.167
+  },
+  "work": 38654,
+  "big": {
+   "s": 0,
+   "b": 39
+  },
+  "eliteHit": {
+   "n": 40,
+   "harder": 40
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 4,
+  "size": "15x7",
+  "baseEffort": 417,
+  "budget": 18980,
+  "n": 800,
+  "draws": 890,
+  "dup": 4,
+  "seconds": 612,
+  "s": {
+   "n": 356,
+   "harder": 0,
+   "easier": 356,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 1645681,
+   "workBy": {
+    "harder": 0,
+    "easier": 1645681,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": null,
+   "ratioMax": 0
+  },
+  "b": {
+   "n": 444,
+   "harder": 72,
+   "easier": 220,
+   "unsolvable": 130,
+   "timeout": 22,
+   "work": 2054428,
+   "workBy": {
+    "harder": 706285,
+    "easier": 521286,
+    "unsolvable": 409297,
+    "timeout": 417560
+   },
+   "ratioMedian": 1.638,
+   "ratioMax": 18.257
+  },
+  "work": 3700109,
+  "big": {
+   "s": 0,
+   "b": 50
+  },
+  "eliteHit": {
+   "n": 61,
+   "harder": 4
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 5,
+  "size": "18x11",
+  "baseEffort": 357,
+  "budget": 8870,
+  "n": 800,
+  "draws": 896,
+  "dup": 8,
+  "seconds": 606,
+  "s": {
+   "n": 371,
+   "harder": 10,
+   "easier": 361,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 1128157,
+   "workBy": {
+    "harder": 30676,
+    "easier": 1097481,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 1.05,
+   "ratioMax": 1.056
+  },
+  "b": {
+   "n": 429,
+   "harder": 52,
+   "easier": 165,
+   "unsolvable": 183,
+   "timeout": 29,
+   "work": 1412680,
+   "workBy": {
+    "harder": 234869,
+    "easier": 359774,
+    "unsolvable": 560807,
+    "timeout": 257230
+   },
+   "ratioMedian": 1.199,
+   "ratioMax": 6.07
+  },
+  "work": 2540837,
+  "big": {
+   "s": 0,
+   "b": 23
+  },
+  "eliteHit": {
+   "n": 25,
+   "harder": 11
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 6,
+  "size": "15x10",
+  "baseEffort": 3843,
+  "budget": 42580,
+  "n": 650,
+  "draws": 710,
+  "dup": 6,
+  "seconds": 1201,
+  "s": {
+   "n": 128,
+   "harder": 9,
+   "easier": 119,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 2287491,
+   "workBy": {
+    "harder": 515982,
+    "easier": 1771509,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 2.451,
+   "ratioMax": 5.715
+  },
+  "b": {
+   "n": 522,
+   "harder": 48,
+   "easier": 45,
+   "unsolvable": 409,
+   "timeout": 20,
+   "work": 4759914,
+   "workBy": {
+    "harder": 2229165,
+    "easier": 377275,
+    "unsolvable": 1301874,
+    "timeout": 851600
+   },
+   "ratioMedian": 1.819,
+   "ratioMax": 7.348
+  },
+  "work": 7047405,
+  "big": {
+   "s": 8,
+   "b": 39
+  },
+  "eliteHit": {
+   "n": 8,
+   "harder": 4
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 1,
+  "size": "7x7",
+  "baseEffort": 299,
+  "budget": 2990,
+  "n": 800,
+  "draws": 821,
+  "dup": 21,
+  "seconds": 31,
+  "s": {
+   "n": 47,
+   "harder": 2,
+   "easier": 45,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 15885,
+   "workBy": {
+    "harder": 2784,
+    "easier": 13101,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 1.187,
+   "ratioMax": 1.187
+  },
+  "b": {
+   "n": 753,
+   "harder": 92,
+   "easier": 144,
+   "unsolvable": 203,
+   "timeout": 314,
+   "work": 1718838,
+   "workBy": {
+    "harder": 378576,
+    "easier": 52910,
+    "unsolvable": 348492,
+    "timeout": 938860
+   },
+   "ratioMedian": 2.645,
+   "ratioMax": 9.94
+  },
+  "work": 1734723,
+  "big": {
+   "s": 0,
+   "b": 77
+  },
+  "eliteHit": {
+   "n": 28,
+   "harder": 3
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 3,
+  "size": "7x7",
+  "baseEffort": 745,
+  "budget": 11600,
+  "n": 800,
+  "draws": 828,
+  "dup": 27,
+  "seconds": 103,
+  "s": {
+   "n": 40,
+   "harder": 1,
+   "easier": 39,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 5328,
+   "workBy": {
+    "harder": 3494,
+    "easier": 1834,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 1.166,
+   "ratioMax": 1.166
+  },
+  "b": {
+   "n": 760,
+   "harder": 105,
+   "easier": 210,
+   "unsolvable": 30,
+   "timeout": 415,
+   "work": 6465185,
+   "workBy": {
+    "harder": 1295027,
+    "easier": 208772,
+    "unsolvable": 147386,
+    "timeout": 4814000
+   },
+   "ratioMedian": 2.318,
+   "ratioMax": 14.928
+  },
+  "work": 6470513,
+  "big": {
+   "s": 0,
+   "b": 91
+  },
+  "eliteHit": {
+   "n": 25,
+   "harder": 0
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 5,
+  "size": "7x7",
+  "baseEffort": 1338,
+  "budget": 18280,
+  "n": 800,
+  "draws": 894,
+  "dup": 93,
+  "seconds": 154,
+  "s": {
+   "n": 13,
+   "harder": 0,
+   "easier": 13,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 108,
+   "workBy": {
+    "harder": 0,
+    "easier": 108,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": null,
+   "ratioMax": 0
+  },
+  "b": {
+   "n": 787,
+   "harder": 45,
+   "easier": 218,
+   "unsolvable": 32,
+   "timeout": 492,
+   "work": 10014431,
+   "workBy": {
+    "harder": 575399,
+    "easier": 150186,
+    "unsolvable": 295086,
+    "timeout": 8993760
+   },
+   "ratioMedian": 1.391,
+   "ratioMax": 9.013
+  },
+  "work": 10014539,
+  "big": {
+   "s": 0,
+   "b": 34
+  },
+  "eliteHit": {
+   "n": 24,
+   "harder": 1
+  }
+ },
+ {
+  "game": "notsnake",
+  "base": 0,
+  "size": "8x5",
+  "baseEffort": 518,
+  "budget": 5820,
+  "n": 800,
+  "draws": 1569,
+  "dup": 736,
+  "seconds": 70,
+  "s": {
+   "n": 1,
+   "harder": 0,
+   "easier": 1,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 146,
+   "workBy": {
+    "harder": 0,
+    "easier": 146,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": null,
+   "ratioMax": 0
+  },
+  "b": {
+   "n": 799,
+   "harder": 219,
+   "easier": 165,
+   "unsolvable": 0,
+   "timeout": 415,
+   "work": 3978213,
+   "workBy": {
+    "harder": 1359231,
+    "easier": 203682,
+    "unsolvable": 0,
+    "timeout": 2415300
+   },
+   "ratioMedian": 1.929,
+   "ratioMax": 8.349
+  },
+  "work": 3978359,
+  "big": {
+   "s": 0,
+   "b": 181
+  },
+  "eliteHit": {
+   "n": 0,
+   "harder": 0
+  }
+ },
+ {
+  "game": "dungeon janitor",
+  "base": 2,
+  "size": "5x7",
+  "baseEffort": 22,
+  "budget": 2000,
+  "n": 800,
+  "draws": 1736,
+  "dup": 855,
+  "seconds": 74,
+  "s": {
+   "n": 9,
+   "harder": 2,
+   "easier": 7,
+   "unsolvable": 0,
+   "timeout": 0,
+   "work": 611,
+   "workBy": {
+    "harder": 208,
+    "easier": 403,
+    "unsolvable": 0,
+    "timeout": 0
+   },
+   "ratioMedian": 1.045,
+   "ratioMax": 1.045
+  },
+  "b": {
+   "n": 791,
+   "harder": 12,
+   "easier": 40,
+   "unsolvable": 46,
+   "timeout": 693,
+   "work": 1391433,
+   "workBy": {
+    "harder": 2990,
+    "easier": 1707,
+    "unsolvable": 736,
+    "timeout": 1386000
+   },
+   "ratioMedian": 1.5,
+   "ratioMax": 6.045
+  },
+  "work": 1392044,
+  "big": {
+   "s": 0,
+   "b": 7
+  },
+  "eliteHit": {
+   "n": 29,
+   "harder": 6
+  }
+ }
+]
