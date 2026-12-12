@@ -1,0 +1,11 @@
+nodeLinker: hoisted
+allowBuilds:
+  "pngout-bin": true
+  "pngcrush-bin": true
+  "mozjpeg": true
+  "jpegtran-bin": true
+  "jpeg-recompress-bin": true
+  "gifsicle": true
+  "esbuild": true
+  "cwebp-bin": true
+  "@swc/core": true

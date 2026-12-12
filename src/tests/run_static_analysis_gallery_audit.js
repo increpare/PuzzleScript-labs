@@ -167,7 +167,7 @@ function harnessHash() {
     for (const match of fs.readFileSync(path.join(root, 'canonicalize.js'), 'utf8').matchAll(/['"](js\/[^'"]+\.js)['"]/g)) {
         visit(path.join(root, match[1]));
     }
-    hash.update(fs.readFileSync(path.join(root, '..', 'package-lock.json')));
+    hash.update(fs.readFileSync(path.join(root, '..', 'pnpm-lock.yaml')));
     hash.update(process.version);
     hash.update(JSON.stringify(Object.entries(process.env).filter(([key]) => key.startsWith('PUZZLESCRIPT_') || key === 'NODE_OPTIONS').sort()));
     return hash.digest('hex');

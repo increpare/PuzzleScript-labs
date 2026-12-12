@@ -15,7 +15,7 @@ The structure of PuzzleScript is the following:
 `./compile.js` uses [node](https://nodejs.org). So first off you have to install that.  Then you need to install the packages that it uses, with this command:
 
 ```
-npm install
+pnpm install
 ```
 
 This installs the packages listed in `package.json`.

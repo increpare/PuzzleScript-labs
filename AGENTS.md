@@ -23,7 +23,7 @@ For reusable GUI95 UI, host or delivery lessons, finish the commit message with
 
 **Install dependencies:**
 ```
-npm install
+pnpm install
 ```
 
 **Build (compiles src/ → optimized bin/):**

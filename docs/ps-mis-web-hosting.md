@@ -50,7 +50,7 @@ the page and its workers to load their scripts together on Windows.
 From the actual application checkout:
 
 ```powershell
-npm ci --no-audit --no-fund
+pnpm install --frozen-lockfile
 node compile.js
 node verify-release-compression.js
 python tools/ps-mis-server.py --port 8080 --directory bin

@@ -10,7 +10,7 @@ PuzzleScript is an open-source HTML5 puzzle game engine. Users write games in a 
 
 **Install dependencies:**
 ```
-npm install
+pnpm install
 ```
 
 **Build (compiles src/ → optimized bin/):**
