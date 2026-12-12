@@ -1,0 +1,13 @@
+--- a/src/js/mis/mis_core.js
++++ b/src/js/mis/mis_core.js
+@@ -638,6 +638,10 @@
+ 	}
+ 
+ 	function termMatches(cells, tile, term, stride) {
++		if (term.ids.length === 1) {
++			const present = hasBit(cells, tile, term.ids[0], stride);
++			return term.neg ? !present : present;
++		}
+ 		let any = false, all = true;
+ 		for (let i = 0; i < term.ids.length; i++) {
+ 			if (hasBit(cells, tile, term.ids[i], stride)) any = true; else all = false;

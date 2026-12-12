@@ -1,0 +1,692 @@
+[
+ {
+  "game": "sokoban_basic",
+  "base": 0,
+  "baseEffort": 280,
+  "basePrimary": 475,
+  "budget": 4750,
+  "n": 800,
+  "harder": 10,
+  "variants": {
+   "generated": {
+    "toFourth": 49021,
+    "misses": 0,
+    "total": 134272
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 47814,
+    "misses": 0,
+    "total": 141472
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 29913,
+    "misses": 0,
+    "total": 141472
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 27682,
+    "misses": 0,
+    "total": 141472
+   },
+   "broken first, buffer 512": {
+    "toFourth": 81545,
+    "misses": 0,
+    "total": 141472
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 61486,
+    "misses": 0,
+    "total": 147819
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 61486,
+    "misses": 0,
+    "total": 134272
+   }
+  }
+ },
+ {
+  "game": "sokoban_basic",
+  "base": 1,
+  "baseEffort": 57,
+  "basePrimary": 57,
+  "budget": 2000,
+  "n": 800,
+  "harder": 25,
+  "variants": {
+   "generated": {
+    "toFourth": 109966,
+    "misses": 0,
+    "total": 738952
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 104688,
+    "misses": 0,
+    "total": 743752
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 58709,
+    "misses": 0,
+    "total": 743752
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 58670,
+    "misses": 0,
+    "total": 743752
+   },
+   "broken first, buffer 512": {
+    "toFourth": 127516,
+    "misses": 0,
+    "total": 743752
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 18097,
+    "misses": 0,
+    "total": 1678932
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 18097,
+    "misses": 0,
+    "total": 738952
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 1,
+  "baseEffort": 6,
+  "basePrimary": 6,
+  "budget": 2000,
+  "n": 800,
+  "harder": 148,
+  "variants": {
+   "generated": {
+    "toFourth": 740,
+    "misses": 0,
+    "total": 27491
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 690,
+    "misses": 0,
+    "total": 29891
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 2033,
+    "misses": 0,
+    "total": 29891
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 1918,
+    "misses": 0,
+    "total": 29891
+   },
+   "broken first, buffer 512": {
+    "toFourth": 2775,
+    "misses": 0,
+    "total": 29891
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 1081,
+    "misses": 0,
+    "total": 46742
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 1081,
+    "misses": 0,
+    "total": 27491
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 3,
+  "baseEffort": 8,
+  "basePrimary": 9,
+  "budget": 2000,
+  "n": 800,
+  "harder": 217,
+  "variants": {
+   "generated": {
+    "toFourth": 1103,
+    "misses": 0,
+    "total": 61229
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 892,
+    "misses": 0,
+    "total": 63629
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 2236,
+    "misses": 0,
+    "total": 63629
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 2101,
+    "misses": 0,
+    "total": 63629
+   },
+   "broken first, buffer 512": {
+    "toFourth": 3509,
+    "misses": 0,
+    "total": 63629
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 1553,
+    "misses": 0,
+    "total": 102823
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 1553,
+    "misses": 0,
+    "total": 61229
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 5,
+  "baseEffort": 48,
+  "basePrimary": 53,
+  "budget": 2000,
+  "n": 800,
+  "harder": 100,
+  "variants": {
+   "generated": {
+    "toFourth": 6650,
+    "misses": 0,
+    "total": 167060
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 4795,
+    "misses": 0,
+    "total": 171060
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 6955,
+    "misses": 0,
+    "total": 171060
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 6231,
+    "misses": 0,
+    "total": 171060
+   },
+   "broken first, buffer 512": {
+    "toFourth": 14701,
+    "misses": 0,
+    "total": 171060
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 14813,
+    "misses": 0,
+    "total": 270340
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 14813,
+    "misses": 0,
+    "total": 167060
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 7,
+  "baseEffort": 673,
+  "basePrimary": 930,
+  "budget": 9300,
+  "n": 800,
+  "harder": 49,
+  "variants": {
+   "generated": {
+    "toFourth": 103448,
+    "misses": 0,
+    "total": 1251908
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 99562,
+    "misses": 0,
+    "total": 1258308
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 76490,
+    "misses": 0,
+    "total": 1258308
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 67826,
+    "misses": 0,
+    "total": 1258308
+   },
+   "broken first, buffer 512": {
+    "toFourth": 114458,
+    "misses": 0,
+    "total": 1258308
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 477278,
+    "misses": 0,
+    "total": 1851758
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 477278,
+    "misses": 0,
+    "total": 1251908
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 1,
+  "baseEffort": 6,
+  "basePrimary": 11,
+  "budget": 2000,
+  "n": 800,
+  "harder": 63,
+  "variants": {
+   "generated": {
+    "toFourth": 2228,
+    "misses": 0,
+    "total": 38654
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 1792,
+    "misses": 0,
+    "total": 41854
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 3582,
+    "misses": 0,
+    "total": 41854
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 22918,
+    "misses": 0,
+    "total": 41854
+   },
+   "broken first, buffer 512": {
+    "toFourth": 3246,
+    "misses": 0,
+    "total": 41854
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 2871,
+    "misses": 0,
+    "total": 53733
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 2871,
+    "misses": 0,
+    "total": 38654
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 4,
+  "baseEffort": 417,
+  "basePrimary": 1898,
+  "budget": 18980,
+  "n": 800,
+  "harder": 72,
+  "variants": {
+   "generated": {
+    "toFourth": 200643,
+    "misses": 0,
+    "total": 3700109
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 145621,
+    "misses": 0,
+    "total": 3705709
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 148757,
+    "misses": 0,
+    "total": 3705709
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 1765252,
+    "misses": 0,
+    "total": 3705709
+   },
+   "broken first, buffer 512": {
+    "toFourth": 117716,
+    "misses": 0,
+    "total": 3705709
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 301243,
+    "misses": 0,
+    "total": 4716488
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 301243,
+    "misses": 0,
+    "total": 3700109
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 5,
+  "baseEffort": 357,
+  "basePrimary": 887,
+  "budget": 8870,
+  "n": 800,
+  "harder": 62,
+  "variants": {
+   "generated": {
+    "toFourth": 163108,
+    "misses": 0,
+    "total": 2540837
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 147101,
+    "misses": 0,
+    "total": 2548037
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 153302,
+    "misses": 0,
+    "total": 2548037
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 435759,
+    "misses": 0,
+    "total": 2548037
+   },
+   "broken first, buffer 512": {
+    "toFourth": 113446,
+    "misses": 0,
+    "total": 2548037
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 164501,
+    "misses": 0,
+    "total": 3500488
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 164501,
+    "misses": 0,
+    "total": 2540837
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 6,
+  "baseEffort": 3843,
+  "basePrimary": 4258,
+  "budget": 42580,
+  "n": 650,
+  "harder": 57,
+  "variants": {
+   "generated": {
+    "toFourth": 498992,
+    "misses": 0,
+    "total": 7047405
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 484012,
+    "misses": 0,
+    "total": 7053905
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 499421,
+    "misses": 0,
+    "total": 7053905
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 957667,
+    "misses": 0,
+    "total": 7053905
+   },
+   "broken first, buffer 512": {
+    "toFourth": 402836,
+    "misses": 0,
+    "total": 7053905
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 846476,
+    "misses": 0,
+    "total": 9710784
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 846476,
+    "misses": 0,
+    "total": 7047405
+   }
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 1,
+  "baseEffort": 299,
+  "basePrimary": 299,
+  "budget": 2990,
+  "n": 800,
+  "harder": 94,
+  "variants": {
+   "generated": {
+    "toFourth": 72457,
+    "misses": 0,
+    "total": 1734723
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 71124,
+    "misses": 0,
+    "total": 1739523
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 63812,
+    "misses": 0,
+    "total": 1739523
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 63153,
+    "misses": 0,
+    "total": 1739523
+   },
+   "broken first, buffer 512": {
+    "toFourth": 76116,
+    "misses": 0,
+    "total": 1739523
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 54923,
+    "misses": 0,
+    "total": 3317897
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 54923,
+    "misses": 0,
+    "total": 1734723
+   }
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 3,
+  "baseEffort": 745,
+  "basePrimary": 1160,
+  "budget": 11600,
+  "n": 800,
+  "harder": 106,
+  "variants": {
+   "generated": {
+    "toFourth": 247106,
+    "misses": 0,
+    "total": 6470513
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 242217,
+    "misses": 0,
+    "total": 6475313
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 217005,
+    "misses": 0,
+    "total": 6475313
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 217005,
+    "misses": 0,
+    "total": 6475313
+   },
+   "broken first, buffer 512": {
+    "toFourth": 252510,
+    "misses": 0,
+    "total": 6475313
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 123466,
+    "misses": 0,
+    "total": 12003713
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 123466,
+    "misses": 0,
+    "total": 6470513
+   }
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 5,
+  "baseEffort": 1338,
+  "basePrimary": 1828,
+  "budget": 18280,
+  "n": 800,
+  "harder": 45,
+  "variants": {
+   "generated": {
+    "toFourth": 856029,
+    "misses": 0,
+    "total": 10014539
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 856833,
+    "misses": 0,
+    "total": 10019339
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 859628,
+    "misses": 0,
+    "total": 10019339
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 859628,
+    "misses": 0,
+    "total": 10019339
+   },
+   "broken first, buffer 512": {
+    "toFourth": 859491,
+    "misses": 0,
+    "total": 10019339
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 259155,
+    "misses": 0,
+    "total": 19874771
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 259155,
+    "misses": 0,
+    "total": 10014539
+   }
+  }
+ },
+ {
+  "game": "notsnake",
+  "base": 0,
+  "baseEffort": 518,
+  "basePrimary": 582,
+  "budget": 5820,
+  "n": 800,
+  "harder": 219,
+  "variants": {
+   "generated": {
+    "toFourth": 75662,
+    "misses": 0,
+    "total": 3978359
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 76918,
+    "misses": 0,
+    "total": 3991159
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 84179,
+    "misses": 0,
+    "total": 3991159
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 84179,
+    "misses": 0,
+    "total": 3991159
+   },
+   "broken first, buffer 512": {
+    "toFourth": 84075,
+    "misses": 0,
+    "total": 3991159
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 47990,
+    "misses": 0,
+    "total": 6831323
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 47990,
+    "misses": 0,
+    "total": 3978359
+   }
+  }
+ },
+ {
+  "game": "dungeon janitor",
+  "base": 2,
+  "baseEffort": 22,
+  "basePrimary": 22,
+  "budget": 2000,
+  "n": 800,
+  "harder": 14,
+  "variants": {
+   "generated": {
+    "toFourth": 381055,
+    "misses": 0,
+    "total": 1392044
+   },
+   "adaptive, buffer 64": {
+    "toFourth": 363521,
+    "misses": 0,
+    "total": 1394444
+   },
+   "adaptive, buffer 512": {
+    "toFourth": 243412,
+    "misses": 0,
+    "total": 1394444
+   },
+   "survivors first, buffer 512": {
+    "toFourth": 243412,
+    "misses": 0,
+    "total": 1394444
+   },
+   "broken first, buffer 512": {
+    "toFourth": 440850,
+    "misses": 0,
+    "total": 1394444
+   },
+   "rounds from 1.5x, restart": {
+    "toFourth": 10933,
+    "misses": 0,
+    "total": 2833451
+   },
+   "rounds from 1.5x, resume": {
+    "toFourth": 10933,
+    "misses": 0,
+    "total": 1392044
+   }
+  }
+ }
+]

@@ -1,0 +1,88 @@
+--- a/src/js/mis/mis_core.js
++++ b/src/js/mis/mis_core.js
+@@ -651,8 +651,63 @@
+ 		return true;
+ 	}
+ 
++	// Compile the common conjunction of required and forbidden object bits once
++	// for each position in this scan. Complex property tests use the general matcher.
++	function findWordPatternMatches(board, pattern, dirs) {
++		const n = pattern.length, required = new Int32Array(n), forbidden = new Int32Array(n);
++		for (let k = 0; k < n; k++) {
++			for (const term of pattern[k]) {
++				const needsAlternatives = term.neg ? term.kind === 'aggregate' : term.kind !== 'aggregate';
++				if (term.ids.length !== 1 && needsAlternatives) return null;
++				let mask = 0;
++				for (const id of term.ids) {
++					if (!Number.isInteger(id) || id < 0 || id >= 32) return null;
++					mask |= 1 << id;
++				}
++				if (term.neg) forbidden[k] |= mask;
++				else required[k] |= mask;
++			}
++		}
++		const out = [], cells = board.cells, w = board.w, h = board.h;
++		if (n === 1) {
++			for (let tile = 0; tile < w * h; tile++) {
++				const word = cells[tile];
++				if ((word & required[0]) === required[0] && (word & forbidden[0]) === 0) out.push([tile]);
++			}
++			return out;
++		}
++		for (const name of dirs) {
++			const d = DIRS[name], dx = d[0] * (n - 1), dy = d[1] * (n - 1);
++			const fromX = Math.max(0, -dx), toX = Math.min(w, w - dx);
++			const fromY = Math.max(0, -dy), toY = Math.min(h, h - dy);
++			const step = d[0] * h + d[1];
++			for (let x = fromX; x < toX; x++) {
++				const top = x * h;
++				for (let y = fromY; y < toY; y++) {
++					const first = top + y;
++					let k = 0;
++					for (let tile = first; k < n; k++, tile += step) {
++						const word = cells[tile];
++						if ((word & required[k]) !== required[k] || (word & forbidden[k]) !== 0) break;
++					}
++					if (k === n) {
++						const tiles = new Array(n);
++						for (let i = 0; i < n; i++) tiles[i] = first + i * step;
++						out.push(tiles);
++					}
++				}
++			}
++		}
++		return out;
++	}
++
++
+ 	// All anchors (tile list) where `pattern` matches along one of `dirs`.
+ 	function findPatternMatches(board, pattern, dirs, stride) {
++		if (stride === 1 && pattern.length && dirs.length) {
++			const matches = findWordPatternMatches(board, pattern, dirs);
++			if (matches !== null) return matches;
++		}
+ 		const out = [];
+ 		const n = pattern.length;
+ 		for (let di = 0; di < dirs.length; di++) {
+--- a/desktop/mis/backend/mis/desktop-backend.cjs
++++ b/desktop/mis/backend/mis/desktop-backend.cjs
+@@ -4,7 +4,7 @@
+ const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+ const {LiveGeneration}=require('./live-generation.cjs'),{NativePool}=require('./hybrid-session.cjs');
+ class DesktopBackend {
+- constructor({engine,directory,workers,scoreWorkers=2,gpu=true,gpuOptions={},auxStreams=512,nativeExe=path.join(__dirname,'../bin',process.platform+'-'+process.arch,'mis-native-worker'+(process.platform==='win32'?'.exe':'')),onEvent}){workers??=gpu?7:8;assert(!fs.existsSync(directory),'Fresh desktop backend directory required');fs.mkdirSync(directory,{recursive:true});Object.assign(this,{engine,directory,workers,scoreWorkers,gpu,gpuOptions,auxStreams,nativeExe,onEvent});this.games=new Map();this.views=new Map();this.draining=new Set();this.retiringGames=new Set();this.serial=0;this.closed=false;}
++ constructor({engine,directory,workers,scoreWorkers=2,gpu=true,gpuOptions={},auxStreams=512,nativeExe=path.join(__dirname,'../bin',process.platform+'-'+process.arch,'mis-native-worker'+(process.platform==='win32'?'.exe':'')),onEvent}){workers??=8;assert(!fs.existsSync(directory),'Fresh desktop backend directory required');fs.mkdirSync(directory,{recursive:true});Object.assign(this,{engine,directory,workers,scoreWorkers,gpu,gpuOptions,auxStreams,nativeExe,onEvent});this.games=new Map();this.views=new Map();this.draining=new Set();this.retiringGames=new Set();this.serial=0;this.closed=false;}
+  async open({source}){assert(!this.closed&&typeof source==='string'&&Buffer.byteLength(source)<=768*1024,'Native source capacity768KiB');assert(this.views.size<64,'Desktop worker capacity64');const key=crypto.createHash('sha256').update(source).digest('hex');let game=this.games.get(key);
+   if(!game){assert(this.games.size+this.retiringGames.size<3,'Desktop compiled game capacity3');game={key,views:new Set(),source};this.games.set(key,game);const directory=path.join(this.directory,'game-'+(++this.serial));
+    game.live=new LiveGeneration({engine:this.engine,directory,workers:this.workers,scoreWorkers:this.scoreWorkers,gpu:this.gpu,gpuOptions:this.gpuOptions,auxStreams:this.auxStreams,nativeExe:this.nativeExe,onEvent:e=>{const v=this.views.get(e.owner);if(v&&!v.closed){const {owner,...message}=e;this.onEvent?.({handle:v.id,message});}}});
+--- a/desktop/mis/backend/mis/live-generation.cjs
++++ b/desktop/mis/backend/mis/live-generation.cjs
+@@ -24,7 +24,7 @@
+  }
+  rebalance(){this.jobs=[...this.entries.values()];const count=this.jobs.length,perGpu=count?Math.max(1,Math.floor(this.auxStreams/count)):0,totalGpu=count*perGpu;this.contexts={cpu:[],gpu:[]};
+   for(const job of this.jobs){
+-   const make=(role,index)=>({role,index,job,seed:role==='cpu'?(job.msg.seed>>>0):((job.msg.seed>>>0)+index*7919+0x9e3779b9)>>>0,maxSeen:role==='cpu'?job.msg.maxSeen:Math.max(1,Math.min(20000,Math.floor(64*1024*1024/Math.max(totalGpu,512)/(job.base.cells.byteLength*2+128)))),steps:0,gen:null,busy:false});
++   const make=(role,index)=>({role,index,job,seed:role==='cpu'?(job.msg.seed>>>0):((job.msg.seed>>>0)+Math.imul(index,0x9e3779b9)+0x85ebca6b)>>>0,maxSeen:role==='cpu'?job.msg.maxSeen:Math.max(1,Math.min(20000,Math.floor(64*1024*1024/Math.max(totalGpu,512)/(job.base.cells.byteLength*2+128)))),steps:0,gen:null,busy:false});
+    if(!job.contexts.length)job.contexts.push(make('cpu',0));this.contexts.cpu.push(job.contexts[0]);
+    if(this.useGpu&&job.base.w*job.base.h<=512){
+     // Discard only idle excess replicas when assignments grow. Running work

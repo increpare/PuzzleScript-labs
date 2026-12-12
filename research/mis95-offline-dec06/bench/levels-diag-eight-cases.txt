@@ -1,0 +1,335 @@
+sokobond demake.txt level 4 [move] 15s  base effort 15, primary 18 states
+
+REF: lift 464.64  top 17289 15714 9254 5969 2096 1949 1777 1709
+  assess calls 2067 on 2065 boards, primary states 369250 of 750148 total work; solved 1958 unsolvable 107 timeout 0
+  harder boards 1529: effort/base median 3.87, 90% 22.47, max 1152.60
+  final budget 50000 states
+
+LEVELS: lift 4.71  top 286 105 34 32 27 27 27 27
+  assess calls 31104 on 30697 boards, primary states 679630 of 750000 total work; solved 12733 unsolvable 983 timeout 17381
+  harder boards 6101: effort/base median 1.33, 90% 1.73, max 19.07
+  level 0: cap 27 states  pulls 33824  work 99.7%  reward 6130  reward/1000 states 8.20  waiting 64
+  level 1: cap 79 states  pulls 4  work 0.1%  reward 2  reward/1000 states 4.44  waiting 0
+  level 2: cap 232 states  pulls 2  work 0.1%  reward 1  reward/1000 states 1.54  waiting 0
+  level 3: cap 679 states  pulls 1  work 0.2%  reward 1  reward/1000 states 0.87  waiting 0
+  level 4: cap 1989 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 5826 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 17067 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 213.75  top 15714 1774 1672 1460 1339 1259 1254 1178
+  assess calls 6079 on 3602 boards, primary states 533525 of 750085 total work; solved 2567 unsolvable 160 timeout 875
+  harder boards 1790: effort/base median 2.53, 90% 18.27, max 1047.60
+  level 0: cap 27 states  pulls 3654  work 11.2%  reward 9  reward/1000 states 0.11  waiting 0
+  level 1: cap 79 states  pulls 1568  work 14.2%  reward 25  reward/1000 states 0.23  waiting 63
+  level 2: cap 232 states  pulls 521  work 14.4%  reward 12  reward/1000 states 0.11  waiting 55
+  level 3: cap 679 states  pulls 329  work 19.4%  reward 17  reward/1000 states 0.12  waiting 0
+  level 4: cap 1989 states  pulls 54  work 21.1%  reward 20  reward/1000 states 0.13  waiting 12
+  level 5: cap 5826 states  pulls 3  work 4.2%  reward 2  reward/1000 states 0.06  waiting 0
+  level 6: cap 17067 states  pulls 1  work 2.3%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 1  work 13.2%  reward 1  reward/1000 states 0.01  waiting 0
+
+LEVELS shortlist reward + skip: lift 206.35  top 8132 6896 2111 1738 1657 1605 1336 1287
+  assess calls 4891 on 4655 boards, primary states 491208 of 750252 total work; solved 3482 unsolvable 213 timeout 960
+  harder boards 2501: effort/base median 2.73, 90% 19.27, max 542.13
+  level 0: cap 27 states  pulls 4733  work 50.8%  reward 32  reward/1000 states 0.08  waiting 0
+  level 1: cap 79 states  pulls 71  work 0.9%  reward 13  reward/1000 states 1.83  waiting 0
+  level 2: cap 232 states  pulls 67  work 1.9%  reward 3  reward/1000 states 0.21  waiting 0
+  level 3: cap 679 states  pulls 51  work 5.8%  reward 15  reward/1000 states 0.35  waiting 0
+  level 4: cap 1989 states  pulls 37  work 16.3%  reward 13  reward/1000 states 0.11  waiting 9
+  level 5: cap 5826 states  pulls 7  work 7.6%  reward 3  reward/1000 states 0.05  waiting 0
+  level 6: cap 17067 states  pulls 2  work 6.6%  reward 1  reward/1000 states 0.02  waiting 0
+  level 7: cap 50000 states  pulls 1  work 10.0%  reward 1  reward/1000 states 0.01  waiting 0
+
+hairtug.txt level 1 [move] 15s  base effort 65, primary 65 states
+
+REF: lift 0.00  top 
+  assess calls 40 on 37 boards, primary states 770032 of 770069 total work; solved 0 unsolvable 23 timeout 14
+  harder boards 0: effort/base median 0.00, 90% 0.00, max 0.00
+  final budget 50000 states
+
+LEVELS: lift 1.48  top 129 97 96 94 90 89 87 85
+  assess calls 10110 on 9880 boards, primary states 731129 of 750029 total work; solved 91 unsolvable 6326 timeout 3463
+  harder boards 22: effort/base median 1.20, 90% 1.48, max 1.98
+  level 0: cap 98 states  pulls 9880  work 51.4%  reward 90  reward/1000 states 0.23  waiting 64
+  level 1: cap 238 states  pulls 101  work 3.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 580 states  pulls 96  work 7.5%  reward 1  reward/1000 states 0.02  waiting 64
+  level 3: cap 1414 states  pulls 17  work 3.2%  reward 0  reward/1000 states 0.00  waiting 10
+  level 4: cap 3448 states  pulls 7  work 3.2%  reward 0  reward/1000 states 0.00  waiting 4
+  level 5: cap 8408 states  pulls 3  work 3.4%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 20504 states  pulls 3  work 8.2%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 3  work 20.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 1.48  top 129 97 96 94 90 89 87 85
+  assess calls 10110 on 9880 boards, primary states 731129 of 750029 total work; solved 91 unsolvable 6326 timeout 3463
+  harder boards 22: effort/base median 1.20, 90% 1.48, max 1.98
+  level 0: cap 98 states  pulls 9880  work 51.4%  reward 24  reward/1000 states 0.06  waiting 64
+  level 1: cap 238 states  pulls 101  work 3.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 580 states  pulls 96  work 7.5%  reward 1  reward/1000 states 0.02  waiting 64
+  level 3: cap 1414 states  pulls 17  work 3.2%  reward 0  reward/1000 states 0.00  waiting 10
+  level 4: cap 3448 states  pulls 7  work 3.2%  reward 0  reward/1000 states 0.00  waiting 4
+  level 5: cap 8408 states  pulls 3  work 3.4%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 20504 states  pulls 3  work 8.2%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 3  work 20.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward + skip: lift 1.48  top 129 97 96 94 90 89 87 85
+  assess calls 10110 on 9880 boards, primary states 731129 of 750029 total work; solved 91 unsolvable 6326 timeout 3463
+  harder boards 22: effort/base median 1.20, 90% 1.48, max 1.98
+  level 0: cap 98 states  pulls 9880  work 51.4%  reward 24  reward/1000 states 0.06  waiting 64
+  level 1: cap 238 states  pulls 101  work 3.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 580 states  pulls 96  work 7.5%  reward 1  reward/1000 states 0.02  waiting 64
+  level 3: cap 1414 states  pulls 17  work 3.2%  reward 0  reward/1000 states 0.00  waiting 10
+  level 4: cap 3448 states  pulls 7  work 3.2%  reward 0  reward/1000 states 0.00  waiting 4
+  level 5: cap 8408 states  pulls 3  work 3.4%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 20504 states  pulls 3  work 8.2%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 3  work 20.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+m c eschers armageddon.txt level 0 [move] 3s  base effort 11, primary 11 states
+
+REF: lift 1.32  top 15 15 15 15 14 14 14 14
+  assess calls 326 on 326 boards, primary states 2588 of 150000 total work; solved 326 unsolvable 0 timeout 0
+  harder boards 54: effort/base median 1.18, 90% 1.27, max 1.36
+  final budget 10000 states
+
+LEVELS: lift 1.32  top 15 15 15 15 14 14 14 14
+  assess calls 326 on 326 boards, primary states 2588 of 150000 total work; solved 326 unsolvable 0 timeout 0
+  harder boards 54: effort/base median 1.18, 90% 1.27, max 1.36
+  level 0: cap 17 states  pulls 145683  work 100.0%  reward 114  reward/1000 states 0.76  waiting 0
+  level 1: cap 52 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 163 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 3: cap 512 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 1610 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 5061 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 15908 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 1.32  top 15 15 15 15 14 14 14 14
+  assess calls 326 on 326 boards, primary states 2588 of 150000 total work; solved 326 unsolvable 0 timeout 0
+  harder boards 54: effort/base median 1.18, 90% 1.27, max 1.36
+  level 0: cap 17 states  pulls 145683  work 100.0%  reward 23  reward/1000 states 0.15  waiting 0
+  level 1: cap 52 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 163 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 3: cap 512 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 1610 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 5061 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 15908 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward + skip: lift 1.32  top 15 15 15 15 14 14 14 14
+  assess calls 326 on 326 boards, primary states 2588 of 150000 total work; solved 326 unsolvable 0 timeout 0
+  harder boards 54: effort/base median 1.18, 90% 1.27, max 1.36
+  level 0: cap 17 states  pulls 145683  work 100.0%  reward 23  reward/1000 states 0.15  waiting 0
+  level 1: cap 52 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 163 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 3: cap 512 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 1610 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 5061 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 15908 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+no heroes necessary.txt level 1 [move] 15s  base effort 135, primary 176 states
+
+REF: lift 5.78  top 1330 1237 1102 756 500 458 446 418
+  assess calls 2579 on 2579 boards, primary states 611313 of 751511 total work; solved 2516 unsolvable 57 timeout 6
+  harder boards 341: effort/base median 1.36, 90% 2.66, max 9.85
+  final budget 38100 states
+
+LEVELS: lift 2.91  top 1330 360 258 244 241 239 237 231
+  assess calls 9670 on 9656 boards, primary states 623604 of 750089 total work; solved 8933 unsolvable 1 timeout 726
+  harder boards 828: effort/base median 1.19, 90% 1.47, max 9.85
+  level 0: cap 264 states  pulls 9663  work 96.8%  reward 946  reward/1000 states 1.30  waiting 64
+  level 1: cap 558 states  pulls 3  work 0.2%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 1181 states  pulls 3  work 0.6%  reward 4  reward/1000 states 0.83  waiting 0
+  level 3: cap 2498 states  pulls 2  work 0.7%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 5284 states  pulls 2  work 1.7%  reward 4  reward/1000 states 0.32  waiting 0
+  level 5: cap 11176 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 23639 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 3.85  top 1330 532 464 381 375 360 359 355
+  assess calls 8002 on 7872 boards, primary states 585251 of 750835 total work; solved 7333 unsolvable 4 timeout 539
+  harder boards 709: effort/base median 1.20, 90% 1.53, max 9.85
+  level 0: cap 264 states  pulls 7879  work 80.7%  reward 40  reward/1000 states 0.07  waiting 0
+  level 1: cap 558 states  pulls 98  work 12.0%  reward 13  reward/1000 states 0.14  waiting 27
+  level 2: cap 1181 states  pulls 22  work 4.1%  reward 1  reward/1000 states 0.03  waiting 12
+  level 3: cap 2498 states  pulls 3  work 1.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 5284 states  pulls 3  work 2.2%  reward 1  reward/1000 states 0.06  waiting 0
+  level 5: cap 11176 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 23639 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward + skip: lift 3.85  top 1330 532 464 381 375 360 359 355
+  assess calls 8009 on 7905 boards, primary states 582254 of 750029 total work; solved 7363 unsolvable 4 timeout 542
+  harder boards 713: effort/base median 1.20, 90% 1.53, max 9.85
+  level 0: cap 264 states  pulls 7912  work 83.7%  reward 41  reward/1000 states 0.07  waiting 0
+  level 1: cap 558 states  pulls 72  work 9.0%  reward 12  reward/1000 states 0.18  waiting 30
+  level 2: cap 1181 states  pulls 22  work 4.1%  reward 1  reward/1000 states 0.03  waiting 12
+  level 3: cap 2498 states  pulls 3  work 1.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 5284 states  pulls 3  work 2.2%  reward 1  reward/1000 states 0.06  waiting 0
+  level 5: cap 11176 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 23639 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+The sponge what lights up the seafloor.txt level 1 [move] 15s  base effort 503, primary 503 states
+
+REF: lift 0.52  top 2077
+  assess calls 1050 on 1047 boards, primary states 761548 of 772734 total work; solved 1 unsolvable 1034 timeout 12
+  harder boards 1: effort/base median 4.13, 90% 4.13, max 4.13
+  final budget 50000 states
+
+LEVELS: lift 0.00  top 
+  assess calls 3418 on 3312 boards, primary states 767585 of 770897 total work; solved 0 unsolvable 3250 timeout 62
+  harder boards 0: effort/base median 0.00, 90% 0.00, max 0.00
+  level 0: cap 755 states  pulls 3312  work 9.4%  reward 0  reward/1000 states 0.00  waiting 18
+  level 1: cap 1509 states  pulls 51  work 9.6%  reward 0  reward/1000 states 0.00  waiting 21
+  level 2: cap 3018 states  pulls 25  work 9.8%  reward 0  reward/1000 states 0.00  waiting 12
+  level 3: cap 6036 states  pulls 13  work 10.1%  reward 0  reward/1000 states 0.00  waiting 5
+  level 4: cap 12072 states  pulls 7  work 10.3%  reward 0  reward/1000 states 0.00  waiting 2
+  level 5: cap 24144 states  pulls 4  work 12.5%  reward 0  reward/1000 states 0.00  waiting 1
+  level 6: cap 48288 states  pulls 3  work 18.8%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 3  work 19.5%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 0.00  top 
+  assess calls 3418 on 3312 boards, primary states 767585 of 770897 total work; solved 0 unsolvable 3250 timeout 62
+  harder boards 0: effort/base median 0.00, 90% 0.00, max 0.00
+  level 0: cap 755 states  pulls 3312  work 9.4%  reward 0  reward/1000 states 0.00  waiting 18
+  level 1: cap 1509 states  pulls 51  work 9.6%  reward 0  reward/1000 states 0.00  waiting 21
+  level 2: cap 3018 states  pulls 25  work 9.8%  reward 0  reward/1000 states 0.00  waiting 12
+  level 3: cap 6036 states  pulls 13  work 10.1%  reward 0  reward/1000 states 0.00  waiting 5
+  level 4: cap 12072 states  pulls 7  work 10.3%  reward 0  reward/1000 states 0.00  waiting 2
+  level 5: cap 24144 states  pulls 4  work 12.5%  reward 0  reward/1000 states 0.00  waiting 1
+  level 6: cap 48288 states  pulls 3  work 18.8%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 3  work 19.5%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward + skip: lift 0.00  top 
+  assess calls 3418 on 3312 boards, primary states 767585 of 770897 total work; solved 0 unsolvable 3250 timeout 62
+  harder boards 0: effort/base median 0.00, 90% 0.00, max 0.00
+  level 0: cap 755 states  pulls 3312  work 9.4%  reward 0  reward/1000 states 0.00  waiting 18
+  level 1: cap 1509 states  pulls 51  work 9.6%  reward 0  reward/1000 states 0.00  waiting 21
+  level 2: cap 3018 states  pulls 25  work 9.8%  reward 0  reward/1000 states 0.00  waiting 12
+  level 3: cap 6036 states  pulls 13  work 10.1%  reward 0  reward/1000 states 0.00  waiting 5
+  level 4: cap 12072 states  pulls 7  work 10.3%  reward 0  reward/1000 states 0.00  waiting 2
+  level 5: cap 24144 states  pulls 4  work 12.5%  reward 0  reward/1000 states 0.00  waiting 1
+  level 6: cap 48288 states  pulls 3  work 18.8%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 3  work 19.5%  reward 0  reward/1000 states 0.00  waiting 0
+
+chaos wizard.txt level 2 [move] 15s  base effort 960, primary 960 states
+
+REF: lift 18.72  top 46221 25173 21624 19616 11753 7889 6626 4856
+  assess calls 211 on 210 boards, primary states 295180 of 801496 total work; solved 208 unsolvable 0 timeout 2
+  harder boards 11: effort/base median 8.22, 90% 26.22, max 48.15
+  final budget 50000 states
+
+LEVELS: lift 5.12  top 26040 4856 2257 2065 1155 990 989 989
+  assess calls 1719 on 1697 boards, primary states 555942 of 750000 total work; solved 1585 unsolvable 0 timeout 112
+  harder boards 9: effort/base median 1.20, 90% 27.13, max 27.13
+  level 0: cap 1440 states  pulls 1800  work 51.9%  reward 98  reward/1000 states 0.25  waiting 64
+  level 1: cap 2880 states  pulls 11  work 5.8%  reward 8  reward/1000 states 0.18  waiting 6
+  level 2: cap 5760 states  pulls 3  work 2.3%  reward 0  reward/1000 states 0.00  waiting 0
+  level 3: cap 11520 states  pulls 3  work 7.2%  reward 4  reward/1000 states 0.07  waiting 0
+  level 4: cap 23040 states  pulls 2  work 6.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 46080 states  pulls 2  work 20.0%  reward 4  reward/1000 states 0.03  waiting 0
+  level 6: cap 50000 states  pulls 1  work 6.7%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 1.72  top 4856 2257 1155 990 989 989 988 960
+  assess calls 1854 on 1835 boards, primary states 640381 of 750239 total work; solved 1711 unsolvable 0 timeout 124
+  harder boards 7: effort/base median 1.03, 90% 5.06, max 5.06
+  level 0: cap 1440 states  pulls 1951  work 55.3%  reward 31  reward/1000 states 0.07  waiting 64
+  level 1: cap 2880 states  pulls 7  work 3.5%  reward 1  reward/1000 states 0.04  waiting 3
+  level 2: cap 5760 states  pulls 3  work 2.3%  reward 0  reward/1000 states 0.00  waiting 0
+  level 3: cap 11520 states  pulls 3  work 7.2%  reward 1  reward/1000 states 0.02  waiting 0
+  level 4: cap 23040 states  pulls 2  work 6.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 46080 states  pulls 2  work 12.3%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 50000 states  pulls 2  work 13.3%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward + skip: lift 1.72  top 4856 2257 1155 990 989 989 988 960
+  assess calls 1854 on 1835 boards, primary states 640381 of 750239 total work; solved 1711 unsolvable 0 timeout 124
+  harder boards 7: effort/base median 1.03, 90% 5.06, max 5.06
+  level 0: cap 1440 states  pulls 1951  work 55.3%  reward 31  reward/1000 states 0.07  waiting 64
+  level 1: cap 2880 states  pulls 7  work 3.5%  reward 1  reward/1000 states 0.04  waiting 3
+  level 2: cap 5760 states  pulls 3  work 2.3%  reward 0  reward/1000 states 0.00  waiting 0
+  level 3: cap 11520 states  pulls 3  work 7.2%  reward 1  reward/1000 states 0.02  waiting 0
+  level 4: cap 23040 states  pulls 2  work 6.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 46080 states  pulls 2  work 12.3%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 50000 states  pulls 2  work 13.3%  reward 0  reward/1000 states 0.00  waiting 0
+
+Varifocal Nightmare.txt level 1 [move] 15s  base effort 800, primary 1456 states
+
+REF: lift 3.56  top 4603 2660 2657 2656 2645 2641 2636 2286
+  assess calls 79 on 79 boards, primary states 183714 of 750000 total work; solved 79 unsolvable 0 timeout 0
+  harder boards 77: effort/base median 2.38, 90% 2.86, max 5.75
+  final budget 50000 states
+
+LEVELS: lift 3.56  top 4603 2660 2657 2656 2645 2641 2636 2286
+  assess calls 98 on 79 boards, primary states 249234 of 750000 total work; solved 79 unsolvable 0 timeout 0
+  harder boards 77: effort/base median 2.38, 90% 2.86, max 5.75
+  level 0: cap 2184 states  pulls 110742  work 67.1%  reward 78  reward/1000 states 0.15  waiting 0
+  level 1: cap 4368 states  pulls 12  work 14.0%  reward 18  reward/1000 states 0.17  waiting 0
+  level 2: cap 8736 states  pulls 5  work 9.8%  reward 12  reward/1000 states 0.16  waiting 0
+  level 3: cap 17472 states  pulls 2  work 9.1%  reward 8  reward/1000 states 0.12  waiting 0
+  level 4: cap 34944 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 3.56  top 4603 2660 2657 2656 2645 2641 2636 2286
+  assess calls 98 on 79 boards, primary states 249234 of 750000 total work; solved 79 unsolvable 0 timeout 0
+  harder boards 77: effort/base median 2.38, 90% 2.86, max 5.75
+  level 0: cap 2184 states  pulls 110742  work 67.1%  reward 11  reward/1000 states 0.02  waiting 0
+  level 1: cap 4368 states  pulls 12  work 14.0%  reward 4  reward/1000 states 0.04  waiting 0
+  level 2: cap 8736 states  pulls 5  work 9.8%  reward 3  reward/1000 states 0.04  waiting 0
+  level 3: cap 17472 states  pulls 2  work 9.1%  reward 2  reward/1000 states 0.03  waiting 0
+  level 4: cap 34944 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward + skip: lift 3.56  top 4603 2660 2657 2656 2645 2641 2636 2286
+  assess calls 97 on 79 boards, primary states 247050 of 750000 total work; solved 79 unsolvable 0 timeout 0
+  harder boards 77: effort/base median 2.38, 90% 2.86, max 5.75
+  level 0: cap 2184 states  pulls 112926  work 68.9%  reward 12  reward/1000 states 0.02  waiting 0
+  level 1: cap 4368 states  pulls 11  work 12.2%  reward 3  reward/1000 states 0.03  waiting 0
+  level 2: cap 8736 states  pulls 5  work 9.8%  reward 3  reward/1000 states 0.04  waiting 0
+  level 3: cap 17472 states  pulls 2  work 9.1%  reward 2  reward/1000 states 0.03  waiting 0
+  level 4: cap 34944 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 50000 states  pulls 0  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+
+paint everything everywhere.txt level 1 [move] 15s  base effort 28, primary 28 states
+
+REF: lift 3.66  top 108 108 108 105 105 100 97 88
+  assess calls 385 on 385 boards, primary states 722561 of 750629 total work; solved 242 unsolvable 82 timeout 61
+  harder boards 127: effort/base median 1.75, 90% 2.96, max 3.86
+  final budget 10000 states
+
+LEVELS: lift 1.50  top 42 42 42 42 42 42 42 42
+  assess calls 10368 on 10352 boards, primary states 453474 of 750000 total work; solved 3404 unsolvable 299 timeout 6649
+  harder boards 1205: effort/base median 1.21, 90% 1.43, max 1.50
+  level 0: cap 42 states  pulls 285043  work 89.3%  reward 1298  reward/1000 states 1.94  waiting 64
+  level 1: cap 116 states  pulls 3  work 0.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 2: cap 318 states  pulls 3  work 0.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 3: cap 874 states  pulls 3  work 0.3%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 2403 states  pulls 2  work 0.6%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 6610 states  pulls 2  work 1.8%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 18179 states  pulls 2  work 3.4%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 1  work 4.5%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward: lift 3.31  top 101 95 95 95 95 88 87 86
+  assess calls 10436 on 8933 boards, primary states 573400 of 750096 total work; solved 3157 unsolvable 322 timeout 5454
+  harder boards 1238: effort/base median 1.25, 90% 1.89, max 3.61
+  level 0: cap 42 states  pulls 153051  work 64.6%  reward 33  reward/1000 states 0.07  waiting 0
+  level 1: cap 116 states  pulls 1469  work 22.9%  reward 33  reward/1000 states 0.19  waiting 64
+  level 2: cap 318 states  pulls 17  work 0.7%  reward 0  reward/1000 states 0.00  waiting 8
+  level 3: cap 874 states  pulls 8  work 0.8%  reward 0  reward/1000 states 0.00  waiting 1
+  level 4: cap 2403 states  pulls 3  work 1.0%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 6610 states  pulls 3  work 2.1%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 18179 states  pulls 2  work 3.4%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 1  work 4.5%  reward 0  reward/1000 states 0.00  waiting 0
+
+LEVELS shortlist reward + skip: lift 3.33  top 101 95 95 95 95 90 88 88
+  assess calls 9452 on 9357 boards, primary states 541744 of 750000 total work; solved 3318 unsolvable 346 timeout 5693
+  harder boards 1318: effort/base median 1.25, 90% 1.93, max 3.61
+  level 0: cap 42 states  pulls 183441  work 87.2%  reward 60  reward/1000 states 0.09  waiting 0
+  level 1: cap 116 states  pulls 72  work 1.3%  reward 8  reward/1000 states 0.82  waiting 63
+  level 2: cap 318 states  pulls 10  work 0.4%  reward 0  reward/1000 states 0.00  waiting 5
+  level 3: cap 874 states  pulls 5  work 0.5%  reward 0  reward/1000 states 0.00  waiting 0
+  level 4: cap 2403 states  pulls 3  work 0.9%  reward 0  reward/1000 states 0.00  waiting 0
+  level 5: cap 6610 states  pulls 2  work 1.8%  reward 0  reward/1000 states 0.00  waiting 0
+  level 6: cap 18179 states  pulls 2  work 3.4%  reward 0  reward/1000 states 0.00  waiting 0
+  level 7: cap 50000 states  pulls 1  work 4.5%  reward 0  reward/1000 states 0.00  waiting 0
+

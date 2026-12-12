@@ -335,6 +335,8 @@ const MISCore = (function () {
 			backgroundLayer: state.backgroundlayer,
 			playerIds: playerIds,
 			names: names,
+			// Names as the source writes them (legend properties included).
+			caseNames: Object.assign({}, state.original_case_names || {}),
 			glyphs: glyphs,
 			glyphByKey: glyphByKey,
 			glyphKeyByChar: glyphKeyByChar,
@@ -852,7 +854,14 @@ const MISCore = (function () {
 		}).map(function (o) { return o.id; });
 	}
 
-	function derivePresets(model) {
+	// Presets for a game. With `facts` (the workers' static analysis, see
+	// presetFactsTable in mis_optimizer_entry.js) they come from what the rules
+	// do to each object; without, from a reading of the source text.
+	function derivePresets(model, facts) {
+		return facts && facts.objects ? analysedPresets(model, facts) : textPresets(model);
+	}
+
+	function textPresets(model) {
 		const presets = [];
 		const disp = function (id) { return model.objects[id].display; };
 		const nameOf = function (n) {
@@ -957,6 +966,232 @@ const MISCore = (function () {
 				hint: 'All of the above, in smaller doses.',
 				text: presets.filter(function (p) { return p.id.indexOf('backward') !== 0; })
 					.map(function (p) { return p.text.replace(/choose (\d+)/g, function (_, n) { return 'choose ' + Math.max(1, Math.ceil(parseInt(n, 10) / 2)); }); }).join('\n'),
+			});
+		}
+		return presets;
+	}
+
+	// How often each object appears in the game's authored levels.
+	function levelObjectCounts(model) {
+		const counts = new Array(model.objectCount).fill(0);
+		model.levels.forEach(function (lv) {
+			const b = lv.board;
+			if (!b) return;
+			for (let t = 0; t < b.w * b.h; t++) {
+				for (let id = 0; id < model.objectCount; id++) if (hasBit(b.cells, t, id, model.stride)) counts[id]++;
+			}
+		});
+		return counts;
+	}
+
+	// Presets from the static analysis. Objects that no authored level holds
+	// (states only rules make: animation frames, facings, helpers) and
+	// cosmetic ones get none. The rest are sorted by what rules do to them:
+	//   movers (rules or input move them): shuffled, moved, added, removed;
+	//   fixtures (never moved, not in a win condition): added and removed,
+	//     with objects rules can't tell apart (mergeability) sharing buttons;
+	//   win objects that don't move (goals): moved; `no X`: added, removed;
+	//   kinds of one legend property on one layer: changed into each other,
+	//     or swapped in place.
+	function analysedPresets(model, facts) {
+		const presets = [];
+		const add = function (p) { presets.push(p); };
+		const disp = function (id) { return model.objects[id].display; };
+		const layerOf = function (id) { return model.objects[id].layer; };
+		const fact = function (id) { return facts.objects[model.objects[id].name.toLowerCase()] || {}; };
+		const propName = function (n) { return (model.caseNames && model.caseNames[n]) || n.charAt(0).toUpperCase() + n.slice(1); };
+		const article = function (s) { return /^[aeiou]/i.test(s) ? 'an ' : 'a '; };
+		const plural = function (s) { return /(s|x|z|ch|sh)$/i.test(s) ? s + 'es' : s + 's'; };
+		const alts = function (lines) { return lines.join('\nor '); };
+		const counts = levelObjectCounts(model);
+		const isPlayer = function (id) { return model.playerIds.indexOf(id) >= 0; };
+		const authored = function (id) {
+			const o = model.objects[id];
+			return !!o && counts[id] > 0 && o.layer !== model.backgroundLayer && !fact(id).cosmetic;
+		};
+		const allIds = model.objects.filter(Boolean).map(function (o) { return o.id; });
+		const winIds = {};
+		model.winText.forEach(function (w) {
+			[w.a, w.b].forEach(function (n) { const r = n && model.names[n]; if (r) r.ids.forEach(function (id) { winIds[id] = true; }); });
+		});
+		const players = model.playerIds.filter(function (id) { return counts[id] > 0; });
+		const movers = allIds.filter(function (id) { return authored(id) && !isPlayer(id) && fact(id).moves; });
+		const fixtures = allIds.filter(function (id) { return authored(id) && !isPlayer(id) && !fact(id).moves && !winIds[id]; });
+		const moverLayers = {};
+		players.concat(movers).forEach(function (id) { moverLayers[layerOf(id)] = true; });
+		// Fixtures a mover bumps into, or that never change: nothing is put on them.
+		const blockers = fixtures.filter(function (id) { return moverLayers[layerOf(id)] || fact(id).static; });
+		const isGoal = function (id) { return winIds[id] && !fact(id).moves && !isPlayer(id); };
+
+		// Cells a new object can go: its layer free, no blocker, and for
+		// anything but a goal no player or mover either.
+		const otherLayer = function (layer) { return function (id) { return layerOf(id) !== layer; }; };
+		const spotIds = function (id) {
+			const layer = layerOf(id);
+			let ids = model.layerObjects[layer].concat(blockers.filter(otherLayer(layer)));
+			if (!isGoal(id)) ids = ids.concat(model.playerIds.concat(movers).filter(otherLayer(layer)));
+			// A fixture on a goal would bury it.
+			if (fixtures.indexOf(id) >= 0) ids = ids.concat(allIds.filter(function (x) { return isGoal(x) && layerOf(x) !== layer; }));
+			return ids;
+		};
+		const cell = function (ids) {
+			const seen = {};
+			return ids.filter(function (id) { if (seen[id]) return false; seen[id] = true; return true; })
+				.map(function (id) { return 'no ' + disp(id); }).join(' ');
+		};
+		const spot = function (id) { return cell(spotIds(id)); };
+		const place = function (id) { return '[ ' + spot(id) + ' ] -> [ ' + disp(id) + ' ]'; };
+		const jump = function (id) { return '[ ' + disp(id) + ' ] [ ' + spot(id) + ' ] -> [ ] [ ' + disp(id) + ' ]'; };
+		const slide = function (id) { return '[ ' + disp(id) + ' | ' + spot(id) + ' ] -> [ | ' + disp(id) + ' ]'; };
+		const weigh = function (lines, total) { return lines.map(function (l) { return 'option ' + +(total / lines.length).toFixed(3) + ' ' + l; }); };
+		const addRemove = function (o) {
+			add({ id: o.id, label: 'Add/remove ' + o.name, hint: o.hint || 'Knock out or put down ' + o.name + ' (biased toward adding).',
+				text: '(randomly remove or add ' + o.name + ')\nchoose ' + o.both + ' ' + alts(weigh(o.removes, 0.4).concat(weigh(o.places, 0.6))) + '\n' });
+			add({ id: 'add-' + o.key, label: 'Add ' + o.name, hint: 'Put down a few more ' + o.name + '.',
+				text: '(add a few ' + o.name + ')\nchoose ' + o.one + ' ' + alts(o.places) + '\n' });
+			add({ id: 'remove-' + o.key, label: 'Remove ' + o.name, hint: 'Take away a few ' + o.name + '.',
+				text: '(remove a few ' + o.name + ')\nchoose ' + o.one + ' ' + alts(o.removes) + '\n' });
+		};
+
+		// Movers: slide them, move them anywhere, change how many there are.
+		const moving = players.concat(movers);
+		if (moving.length) {
+			add({ id: 'move', label: 'Shuffle movers', hint: 'Slide ' + moving.map(disp).join(', ') + ' around.',
+				text: '(slide the player and movable objects around)\nchoose 12 ' + alts(moving.map(slide)) + '\n' });
+		}
+		if (moving.length > 1) {
+			moving.forEach(function (id) {
+				add({ id: 'move-' + id, label: 'Shuffle ' + disp(id), hint: 'Slide only ' + disp(id) + ' around.', text: '(slide ' + disp(id) + ' around)\nchoose 8 ' + slide(id) + '\n' });
+			});
+		}
+		if (players.length) {
+			add({ id: 'teleport-player', label: players.length === 1 ? 'Move the Player' : 'Move a Player',
+				hint: 'Put ' + (players.length === 1 ? 'the player' : 'one of ' + players.map(disp).join(', ')) + ' on another free cell.',
+				text: '(move the player to a random free cell)\nchoose 1 ' + alts(players.map(jump)) + '\n' });
+		}
+		movers.forEach(function (id) {
+			add({ id: 'teleport-' + id, label: 'Move ' + article(disp(id)) + disp(id), hint: 'Put one ' + disp(id) + ' on another free cell.',
+				text: '(move one ' + disp(id) + ' to a random free cell)\nchoose 1 ' + jump(id) + '\n' });
+		});
+		movers.forEach(function (id) {
+			addRemove({ id: 'mover-' + id, key: id, name: disp(id), both: 4, one: '1-3', removes: ['[ ' + disp(id) + ' ] -> [ ]'], places: [place(id)],
+				hint: 'Vary how many ' + disp(id) + ' there are.' });
+		});
+
+		// Fixtures, grouped by interchangeability.
+		const parent = {};
+		const find = function (id) { while (parent[id] !== id) id = parent[id]; return id; };
+		fixtures.forEach(function (id) { parent[id] = id; });
+		(facts.interchangeable || []).forEach(function (group) {
+			const ids = group.map(function (n) { const r = model.names[n]; return r && r.kind === 'object' ? r.ids[0] : -1; })
+				.filter(function (id) { return parent[id] !== undefined; });
+			for (let i = 1; i < ids.length; i++) if (layerOf(ids[i]) === layerOf(ids[0])) parent[find(ids[i])] = find(ids[0]);
+		});
+		const groups = {};
+		fixtures.forEach(function (id) { const root = find(id); (groups[root] = groups[root] || []).push(id); });
+		const properties = Object.keys(model.names).filter(function (n) { return model.names[n].kind === 'property'; })
+			.sort(function (a, b) { return model.names[a].ids.length - model.names[b].ids.length || (a < b ? -1 : 1); });
+		const sameIds = function (a, b) { return a.length === b.length && a.every(function (id) { return b.indexOf(id) >= 0; }); };
+		Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (members) {
+			const layer = layerOf(members[0]);
+			// Named by the most specific legend property that covers exactly these.
+			const prop = properties.find(function (n) {
+				const ids = model.names[n].ids;
+				return sameIds(ids.filter(authored), members) && ids.every(function (id) {
+					return layerOf(id) === layer && !isPlayer(id) && !winIds[id] && (!authored(id) || fixtures.indexOf(id) >= 0);
+				});
+			});
+			let name, removes;
+			if (prop) { name = propName(prop); removes = ['[ ' + name + ' ] -> [ ]']; }
+			else {
+				removes = members.map(function (id) { return '[ ' + disp(id) + ' ] -> [ ]'; });
+				if (members.length === 1) name = disp(members[0]);
+				else {
+					let prefix = disp(members[0]);
+					members.forEach(function (id) { while (disp(id).toLowerCase().indexOf(prefix.toLowerCase()) !== 0) prefix = prefix.slice(0, -1); });
+					prefix = prefix.replace(/[_\W]+$/, '');
+					name = (prefix.length >= 3 ? prefix : disp(members[0])) + ' (' + members.length + ' kinds)';
+				}
+			}
+			const common = members.slice().sort(function (a, b) { return counts[b] - counts[a] || a - b; })[0];
+			addRemove({ id: 'walls-' + members[0], key: members[0], name: name, both: 8, one: '2-6', removes: removes, places: [place(common)],
+				hint: members.length > 1 ? 'Knock out or put down ' + name + ' (' + members.map(disp).join(', ') + '); these behave the same.' : null });
+		});
+
+		// Win conditions: move goals, vary `no X`, swap pairs, backward design.
+		const seenGoals = {};
+		model.winText.forEach(function (w) {
+			[w.a, w.b].forEach(function (n) {
+				const r = n && model.names[n];
+				if (!r) return;
+				const members = r.ids.filter(function (id) { return counts[id] > 0 && isGoal(id); });
+				const key = members.join(',');
+				if (!members.length || seenGoals[key]) return;
+				seenGoals[key] = true;
+				const N = r.kind === 'object' ? disp(r.ids[0]) : propName(n);
+				add({ id: 'goal-' + n, label: 'Move ' + article(N) + N, hint: 'From the win condition: put one ' + N + ' somewhere else.',
+					text: '(move one ' + N + ' to a random free cell)\nchoose 1 ' + alts(members.map(jump)) + '\n' });
+			});
+		});
+		model.winText.forEach(function (w) {
+			if (w.quant !== 'no' || w.b) return;
+			const r = model.names[w.a];
+			if (!r) return;
+			const members = r.ids.filter(function (id) { return counts[id] > 0 && !isPlayer(id); });
+			if (!members.length || members.every(function (id) { return movers.indexOf(id) >= 0; })) return;
+			const N = r.kind === 'object' ? disp(r.ids[0]) : propName(w.a);
+			addRemove({ id: 'no-' + w.a, key: 'no-' + w.a, name: N, both: 3, one: '1-3', removes: ['[ ' + N + ' ] -> [ ]'], places: members.map(place),
+				hint: 'From "no ' + w.a + '": vary how many ' + N + ' there are.' });
+		});
+		const single = players.length === 1 ? disp(players[0]) : null;
+		model.winText.forEach(function (w) {
+			const ra = model.names[w.a], rb = w.b ? model.names[w.b] : null;
+			if (w.quant === 'no' || !ra || !rb || ra.kind !== 'object' || rb.kind !== 'object') return;
+			const a = ra.ids[0], b = rb.ids[0];
+			if (!counts[a] || !counts[b]) return;
+			const A = disp(a), B = disp(b);
+			add({ id: 'pair-' + w.a + '-' + w.b, label: 'Swap a ' + A + '/' + B + ' pair',
+				hint: 'From "' + w.quant + ' ' + w.a + ' on ' + w.b + '": remove one pair, add one elsewhere.',
+				text: '(remove one ' + A + '/' + B + ' pair and add one somewhere else)\nchoose 1 [ ' + A + ' ] [ ' + B + ' ] -> [ ] [ ]\nchoose 1 [ ' +
+					cell(spotIds(a).concat(model.layerObjects[layerOf(b)])) + ' ] [ ' + cell(spotIds(b).concat(model.layerObjects[layerOf(a)])) + ' ] -> [ ' + A + ' ] [ ' + B + ' ]\n' });
+			const aMoves = movers.indexOf(a) >= 0, bMoves = movers.indexOf(b) >= 0;
+			if (single && (aMoves || bMoves)) {
+				const M = aMoves ? A : B, S = aMoves ? B : A, m = aMoves ? a : b, P = single, free = cell(model.layerObjects[layerOf(players[0])]);
+				add({ id: 'backward-' + w.a, label: 'Backward design',
+					hint: 'Start from the solved state (a ' + M + ' on every ' + S + ') and let the player pull ' + M + 's away.',
+					text: '(backward design, after Taylor & Parberry 2011: start from the solved state...)\n[ ' + S + ' ' + cell(model.layerObjects[layerOf(m)]) + ' ] -> [ ' + S + ' ' + M + ' ]\n(...then walk the player around, pulling ' + M + 's with them)\nchoose 40 [ ' + P + ' | ' + free + ' ] -> [ | ' + P + ' ]\nor [ ' + free + ' | ' + P + ' | ' + M + ' ] -> [ ' + P + ' | ' + M + ' | ]\n' });
+			}
+		});
+
+		// Kinds of one legend property: change one into another, or swap two.
+		const seenKinds = {};
+		properties.forEach(function (n) {
+			const members = model.names[n].ids.filter(function (id) { return counts[id] > 0 && !fact(id).cosmetic; }).sort(function (a, b) { return a - b; });
+			const key = members.join(',');
+			if (members.length < 2 || seenKinds[key]) return;
+			if (members.some(function (id) { return layerOf(id) !== layerOf(members[0]) || layerOf(id) === model.backgroundLayer; })) return;
+			const playersIn = members.filter(isPlayer).length;
+			if (playersIn && playersIn !== members.length) return;
+			seenKinds[key] = true;
+			const N = propName(n), names = members.map(disp), k = members.length;
+			const changes = [], swaps = [];
+			const pair = function (list, i, j) { const s = i + '>' + j; if (list.indexOf(s) < 0) list.push(s); };
+			for (let i = 0; i < k; i++) { pair(changes, i, (i + 1) % k); pair(changes, (i + 1) % k, i); }
+			for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) if (k <= 6 || j === i + 1 || (i === 0 && j === k - 1)) pair(swaps, i, j);
+			const split = function (s) { return s.split('>').map(Number); };
+			add({ id: 'recolor-' + n, label: 'Change ' + article(N) + N, hint: 'Turn one ' + N + ' into another kind (' + names.join(', ') + ').',
+				text: '(turn a ' + N + ' into another kind)\nchoose 1-2 ' + alts(changes.map(function (s) { const p = split(s); return '[ ' + names[p[0]] + ' ] -> [ ' + names[p[1]] + ' ]'; })) + '\n' });
+			add({ id: 'swap-' + n, label: 'Swap two ' + plural(N), hint: 'Swap the places of two different kinds of ' + N + ' (' + names.join(', ') + ').',
+				text: '(swap the places of two kinds of ' + N + ')\nchoose 1 ' + alts(swaps.map(function (s) { const p = split(s); return '[ ' + names[p[0]] + ' ] [ ' + names[p[1]] + ' ] -> [ ' + names[p[1]] + ' ] [ ' + names[p[0]] + ' ]'; })) + '\n' });
+		});
+
+		if (presets.length > 1) {
+			const mixed = /^(move|walls-.*|mover-.*|pair-.*|no-.*|recolor-.*|goal-.*)$/;
+			add({
+				id: 'mix', label: 'A bit of everything',
+				hint: 'The main presets above, in smaller doses.',
+				text: presets.filter(function (p) { return mixed.test(p.id); })
+					.map(function (p) { return p.text.replace(/choose (\d+)(?![\d-])/g, function (_, n) { return 'choose ' + Math.max(1, Math.ceil(parseInt(n, 10) / 2)); }); }).join('\n'),
 			});
 		}
 		return presets;

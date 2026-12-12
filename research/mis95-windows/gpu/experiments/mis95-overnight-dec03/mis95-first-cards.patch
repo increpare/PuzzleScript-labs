@@ -1,0 +1,36 @@
+--- a/src/js/mis/mis_app.js
++++ b/src/js/mis/mis_app.js
+@@ -1856,19 +1856,28 @@
+ 		session.seen.add(key);
+ 		if (session.seen.size > Math.max(32, Math.min(10000, Math.floor(1048576 / Math.max(16, session.base.cells.byteLength))))) session.seen.delete(session.seen.values().next().value);
+ 		const cur = session.baseEffort || 0;
+-		if (result.effort > cur) { session.interesting++; }
++		const harder = result.effort > cur;
++		if (harder) session.interesting++;
+ 		ws.cards.push({
+ 			id: key, key: key, board: board, result: result, baseKey: session.baseKey, levelIndex: ws.levelIndex,
+ 			objects: C.countObjects(app.model, board), diff: C.boardDiffCount(session.base, board, app.model.stride),
+ 		});
+ 		if (ws.cards.length > 200) ws.cards = ws.cards.sort(function (a, b) { return b.result.effort - a.result.effort; }).slice(0, 100);
+-		if (ws.levelIndex === app.levelIndex) scheduleCards();
++		if (ws.levelIndex === app.levelIndex) scheduleCards(harder && (session.interesting === 1 || session.interesting === 4));
+ 		updateGenerationIndicators(); checkpointSoon();
+ 	}
+ 
+-	function scheduleCards() {
+-		if (scheduleCards.t) return;
+-		scheduleCards.t = setTimeout(function () { scheduleCards.t = null; renderCards(true); }, 200);
++	function scheduleCards(prompt) {
++		if (scheduleCards.t) {
++			if (!prompt || scheduleCards.prompt) return;
++			clearTimeout(scheduleCards.t);
++		}
++		scheduleCards.prompt = !!prompt;
++		scheduleCards.t = setTimeout(function () {
++			scheduleCards.t = null;
++			scheduleCards.prompt = false;
++			renderCards(true);
++		}, prompt ? 16 : 200);
+ 	}
+ 	let meterTimer = null;
+ 	function scheduleMeter() {

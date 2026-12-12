@@ -16,6 +16,19 @@ class DesktopBackend {
  }
  view(id){const v=this.views.get(id);assert(v&&!v.closed&&!this.closed,'Unknown or closed desktop worker');return v;}
  async command({handle,message}){const v=this.view(handle);assert(message&&typeof message.type==='string');const g=await v.game.ready;if(v.closed)throw Error('Closed desktop worker');
+  if (message.type === 'cudaStatus') {
+   const live = g.live;
+   const {available, device, reason} = await live.gpuReady;
+   if (!available) return {available:false, reason};
+   const discovery = live.assistant;
+   const scoring = live.exact;
+   const last = Math.max(discovery.lastCudaWork, scoring?.lastCudaWork ?? -Infinity);
+   return {
+    available:true, adapter:device.adapter,
+    active:performance.now() - last < 1500,
+    queries:discovery.cudaQueries + (scoring?.cudaQueries ?? 0)
+   };
+  }
   if(message.type==='generationJobs'){
    assert(Array.isArray(message.jobs)&&message.jobs.length<=1024);const native=[],fallback=[];for(const j of message.jobs){if(j.goals?.need?.length||j.goals?.ban?.length)fallback.push(j);else native.push(j);}
    try{await g.live.assign(v.id,native);return {fallbackJobs:fallback};}catch(e){await g.live.assign(v.id,[]);return {fallbackJobs:message.jobs,reason:e.message};}

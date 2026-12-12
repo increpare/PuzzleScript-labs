@@ -1,0 +1,89 @@
+--- a/desktop/mis/backend/mis/live-generation.cjs
++++ b/desktop/mis/backend/mis/live-generation.cjs
+@@ -3,9 +3,13 @@
+ // unchanged generator objects, RNGs, feedback, baselines and queues survive.
+ const assert=require('node:assert/strict'),{performance}=require('node:perf_hooks'),{setMaxListeners}=require('node:events');
+ const {GpuGeneration:GenerationSession}=require('./gpu-generation.cjs');
++const { GpuShare } = require('./gpu-share.cjs');
+ class LiveGeneration extends GenerationSession {
+  constructor(options){super(options);this.entries=new Map();this.version=0;this.cursor={cpu:0,gpu:0};this.active={cpu:new Set(),gpu:new Set()};this.edits=Promise.resolve();this.deadline=Infinity;this.began=performance.now();this.onEvent=options.onEvent;this.lastStats=new Map();this.controller=new AbortController();setMaxListeners(2048,this.controller.signal);
+-  this.onCandidate=row=>{const job=this.entries.get(row.jobId);if(job&&!this.stopped(job))this.emit(job,{type:'candidate',board:row.board,result:row.result,role:row.role});};
++  this.onCandidate=row=>{const job=this.entries.get(row.jobId);if (job && !this.stopped(job)) {
++    job.gpuShare?.observe(row.key, row.role, row.result.effort > job.msg.baseEffort, performance.now());
++    this.emit(job,{type:'candidate',board:row.board,result:row.result,role:row.role});
++   }};
+  }
+  async initialize(source){const r=await super.initialize(source);this.gpuReady.then(i=>{this.gpuAvailable=i.available;this.kick();});return r;}
+  emit(job,event){this.onEvent?.({owner:job.owner,...event,jobId:job.originalId,revision:job.msg.revision,generationEpoch:job.msg.generationEpoch});}
+@@ -14,7 +18,10 @@
+   // Validate replacements completely before changing any existing assignment.
+   for(const m of messages){assert((typeof m.jobId==='string'&&m.jobId.length<=128||Number.isSafeInteger(m.jobId))&&!ids.has(m.jobId),'Unique live job identity');ids.add(m.jobId);const id=JSON.stringify([owner,typeof m.jobId,m.jobId]),old=this.entries.get(id);
+    if(old&&old.msg.revision===m.revision&&old.msg.generationEpoch===m.generationEpoch){next.push(old);continue;}
+-   const job=await this.createJob({...m,id});Object.assign(job,{owner,originalId:m.jobId,version:++this.version,controller:new AbortController(),tasks:new Set(),contexts:[]});setMaxListeners(2048,job.controller.signal);next.push(job);
++   const job=await this.createJob({...m,id});Object.assign(job,{owner,originalId:m.jobId,version:++this.version,controller:new AbortController(),tasks:new Set(),contexts:[]});setMaxListeners(2048,job.controller.signal);if (this.useGpu && job.msg.baseEffort > 0 && job.base.w*job.base.h <= 512) {
++    job.gpuShare = new GpuShare(performance.now());
++   }
++   next.push(job);
+   }
+   assert(this.entries.size-[...this.entries.values()].filter(j=>j.owner===owner).length+next.length<=1024,'Live job capacity1024');
+   const retain=new Set(next),removed=[...this.entries.values()].filter(j=>j.owner===owner&&!retain.has(j));
+@@ -36,8 +43,9 @@
+  }
+  kick(){if(this.pumpQueued||this.closed)return;this.pumpQueued=true;setImmediate(()=>{this.pumpQueued=false;this.pump();});}
+  pump(){if(this.closed)return;for(const role of ['cpu',...(this.gpuAvailable?['gpu']:[])]){
++  const now = performance.now();
+   const list=this.contexts[role],limit=role==='cpu'?this.workers:512;if(!list.length)continue;
+-  while(this.active[role].size<limit){let chosen;for(let k=0;k<list.length;k++){const c=list[this.cursor[role]++%list.length];if(!c.busy&&!this.stopped(c.job)&&(role==='cpu'||c.job.baseline)){chosen=c;break;}}if(!chosen)break;
++  while(this.active[role].size<limit){let chosen;for(let k=0;k<list.length;k++){const c=list[this.cursor[role]++%list.length];if(!c.busy&&!this.stopped(c.job)&&(role==='cpu'||(c.job.baseline && (!c.job.gpuShare || c.job.gpuShare.allows(c.index, now))))){chosen=c;break;}}if(!chosen)break;
+    const c=chosen;c.busy=true;const task=(async()=>{const gen=await this.context(c);if(!gen||this.stopped(c.job))return;this.accept(c,await gen.step());c.steps++;
+     const now=performance.now();if(now-(this.lastStats.get(c.job.msg.id)||0)>250){this.lastStats.set(c.job.msg.id,now);this.emitStats(c.job);}
+    })().catch(e=>{if(!this.stopped(c.job)){c.job.controller.abort();this.emit(c.job,{type:'genError',message:e.message});}}).finally(()=>{c.busy=false;this.active[role].delete(task);c.job.tasks.delete(task);if(c.retiring){this.archive(c.job,c);c.job.contexts=c.job.contexts.filter(x=>x!==c);}this.kick();});
+--- /dev/null
++++ b/desktop/mis/backend/mis/gpu-share.cjs
+@@ -0,0 +1,46 @@
++'use strict';
++
++// Each live assignment has its own starting board, difficulty and lifetime.
++// Count the first producer of a harder board over a short observation window.
++const probeMs = 1000;
++const reducedMs = 3000;
++const reducedStreams = 2;
++
++class GpuShare {
++  constructor(now) {
++    this.probeUntil = now + probeMs;
++    this.reducedUntil = 0;
++    this.windows = 0;
++    this.reductions = 0;
++    this.seen = new Set();
++    this.cpu = 0;
++    this.gpu = 0;
++  }
++
++  observe(key, role, harder, now) {
++    if (now < this.reducedUntil) return;
++    if (now >= this.probeUntil) {
++      this.windows++;
++      const reduce = this.cpu >= 8 && this.cpu >= 8 * Math.max(1, this.gpu);
++      this.seen.clear();
++      this.cpu = 0;
++      this.gpu = 0;
++      this.reducedUntil = reduce ? now + reducedMs : 0;
++      this.probeUntil = (reduce ? this.reducedUntil : now) + probeMs;
++      if (reduce) {
++        this.reductions++;
++        return;
++      }
++    }
++    if (!harder || this.seen.size >= 128 || this.seen.has(key)) return;
++    this.seen.add(key);
++    if (role === 'cpu') this.cpu++;
++    else if (role === 'gpu') this.gpu++;
++  }
++
++  allows(index, now) {
++    return index <= reducedStreams || now >= this.reducedUntil;
++  }
++}
++
++module.exports = { GpuShare };

@@ -11,6 +11,8 @@ class GpuAssistant {
   assert(!fs.existsSync(directory),'Use a fresh assistant directory');fs.mkdirSync(directory,{recursive:true});Object.assign(this,{directory,capacity,contexts,deviceMb,keyMb,exe});
   this.engine=new WorkerClient(path.join(__dirname,'engine-worker.cjs'),{engine,validationCache});this.compiler=new WorkerClient(path.join(__dirname,'compiler-worker.cjs'),{reference});this.client=sharedClient||new ServiceClient(exe,path.join(directory,'gpu.log'));
   this.cache=new WallContextCache(this.client,{capacity:contexts});this.shapes=new Map();this.waiting=[];this.active=new Set();this.serial=0;this.closed=false;this.retainedBytes=0;
+  this.cudaQueries = 0;
+  this.lastCudaWork = -Infinity;
   this.stats={requests:0,submitted:0,validated:0,deferred:0,validation_ms:0,invalid_witnesses:0,unknown:0,gpu_receipts:0,gpu_expanded:0,peak_active:0,peak_retained:0,peak_bytes:0};
  }
  async request(q){const r=await this.client.request(q);assert(r.ok,r.error);return r.report;}
@@ -55,7 +57,12 @@ class GpuAssistant {
   j.query='mis-'+(++this.serial);const submitted=performance.now();this.stats.submitted++;
   const r=await this.client.submit({query:j.query,handle:lease.handle,root_index:0,objects,strategy:'greedy',executor:'cuda',max_expanded:j.maxExpanded,max_states:1000000,timeout_ms:Math.max(1,Math.floor(j.deadline-submitted))});j.query=null;
   const q=r.report;assert(r.ok&&q.search_engine==='device-guided'&&q.search_mode==='greedy');assert.equal(q.cpu_expanded,0);assert.equal(q.cpu_interpreter_invocations,0);assert.equal(q.gpu_fallbacks,0);assert.equal(q.ordinary_successor_readback_bytes,0);
-  if(q.gpu_receipts)assert(r.hardware&&r.kernel_receipts_checked&&r.device.hardware&&r.device.backend==='CUDA');this.stats.gpu_receipts+=q.gpu_receipts;this.stats.gpu_expanded+=q.gpu_expanded;timing.gpu_request_ms=performance.now()-submitted;
+  if (q.gpu_receipts) {
+    assert(r.hardware && r.kernel_receipts_checked && r.device.hardware && r.device.backend === 'CUDA');
+    this.cudaQueries++;
+    this.lastCudaWork = performance.now();
+   }
+  this.stats.gpu_receipts+=q.gpu_receipts;this.stats.gpu_expanded+=q.gpu_expanded;timing.gpu_request_ms=performance.now()-submitted;
   if(this.stopped(j)||q.status!=='candidate_solution')return {...this.unknown(j,this.stopped(j)?'cancelled_or_deadline':q.status),gpu:q,timing};
   assert(q.gpu_receipts>0&&Array.isArray(q.solution));const solution=q.solution.map(a=>{const n=actions.indexOf(a);assert(n>=0,'Invalid GPU solution action');return n;});
   // Generation only uses discovery to admit a CPU assessment. Its scored

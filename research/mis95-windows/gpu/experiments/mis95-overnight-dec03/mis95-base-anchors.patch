@@ -1,0 +1,79 @@
+--- a/src/js/mis/mis_core.js
++++ b/src/js/mis/mis_core.js
+@@ -651,6 +651,38 @@
+ 		return true;
+ 	}
+ 
++	// Generate can sample the same authored board thousands of times. Before
++	// the first edit, the matching tile lists depend solely on these exact
++	// board words, the pattern and the direction order. Frozen cells are
++	// checked by applyMatch using the current mask on every attempt.
++	const startingBoards = new Map();
++	function startingAnchors(board, stride) {
++		if (board.w * board.h > 512 || board.cells.byteLength > 65536) return null;
++		const key = board.w + '/' + board.h + '/' + stride + '\0' + cellsKey(board.cells);
++		let entry = startingBoards.get(key);
++		if (!entry) {
++			if (startingBoards.size >= 8) startingBoards.delete(startingBoards.keys().next().value);
++			entry = { patterns: new Map(), bytes: 0 };
++			startingBoards.set(key, entry);
++		}
++		return entry;
++	}
++
++	function startingPatternMatches(entry, board, pattern, dirs, stride) {
++		const key = JSON.stringify([pattern, dirs]);
++		const prior = entry.patterns.get(key);
++		if (prior) return prior.slice();
++		const found = findPatternMatches(board, pattern, dirs, stride);
++		// Each row contains exactly pattern.length tile indices. Keep bounded
++		// storage per starting board, including empty pattern results.
++		const bytes = 128 + 2 * key.length + found.length * (72 + 8 * pattern.length);
++		if (entry.patterns.size < 64 && entry.bytes + bytes <= 512 * 1024) {
++			entry.patterns.set(key, found.slice());
++			entry.bytes += bytes;
++		}
++		return found;
++	}
++
+ 	// All anchors (tile list) where `pattern` matches along one of `dirs`.
+ 	function findPatternMatches(board, pattern, dirs, stride) {
+ 		const out = [];
+@@ -738,8 +770,8 @@
+ 	}
+ 
+ 	// Pick and apply one random match of `alt`. Returns true if applied.
+-	function applyRandomMatch(model, board, alt, frozen, rng) {
+-		const per = alt.lhs.map(function (pattern) { return findPatternMatches(board, pattern, alt.dirs, model.stride); });
++	function applyRandomMatch(model, board, alt, frozen, rng, anchors) {
++		const per = alt.lhs.map(function (pattern) { return anchors ? startingPatternMatches(anchors, board, pattern, alt.dirs, model.stride) : findPatternMatches(board, pattern, alt.dirs, model.stride); });
+ 		if (per.some(function (m) { return m.length === 0; })) return false;
+ 		if (per.length === 1) {
+ 			const order = shuffleInPlace(per[0].map(function (_, i) { return i; }), rng);
+@@ -811,6 +843,7 @@
+ 
+ 	function runTransform(model, program, baseBoard, frozen, rng) {
+ 		const board = cloneBoard(baseBoard);
++		let anchors;
+ 		program.statements.forEach(function (stmt) {
+ 			if (stmt.choose) {
+ 				const count = stmt.choose[0] + Math.floor(rng() * (stmt.choose[1] - stmt.choose[0] + 1));
+@@ -818,12 +851,16 @@
+ 					const order = stmt.alts.length > 1 ? pickAlternative(stmt.alts, rng) : [0];
+ 					if (stmt.alts.length === 1 && stmt.alts[0].prob !== null && rng() >= stmt.alts[0].prob) continue;
+ 					for (let k = 0; k < order.length; k++) {
+-						if (applyRandomMatch(model, board, stmt.alts[order[k]], frozen, rng)) break;
++						if (anchors === undefined) anchors = startingAnchors(board, model.stride);
++						if (applyRandomMatch(model, board, stmt.alts[order[k]], frozen, rng, anchors)) {
++							anchors = null;
++							break;
++						}
+ 					}
+ 				}
+ 			} else {
+ 				const alt = stmt.alts[stmt.alts.length > 1 ? pickAlternative(stmt.alts, rng)[0] : 0];
+-				applyEverywhere(model, board, alt, frozen, rng);
++				if (applyEverywhere(model, board, alt, frozen, rng)) anchors = null;
+ 			}
+ 		});
+ 		return board;

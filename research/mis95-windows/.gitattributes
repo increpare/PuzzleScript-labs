@@ -1,0 +1,10 @@
+# These inputs and experimental patches are compared with the recorded bytes.
+gpu/** -text whitespace=cr-at-eol,-blank-at-eof
+gpu/mis/scoring/out/lane-profile-r2/*.txt conflict-marker-size=256
+gpu/experiments/**/*.patch -text -whitespace
+gpu/experiments/**/resume-ticket.hpp -text
+gpu/mis/scoring/fixtures/** -text -whitespace conflict-marker-size=256
+gpu/mis/scoring/generated-gpu-r2/** -text -whitespace
+results/** -text -whitespace conflict-marker-size=256
+evidence/*.zip binary
+evidence/*.tar.zst binary

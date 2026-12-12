@@ -155,7 +155,7 @@
 			if (m.type === 'ready') {
 				handle.ready = true;
 				handle.backend = m.backend;
-				if (m.ok) showBackend(m.backend, m.note);
+				if (m.ok && handle === focusWorker) showBackend(m.backend, m.note, w.handle);
 				if (m.ok && (handle === focusWorker || handle === ruleWorker)) { app.ruleTags = m.ruleTags || {}; app.ruleQuantity = m.ruleQuantity || null; renderRuleGutter(); }
 				if (handle.onReady) handle.onReady(m);
 				pump(handle);
@@ -1055,11 +1055,42 @@
 	// Backends measure effort differently, so results are cached per backend.
 	function cacheKey(board) { return app.backendPref + '|' + app.rulesSig + '|' + boardIdentity(board); }
 
-	function showBackend(backend, note) {
+	function showBackend(backend, note, nativeHandle) {
 		const el = $('backend-note');
-		el.textContent = backend === 'native' ? '● native' : '● JS';
+		let label = 'JavaScript';
+		if (backend === 'native') label = nativeHandle ? 'native C++' : 'WebAssembly';
+		el.textContent = '\u25cf ' + label;
 		el.className = 'backend-note ' + backend;
 		el.title = note || '';
+		if (nativeHandle) updateCudaStatus(focusWorker);
+	}
+
+	// The desktop backend is shared by the levels of this game. Sample its
+	// counters without requesting a full diagnostic dump or starting GPU work.
+	async function updateCudaStatus(worker) {
+		if (worker.dead || worker !== focusWorker) return;
+		const el = $('backend-note');
+		try {
+			const status = await window.misNativeBackend.command({
+				handle: worker.w.handle, message: { type: 'cudaStatus' }
+			});
+			if (worker.dead || worker !== focusWorker) return;
+			if (!status.available) {
+				el.textContent = '\u25cf native C++ (CPU only)';
+				el.title = status.reason || 'CUDA unavailable';
+				return;
+			}
+			const state = status.active ? 'active' : 'ready';
+			const label = '\u25cf native C++ + CUDA ' + state;
+			if (el.textContent !== label) el.textContent = label;
+			el.title = status.adapter + ' — ' + status.queries.toLocaleString() +
+				' hardware-confirmed CUDA queries for this game. Active means work completed in the last 1.5 seconds.';
+		} catch (error) {
+			if (worker.dead || worker !== focusWorker) return;
+			el.textContent = '\u25cf native C++';
+			el.title = 'CUDA status unavailable';
+		}
+		setTimeout(() => updateCudaStatus(worker), 1000);
 	}
 
 	// Result for every level of a game with no WINCONDITIONS and no `win` command.

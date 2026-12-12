@@ -1,0 +1,36 @@
+--- a/desktop/mis/preload.cjs
++++ b/desktop/mis/preload.cjs
+@@ -25,6 +25,7 @@
+   open: data => invoke('mis:backend-open', data),
+   command: data => invoke('mis:backend-command', data),
+   close: id => invoke('mis:backend-close', id),
++  eliteParents: process.env.MIS95_EDITOR_ELITE === '1',
+   diagnostics: () => invoke('mis:backend-info'),
+   onEvent: callback => { const listener = (_event, data) => callback(data); ipcRenderer.on('mis:backend-event', listener); return () => ipcRenderer.removeListener('mis:backend-event', listener); }
+ });
+--- a/src/js/mis/mis_app.js
++++ b/src/js/mis/mis_app.js
+@@ -1768,13 +1768,14 @@
+ 		if (!app.model.canWin) { toast('This game can’t be won: add WINCONDITIONS or a rule with the win command.', true); return; }
+ 		const base = index === app.levelIndex ? app.board : lv.board;
+ 		const baseKey = boardIdentity(base);
++		const eliteParents = app.backendPref === 'native' && window.misNativeBackend?.eliteParents === true;
+ 		const session = {
+ 			id: ws.id, running: true, workers: [], stats: [], statKeys: [], started: Date.now(),
+ 			base: C.cloneBoard(base), baseKey: baseKey, levelIndex: index,
+ 			exhausted: [], arms: [], transforms: [], interesting: 0, seen: new Set(),
+ 			// Same certificate the workers build; shown in the meter.
+ 			certificate: typeof MISTransformAnalysis === 'undefined' ? null
+-				: MISTransformAnalysis.sessionCertificate(app.model, programs ? programs.map(function (p) { return p.program; }) : [prog], base, { ruleQuantity: app.ruleQuantity }),
++				: MISTransformAnalysis.sessionCertificate(app.model, programs ? programs.map(function (p) { return p.program; }) : [prog], base, { ruleQuantity: app.ruleQuantity, repeated: eliteParents }),
+ 		};
+ 		ws.gen = session; ws.boardKey = baseKey;
+ 		ws.cards = ws.cards.filter(function (c) { return c.baseKey === baseKey; });
+@@ -1788,6 +1789,7 @@
+ 			transform: ws.transform, seed: (Date.now() + nextGenerationSeed++) >>> 0, keep: SHOWN_CARDS,
+ 			transforms: programs ? programs.map(function (p) { return { id: p.id, text: p.text }; }) : undefined,
+ 			baseEffort: r && r.status === 'solved' ? r.effort : undefined,
++			parents: eliteParents ? 'elite' : undefined,
+ 			goals: selectedGoals,
+ 		});
+ 		updateGenButton(); updateGenerationIndicators();

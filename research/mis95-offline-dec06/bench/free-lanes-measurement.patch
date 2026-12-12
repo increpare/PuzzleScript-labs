@@ -1,0 +1,41 @@
+diff --git a/src/js/mis/mis_generator.js b/src/js/mis/mis_generator.js
+index 34790908f..f699701cf 100644
+--- a/src/js/mis/mis_generator.js
++++ b/src/js/mis/mis_generator.js
+@@ -121,7 +121,9 @@ const MISGenerator = (function () {
+ 		// lane (capped at primary + 6; a lane that gave up reports no count).
+ 		function assessStates(r) {
+ 			let n = r.expanded || 0;
+-			if (r.refined) {
++			// opts.freeLanes (measurement only): the refinement lanes are not charged
++			// to the work clock. An upper bound on what sharing work between lanes could save.
++			if (r.refined && !opts.freeLanes) {
+ 				['greedy', 'astar', 'bfs'].forEach(function (k) { n += r.lanes && r.lanes[k] >= 0 ? r.lanes[k] : (r.expanded || 0) + 6; });
+ 			}
+ 			return n;
+diff --git a/src/tests/mis_generator_bench_node.js b/src/tests/mis_generator_bench_node.js
+index 1a4b6bad2..9995cad1c 100644
+--- a/src/tests/mis_generator_bench_node.js
++++ b/src/tests/mis_generator_bench_node.js
+@@ -172,7 +172,7 @@ async function run() {
+ 				transforms: v.auto ? gens.map(g => ({ id: g.id, text: g.text })) : undefined,
+ 				candidates: 0, minSeconds: secondsOf(s), maxSeconds: secondsOf(s), seed: 11 + rep,
+ 				genOpts: v.gen || null, slowdown: slow, workClock: work,
+-			}, ((work ? 10 : 1) * secondsOf(s) + 60) * 1000 * slow).then((m) => {
++			}, ((work ? 40 : 1) * secondsOf(s) + 60) * 1000 * slow).then((m) => {
+ 				done++;
+ 				if (done % 50 === 0 || done === total) process.stderr.write(`  ${done}/${total}\n`);
+ 				rows.push({
+diff --git a/src/tests/mis_generator_seed_survey_node.js b/src/tests/mis_generator_seed_survey_node.js
+index 1a3a66729..581290ec8 100644
+--- a/src/tests/mis_generator_seed_survey_node.js
++++ b/src/tests/mis_generator_seed_survey_node.js
+@@ -182,7 +182,7 @@ if (!isMainThread) {
+ 					if (job.workClock) {
+ 						// Stop on work done (ms-equivalent); wall time is only a safety net.
+ 						if (gen.work() >= job.maxSeconds * 1000) break;
+-						if (el >= job.maxSeconds * 1000 * 10) { hitWall = true; break; }
++						if (el >= job.maxSeconds * 1000 * 40) { hitWall = true; break; }
+ 						// fall through to step
+ 					} else {
+ 						if (el >= job.maxSeconds * 1000) break;

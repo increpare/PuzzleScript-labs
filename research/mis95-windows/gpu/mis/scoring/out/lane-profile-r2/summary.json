@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "scope": "Chronological unique GPU witnesses from six authored families; fixed-work primary cap, forced supplemental gate, 120-second safety deadline. One process at a time, each instrumented result compared to uninstrumented seed-corrected native and independently replayed. Wall times are per-attempt elapsed time, not exclusive CPU time or live queue timing.",
+  "samples": 144,
+  "primary_cap": 4096,
+  "exe_sha256": "3c0cd43c8a0768a7d4220a5df287633afd07291a5e45b224c1e333aeacb84c8d",
+  "control_sha256": "397a571202c180c0aafb5dd3cd7625606571d0291f7cdc87f651b93d03be7ecb",
+  "lanes": {
+    "portfolio": {
+      "attempts": 144,
+      "solved": 144,
+      "expanded": 26956,
+      "wall_ms": 1478.3516999999997,
+      "sole_min": 14,
+      "tied_min": 80
+    },
+    "greedy": {
+      "attempts": 144,
+      "solved": 87,
+      "expanded": 22958,
+      "wall_ms": 1025.3219,
+      "sole_min": 33,
+      "tied_min": 53
+    },
+    "astar": {
+      "attempts": 144,
+      "solved": 127,
+      "expanded": 21623,
+      "wall_ms": 1250.2320999999993,
+      "sole_min": 31,
+      "tied_min": 97
+    },
+    "bfs": {
+      "attempts": 144,
+      "solved": 22,
+      "expanded": 27607,
+      "wall_ms": 1217.2437000000002,
+      "sole_min": 0,
+      "tied_min": 12
+    }
+  }
+}

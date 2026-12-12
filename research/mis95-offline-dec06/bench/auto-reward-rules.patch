@@ -1,0 +1,69 @@
+diff --git a/src/js/mis/mis_generator.js b/src/js/mis/mis_generator.js
+index 34790908f..2651e69f8 100644
+--- a/src/js/mis/mis_generator.js
++++ b/src/js/mis/mis_generator.js
+@@ -121,7 +121,9 @@ const MISGenerator = (function () {
+ 		// lane (capped at primary + 6; a lane that gave up reports no count).
+ 		function assessStates(r) {
+ 			let n = r.expanded || 0;
+-			if (r.refined) {
++			// opts.freeLanes (measurement only): the refinement lanes are not charged
++			// to the work clock. An upper bound on what sharing work between lanes could save.
++			if (r.refined && !opts.freeLanes) {
+ 				['greedy', 'astar', 'bfs'].forEach(function (k) { n += r.lanes && r.lanes[k] >= 0 ? r.lanes[k] : (r.expanded || 0) + 6; });
+ 			}
+ 			return n;
+@@ -219,10 +221,23 @@ const MISGenerator = (function () {
+ 			const filled = topEfforts.length >= keepCount;
+ 			const group = groups[groupIndex];
+ 			const arm = group.arms[group.armIndex];
++			// opts.rewardMode (experiment): what a transform and step size earn.
++			//   'shortlist': 1 for a board harder than the base that raises the shortlist
++			//   'rank':      shortlist slots at or below the place it takes (8 = new best)
++			//   'gain':      the rise in the shortlist's total effort, in base efforts
++			const rewardMode = opts.rewardMode || null;
++			let sumBefore = 0;
++			if (rewardMode) topEfforts.forEach(function (x) { sumBefore += x; });
+ 			const found = stepWith(arm.program);
+ 			const spent = workClock ? (workStates - w0) / WORK_STATES_PER_MS : now() - t0;
+ 			let reward = 0;
+-			if (found) {
++			if (found && rewardMode) {
++				const e = found.result.effort || 0;
++				let gain = -sumBefore;
++				topEfforts.forEach(function (x) { gain += x; });
++				if (rewardMode === 'gain') reward = Math.max(0, gain) / Math.max(1, baseEffort);
++				else if (gain > 0 && e > baseEffort) reward = rewardMode === 'rank' ? keepCount - topEfforts.indexOf(e) : 1;
++			} else if (found) {
+ 				const e = found.result.effort || 0;
+ 				if (e > baseEffort) reward += 1;
+ 				if (filled && e > before) reward += 3;
+diff --git a/src/tests/mis_generator_bench_node.js b/src/tests/mis_generator_bench_node.js
+index 1a4b6bad2..6fbd0ead7 100644
+--- a/src/tests/mis_generator_bench_node.js
++++ b/src/tests/mis_generator_bench_node.js
+@@ -170,9 +170,9 @@ async function run() {
+ 			promises.push(pools[vi].run({
+ 				type: 'survey', file: path.join(CORPUS, s.game), level: s.level, transform: p.text,
+ 				transforms: v.auto ? gens.map(g => ({ id: g.id, text: g.text })) : undefined,
+-				candidates: 0, minSeconds: secondsOf(s), maxSeconds: secondsOf(s), seed: 11 + rep,
++				candidates: 0, minSeconds: secondsOf(s), maxSeconds: secondsOf(s), seed: 11 + rep + (+arg('--seed-offset', 0)),
+ 				genOpts: v.gen || null, slowdown: slow, workClock: work,
+-			}, ((work ? 10 : 1) * secondsOf(s) + 60) * 1000 * slow).then((m) => {
++			}, ((work ? 40 : 1) * secondsOf(s) + 60) * 1000 * slow).then((m) => {
+ 				done++;
+ 				if (done % 50 === 0 || done === total) process.stderr.write(`  ${done}/${total}\n`);
+ 				rows.push({
+diff --git a/src/tests/mis_generator_seed_survey_node.js b/src/tests/mis_generator_seed_survey_node.js
+index 1a3a66729..581290ec8 100644
+--- a/src/tests/mis_generator_seed_survey_node.js
++++ b/src/tests/mis_generator_seed_survey_node.js
+@@ -182,7 +182,7 @@ if (!isMainThread) {
+ 					if (job.workClock) {
+ 						// Stop on work done (ms-equivalent); wall time is only a safety net.
+ 						if (gen.work() >= job.maxSeconds * 1000) break;
+-						if (el >= job.maxSeconds * 1000 * 10) { hitWall = true; break; }
++						if (el >= job.maxSeconds * 1000 * 40) { hitWall = true; break; }
+ 						// fall through to step
+ 					} else {
+ 						if (el >= job.maxSeconds * 1000) break;

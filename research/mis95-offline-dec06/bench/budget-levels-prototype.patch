@@ -1,0 +1,258 @@
+diff --git a/src/js/mis/mis_generator.js b/src/js/mis/mis_generator.js
+index 34790908f..ac2458188 100644
+--- a/src/js/mis/mis_generator.js
++++ b/src/js/mis/mis_generator.js
+@@ -117,6 +117,51 @@ const MISGenerator = (function () {
+ 		const workClock = !!opts.workClock;
+ 		if (workClock && legacy) throw new Error('workClock needs the lazy pipeline');
+ 		let workStates = 0;
++		// Experimental (opts.budgetLevels, off by default): budget in levels. A new
++		// candidate's primary search is capped low (levelStart x the seed's own
++		// primary cost) and a candidate that runs out waits at that level. Raising
++		// a waiting candidate one level is an arm like any other: a bandit spends
++		// time on the level finding harder levels fastest, so dead ends stop at a
++		// low cap unless deeper searches are paying. A raise restarts the search
++		// (the solver cannot resume one). Replaces the single growing budget and
++		// its parked retries. Offline evidence and caveats:
++		// docs/2026-12-06-mis95-generation-search-survey.md (Result 2).
++		const levelMode = opts.budgetLevels === true;
++		if (levelMode && legacy) throw new Error('budgetLevels needs the lazy pipeline');
++		const levelArms = []; // { cap (budget ms), ms, reward, pulls }
++		const waiting = []; // waiting[i]: { board, origin } that ran out at level i
++		const maxWaiting = opts.maxWaiting || 64;
++		if (levelMode) {
++			const floorMs = workClock ? 8 / WORK_STATES_PER_MS : 5;
++			let cap = Math.max(floorMs, basePrimaryMs ? basePrimaryMs * (opts.levelStart || 1.5) : 25);
++			// Doubling, or a wider step when that would take more than 8 levels.
++			const factor = Math.max(2, Math.pow(maxBudget / cap, 1 / 7));
++			while (cap < maxBudget && levelArms.length < 7) { levelArms.push({ cap: cap, ms: 0, reward: 0, pulls: 0 }); waiting.push([]); cap *= factor; }
++			levelArms.push({ cap: maxBudget, ms: 0, reward: 0, pulls: 0 });
++			budget = maxBudget;
++		}
++		// What the solver is given for a level: states under the work clock, else ms.
++		function levelCap(level) {
++			const cap = levelArms[level].cap;
++			return workClock ? Math.max(1, Math.round(cap * WORK_STATES_PER_MS)) : Math.max(1, Math.round(cap));
++		}
++		function levelAvailable(i) { return i === 0 || waiting[i - 1].length > 0; }
++		function pickLevel() {
++			// Every reachable level gets a few tries first, lowest first.
++			for (let i = 0; i < levelArms.length; i++) if (levelAvailable(i) && levelArms[i].pulls < 3) return i;
++			let totalMs = 0;
++			levelArms.forEach(function (a) { totalMs += a.ms; });
++			let best = 0, bestScore = -Infinity;
++			for (let i = 0; i < levelArms.length; i++) {
++				if (!levelAvailable(i)) continue;
++				const a = levelArms[i];
++				const rate = (a.reward + 0.5) / (a.ms / 1000 + 0.5);
++				const bonus = Math.sqrt(2 * Math.log(totalMs / 1000 + 1) / (a.ms / 1000 + 0.05));
++				const score = rate * (1 + bonus);
++				if (score > bestScore) { bestScore = score; best = i; }
++			}
++			return best;
++		}
+ 		// Solver states an assessment spent: the primary, plus each refinement
+ 		// lane (capped at primary + 6; a lane that gave up reports no count).
+ 		function assessStates(r) {
+@@ -213,7 +258,42 @@ const MISGenerator = (function () {
+ 		}
+ 
+ 		// One unit of work. Returns a solved candidate {board, result} or null.
++		// Level mode: pick a level, then either sample a new board (level 0) or
++		// raise the oldest board waiting below that level. Time and reward go to
++		// the level and to the transform and step size that made the board.
++		function stepLevels() {
++			const t0 = now(), w0 = workStates;
++			const before = topEfforts.length ? topEfforts[topEfforts.length - 1] : 0;
++			const filled = topEfforts.length >= keepCount;
++			const level = pickLevel();
++			let origin, found;
++			if (level === 0) {
++				const group = groups[groupIndex];
++				origin = { group: group, arm: group.arms[group.armIndex] };
++				found = stepWith(origin.arm.program, origin, entryLevel());
++			} else {
++				const item = waiting[level - 1].shift();
++				origin = item.origin;
++				found = assessLazy(item.board, true, level, origin);
++			}
++			const spent = workClock ? (workStates - w0) / WORK_STATES_PER_MS : now() - t0;
++			let reward = 0, levelReward = 0;
++			if (found) {
++				const e = found.result.effort || 0;
++				if (e > baseEffort) reward += 1;
++				if (filled && e > before) reward += 3;
++				// 'shortlist': a level earns only for boards that enter the shortlist.
++				levelReward = opts.levelReward !== 'shortlist' ? reward : (filled ? e > before : e > baseEffort) ? 1 : 0;
++			}
++			[origin.arm, origin.group].forEach(function (a) { a.ms += spent; a.pulls++; a.reward += reward; });
++			levelArms[level].ms += spent; levelArms[level].pulls++; levelArms[level].reward += levelReward;
++			origin.group.armIndex = pickArm(origin.group.arms);
++			groupIndex = pickArm(groups);
++			return found;
++		}
++
+ 		function step() {
++			if (levelMode) return stepLevels();
+ 			const t0 = now(), w0 = workStates;
+ 			const before = topEfforts.length ? topEfforts[topEfforts.length - 1] : 0;
+ 			const filled = topEfforts.length >= keepCount;
+@@ -233,9 +313,19 @@ const MISGenerator = (function () {
+ 			return found;
+ 		}
+ 
+-		function stepWith(program) {
++		// opts.levelSkip (work clock): a new board starts at the lowest level whose
++		// cap reaches the shortlist floor. Effort is at most the primary's states,
++		// so a board solved under a lower cap could not enter the shortlist.
++		function entryLevel() {
++			if (!opts.levelSkip || !workClock) return 0;
++			const f = floor();
++			for (let i = 0; i < levelArms.length; i++) if (levelCap(i) >= f) return i;
++			return levelArms.length - 1;
++		}
++
++		function stepWith(program, origin, level) {
+ 			let board = null, retried = false;
+-			for (let i = 0; i < parked.length; i++) {
++			for (let i = 0; !levelMode && i < parked.length; i++) {
+ 				if (parked[i].budget * retryGrowth < budget || (retryGrowth > 1 && budget >= maxBudget && parked[i].budget < budget)) { board = parked[i].board; parked.splice(i, 1); retried = true; break; }
+ 			}
+ 			if (!board) {
+@@ -259,14 +349,14 @@ const MISGenerator = (function () {
+ 				checkGate(board);
+ 			}
+ 			streak = 0;
+-			return legacy ? assessLegacy(board, retried) : assessLazy(board, retried);
++			return legacy ? assessLegacy(board, retried) : assessLazy(board, retried, level || 0, origin);
+ 		}
+ 
+ 		function floor() {
+ 			return topEfforts.length < keepCount ? 0 : topEfforts[topEfforts.length - 1];
+ 		}
+ 
+-		function recordUnsolved(primary, primaryMs, board, retried) {
++		function recordUnsolved(primary, primaryMs, board, retried, level, origin) {
+ 			if (primary.status === 'unsolvable') {
+ 				prof.primaryUnsolvableMs += primaryMs;
+ 				prof.primaryExpandedUnsolvable += primary.expanded || 0;
+@@ -275,6 +365,15 @@ const MISGenerator = (function () {
+ 			} else {
+ 				prof.primaryTimeoutMs += primaryMs;
+ 				if (!retried) stats.timeout++;
++				if (levelMode) {
++					// Wait for a raise; past the top level, or pushed out of a full
++					// queue, it stays a timeout.
++					if (level + 1 < levelArms.length) {
++						waiting[level].push({ board: board, origin: origin });
++						if (waiting[level].length > maxWaiting) waiting[level].shift();
++					}
++					return null;
++				}
+ 				if (parked.length < 32) parked.push({ board: board, budget: budget });
+ 				if (!topEfforts.length) budget = Math.min(maxBudget, budget * 2);
+ 			}
+@@ -285,17 +384,17 @@ const MISGenerator = (function () {
+ 		// lanes only when the primary count could reach the shortlist floor
+ 		// (it bounds the final min from above). Shortest-length BFS proof only
+ 		// for admitted candidates. Budget follows the primary's time, as in MIS.
+-		function assessLazy(board, retried) {
++		function assessLazy(board, retried, level, origin) {
+ 			let t = now();
+ 			const shortlistFloor = floor();
+ 			const r = workClock
+-				? backend.assess(board, { timeMs: WORK_TIME_LIMIT_MS, primaryMaxExpanded: Math.round(budget * WORK_STATES_PER_MS), deterministic: true,
++				? backend.assess(board, { timeMs: WORK_TIME_LIMIT_MS, primaryMaxExpanded: levelMode ? levelCap(level) : Math.round(budget * WORK_STATES_PER_MS), deterministic: true,
+ 					maxExpanded: 400000, refineGate: shortlistFloor, refineTimeMs: WORK_TIME_LIMIT_MS, facts: factsFor(board) })
+-				: backend.assess(board, { timeMs: budget, maxExpanded: 400000, refineGate: shortlistFloor, refineTimeMs: Math.max(budget, 1500), facts: factsFor(board) });
++				: backend.assess(board, { timeMs: levelMode ? levelCap(level) : budget, maxExpanded: 400000, refineGate: shortlistFloor, refineTimeMs: Math.max(budget, 1500), facts: factsFor(board) });
+ 			const ms = now() - t;
+ 			const states = assessStates(r);
+ 			workStates += states;
+-			if (r.status !== 'solved') return recordUnsolved(r, ms, board, retried);
++			if (r.status !== 'solved') return recordUnsolved(r, ms, board, retried, level, origin);
+ 			stats.solved++;
+ 			if (retried) stats.timeout--;
+ 			if (accept && !accept(board, r)) { stats.offGoal++; return null; }
+@@ -306,7 +405,7 @@ const MISGenerator = (function () {
+ 				admit(r.effort, board);
+ 				prof.refineAdmitted++;
+ 				const primaryCost = workClock ? (r.expanded || 0) / WORK_STATES_PER_MS : (r.primaryMs || r.ms || ms);
+-				budget = Math.min(maxBudget, Math.max(budget, Math.round(primaryCost * 7), 200));
++				if (!levelMode) budget = Math.min(maxBudget, Math.max(budget, Math.round(primaryCost * 7), 200));
+ 				if (eagerProofs && !r.optimal && optimalCap > 0 && backend.solve) {
+ 					t = now();
+ 					const bfs = workClock
+@@ -369,6 +468,9 @@ const MISGenerator = (function () {
+ 					return out;
+ 				});
+ 			},
++			// Budget levels (experimental budgetLevels only): cap in solver states
++			// under the work clock, else in ms.
++			levels: levelMode ? function () { return levelArms.map(function (a, i) { return { cap: levelCap(i), ms: Math.round(a.ms), reward: a.reward, pulls: a.pulls, waiting: i < waiting.length ? waiting[i].length : 0 }; }); } : undefined,
+ 			// Per transform (several only in Auto mode).
+ 			transforms: function () { return groups.map(function (g) { return { id: g.id, ms: Math.round(g.ms), reward: g.reward, pulls: g.pulls }; }); },
+ 		};
+diff --git a/src/tests/mis_core_node.js b/src/tests/mis_core_node.js
+index 6a70cd903..3b88d840f 100644
+--- a/src/tests/mis_core_node.js
++++ b/src/tests/mis_core_node.js
+@@ -255,6 +255,58 @@ test('generator: choose counts stay literal by default', () => checkConstruction
+ test('generator: samples use the starting board by default', () => checkConstructionSamples({ adaptive: false }));
+ test('generator: construction transform keeps exactly two feet', () => checkConstructionSamples({}));
+ 
++// Experimental budgetLevels: a candidate's primary search is capped low first
++// and raised level by level, instead of getting the whole budget at once.
++function runBudgetLevels(options) {
++	misCompile(soko.text);
++	const base = firstLevel.board;
++	const program = C.parseTransform('choose 2 [ no Wall no Player no Crate no Target ] -> [ Wall ]', soko.model);
++	const NEED = 4000; // states a board's primary needs before it solves
++	const capsByBoard = new Map();
++	const backend = { assess(board, opts) {
++		const key = C.cellsKey(board.cells), cap = opts.primaryMaxExpanded;
++		if (!capsByBoard.has(key)) capsByBoard.set(key, []);
++		capsByBoard.get(key).push(cap);
++		if (cap < NEED) return { status: 'timeout', expanded: cap };
++		return { status: 'solved', effort: 500, expanded: NEED, refined: false, optimal: false, solution: [], length: 0 };
++	} };
++	// The base's own primary took 100 states (2 ms of work clock), effort 100.
++	const gen = MISGenerator.create(Object.assign({ model: soko.model, backend, program, base, seed: 7, keep: 8, workClock: true, baseEffort: 100, seedPrimaryMs: 2 }, options));
++	for (let i = 0; i < 400; i++) gen.step();
++	return { gen, capsByBoard };
++}
++
++test('generator: without budgetLevels every candidate gets the whole budget at once', () => {
++	const { gen, capsByBoard } = runBudgetLevels({});
++	for (const caps of capsByBoard.values()) assert(caps[0] >= 4000, 'first cap is the full budget, got ' + caps[0]);
++	assert.strictEqual(gen.levels, undefined);
++});
++
++test('generator: budgetLevels starts low and raises a waiting board level by level', () => {
++	const { gen, capsByBoard } = runBudgetLevels({ budgetLevels: true });
++	const levels = gen.levels();
++	assert(levels.length >= 3, 'several levels between 1.5x the base and the budget');
++	assert.strictEqual(levels[0].cap, 150, 'first level is 1.5x the base primary count');
++	for (let i = 1; i < levels.length; i++) assert(levels[i].cap > levels[i - 1].cap);
++	const allowed = new Set(levels.map(l => l.cap));
++	let raised = 0, solved = 0;
++	for (const caps of capsByBoard.values()) {
++		assert.strictEqual(caps[0], 150, 'a new board starts at the lowest level');
++		for (let i = 0; i < caps.length; i++) {
++			assert(allowed.has(caps[i]), 'cap ' + caps[i] + ' is a level');
++			if (i) assert.strictEqual(caps[i], levels[levels.findIndex(l => l.cap === caps[i - 1]) + 1].cap, 'raised one level at a time');
++		}
++		if (caps.length > 1) raised++;
++		if (caps[caps.length - 1] >= 4000) solved++;
++	}
++	assert(raised > 0, 'some boards were raised');
++	assert(solved > 0, 'a board reached the level where it solves');
++	const st = gen.stats();
++	assert.strictEqual(st.solved, solved);
++	assert.strictEqual(st.timeout, capsByBoard.size - solved, 'a board counts as a timeout until it solves');
++	assert(gen.best().length === Math.min(8, solved) && gen.best()[0] === 500);
++});
++
+ // Rule goals: sokoban_basic's only rule (line 78) pushes crates.
+ const ICE_GAME = soko.text.replace('[ > Player | Crate ] -> [ > Player | > Crate ]',
+ 	'[ > Player | Crate ] -> [ > Player | > Crate ]\n+ [ > Crate | Crate ] -> [ > Crate | > Crate ]\n[ Target Crate ] -> [ Target Crate ] sfx0');

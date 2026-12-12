@@ -1,0 +1,743 @@
+[
+ {
+  "game": "sokoban_basic",
+  "base": 0,
+  "baseEffort": 280,
+  "basePrimary": 475,
+  "budget": 4750,
+  "caps": [
+   713,
+   1426,
+   2852,
+   4750
+  ],
+  "n": 800,
+  "harder": 10,
+  "timeouts": 0,
+  "variants": {
+   "generated": {
+    "toFourth": 49396,
+    "misses": 0,
+    "total": 134272,
+    "harder": 10
+   },
+   "lowest level first, restart": {
+    "toFourth": 60416,
+    "misses": 0,
+    "total": 147819,
+    "harder": 10
+   },
+   "lowest level first, resume": {
+    "toFourth": 60416,
+    "misses": 0,
+    "total": 134272,
+    "harder": 10
+   },
+   "level bandit, restart": {
+    "toFourth": 54433,
+    "misses": 0,
+    "total": 147819,
+    "harder": 10
+   },
+   "level bandit, resume": {
+    "toFourth": 49396,
+    "misses": 0,
+    "total": 134272,
+    "harder": 10
+   }
+  }
+ },
+ {
+  "game": "sokoban_basic",
+  "base": 1,
+  "baseEffort": 57,
+  "basePrimary": 57,
+  "budget": 2000,
+  "caps": [
+   86,
+   172,
+   344,
+   688,
+   1376,
+   2000
+  ],
+  "n": 800,
+  "harder": 25,
+  "timeouts": 294,
+  "variants": {
+   "generated": {
+    "toFourth": 115918,
+    "misses": 0,
+    "total": 738952,
+    "harder": 25
+   },
+   "lowest level first, restart": {
+    "toFourth": 19678,
+    "misses": 0,
+    "total": 1678932,
+    "harder": 25
+   },
+   "lowest level first, resume": {
+    "toFourth": 19678,
+    "misses": 0,
+    "total": 738952,
+    "harder": 25
+   },
+   "level bandit, restart": {
+    "toFourth": 49885,
+    "misses": 0,
+    "total": 1678932,
+    "harder": 25
+   },
+   "level bandit, resume": {
+    "toFourth": 41694,
+    "misses": 0,
+    "total": 738952,
+    "harder": 25
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 1,
+  "baseEffort": 6,
+  "basePrimary": 6,
+  "budget": 2000,
+  "caps": [
+   9,
+   18,
+   36,
+   72,
+   144,
+   288,
+   576,
+   1152,
+   2000
+  ],
+  "n": 800,
+  "harder": 148,
+  "timeouts": 0,
+  "variants": {
+   "generated": {
+    "toFourth": 795,
+    "misses": 0,
+    "total": 27491,
+    "harder": 148
+   },
+   "lowest level first, restart": {
+    "toFourth": 1066,
+    "misses": 0,
+    "total": 46742,
+    "harder": 148
+   },
+   "lowest level first, resume": {
+    "toFourth": 1066,
+    "misses": 0,
+    "total": 27491,
+    "harder": 148
+   },
+   "level bandit, restart": {
+    "toFourth": 1144,
+    "misses": 0,
+    "total": 46742,
+    "harder": 148
+   },
+   "level bandit, resume": {
+    "toFourth": 771,
+    "misses": 0,
+    "total": 27491,
+    "harder": 148
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 3,
+  "baseEffort": 8,
+  "basePrimary": 9,
+  "budget": 2000,
+  "caps": [
+   14,
+   28,
+   56,
+   112,
+   224,
+   448,
+   896,
+   1792,
+   2000
+  ],
+  "n": 800,
+  "harder": 217,
+  "timeouts": 1,
+  "variants": {
+   "generated": {
+    "toFourth": 1147,
+    "misses": 0,
+    "total": 61229,
+    "harder": 217
+   },
+   "lowest level first, restart": {
+    "toFourth": 1562,
+    "misses": 0,
+    "total": 102823,
+    "harder": 217
+   },
+   "lowest level first, resume": {
+    "toFourth": 1562,
+    "misses": 0,
+    "total": 61229,
+    "harder": 217
+   },
+   "level bandit, restart": {
+    "toFourth": 1841,
+    "misses": 0,
+    "total": 102823,
+    "harder": 217
+   },
+   "level bandit, resume": {
+    "toFourth": 1167,
+    "misses": 0,
+    "total": 61229,
+    "harder": 217
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 5,
+  "baseEffort": 48,
+  "basePrimary": 53,
+  "budget": 2000,
+  "caps": [
+   80,
+   160,
+   320,
+   640,
+   1280,
+   2000
+  ],
+  "n": 800,
+  "harder": 100,
+  "timeouts": 0,
+  "variants": {
+   "generated": {
+    "toFourth": 6781,
+    "misses": 0,
+    "total": 167060,
+    "harder": 100
+   },
+   "lowest level first, restart": {
+    "toFourth": 15854,
+    "misses": 0,
+    "total": 270340,
+    "harder": 100
+   },
+   "lowest level first, resume": {
+    "toFourth": 15854,
+    "misses": 0,
+    "total": 167060,
+    "harder": 100
+   },
+   "level bandit, restart": {
+    "toFourth": 11134,
+    "misses": 0,
+    "total": 270340,
+    "harder": 100
+   },
+   "level bandit, resume": {
+    "toFourth": 6807,
+    "misses": 0,
+    "total": 167060,
+    "harder": 100
+   }
+  }
+ },
+ {
+  "game": "icecrates",
+  "base": 7,
+  "baseEffort": 673,
+  "basePrimary": 930,
+  "budget": 9300,
+  "caps": [
+   1395,
+   2790,
+   5580,
+   9300
+  ],
+  "n": 800,
+  "harder": 49,
+  "timeouts": 10,
+  "variants": {
+   "generated": {
+    "toFourth": 99969,
+    "misses": 0,
+    "total": 1251908,
+    "harder": 49
+   },
+   "lowest level first, restart": {
+    "toFourth": 489704,
+    "misses": 0,
+    "total": 1851758,
+    "harder": 49
+   },
+   "lowest level first, resume": {
+    "toFourth": 489704,
+    "misses": 0,
+    "total": 1251908,
+    "harder": 49
+   },
+   "level bandit, restart": {
+    "toFourth": 147067,
+    "misses": 0,
+    "total": 1851758,
+    "harder": 49
+   },
+   "level bandit, resume": {
+    "toFourth": 99893,
+    "misses": 0,
+    "total": 1251908,
+    "harder": 49
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 1,
+  "baseEffort": 6,
+  "basePrimary": 11,
+  "budget": 2000,
+  "caps": [
+   17,
+   34,
+   68,
+   136,
+   272,
+   544,
+   1088,
+   2000
+  ],
+  "n": 800,
+  "harder": 63,
+  "timeouts": 2,
+  "variants": {
+   "generated": {
+    "toFourth": 2432,
+    "misses": 0,
+    "total": 38654,
+    "harder": 63
+   },
+   "lowest level first, restart": {
+    "toFourth": 2928,
+    "misses": 0,
+    "total": 53733,
+    "harder": 63
+   },
+   "lowest level first, resume": {
+    "toFourth": 2928,
+    "misses": 0,
+    "total": 38654,
+    "harder": 63
+   },
+   "level bandit, restart": {
+    "toFourth": 3377,
+    "misses": 0,
+    "total": 53733,
+    "harder": 63
+   },
+   "level bandit, resume": {
+    "toFourth": 2432,
+    "misses": 0,
+    "total": 38654,
+    "harder": 63
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 4,
+  "baseEffort": 417,
+  "basePrimary": 1898,
+  "budget": 18980,
+  "caps": [
+   2847,
+   5694,
+   11388,
+   18980
+  ],
+  "n": 800,
+  "harder": 72,
+  "timeouts": 22,
+  "variants": {
+   "generated": {
+    "toFourth": 204488,
+    "misses": 0,
+    "total": 3700109,
+    "harder": 72
+   },
+   "lowest level first, restart": {
+    "toFourth": 285028,
+    "misses": 0,
+    "total": 4716488,
+    "harder": 72
+   },
+   "lowest level first, resume": {
+    "toFourth": 285028,
+    "misses": 0,
+    "total": 3700109,
+    "harder": 72
+   },
+   "level bandit, restart": {
+    "toFourth": 262190,
+    "misses": 0,
+    "total": 4716488,
+    "harder": 72
+   },
+   "level bandit, resume": {
+    "toFourth": 204560,
+    "misses": 0,
+    "total": 3700109,
+    "harder": 72
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 5,
+  "baseEffort": 357,
+  "basePrimary": 887,
+  "budget": 8870,
+  "caps": [
+   1331,
+   2662,
+   5324,
+   8870
+  ],
+  "n": 800,
+  "harder": 62,
+  "timeouts": 29,
+  "variants": {
+   "generated": {
+    "toFourth": 164636,
+    "misses": 0,
+    "total": 2540837,
+    "harder": 62
+   },
+   "lowest level first, restart": {
+    "toFourth": 157589,
+    "misses": 0,
+    "total": 3500488,
+    "harder": 62
+   },
+   "lowest level first, resume": {
+    "toFourth": 157589,
+    "misses": 0,
+    "total": 2540837,
+    "harder": 62
+   },
+   "level bandit, restart": {
+    "toFourth": 215234,
+    "misses": 0,
+    "total": 3500488,
+    "harder": 62
+   },
+   "level bandit, resume": {
+    "toFourth": 164844,
+    "misses": 0,
+    "total": 2540837,
+    "harder": 62
+   }
+  }
+ },
+ {
+  "game": "atlas shrank",
+  "base": 6,
+  "baseEffort": 3843,
+  "basePrimary": 4258,
+  "budget": 42580,
+  "caps": [
+   6387,
+   12774,
+   25548,
+   42580
+  ],
+  "n": 650,
+  "harder": 57,
+  "timeouts": 20,
+  "variants": {
+   "generated": {
+    "toFourth": 496469,
+    "misses": 0,
+    "total": 7047405,
+    "harder": 57
+   },
+   "lowest level first, restart": {
+    "toFourth": 861156,
+    "misses": 0,
+    "total": 9710784,
+    "harder": 57
+   },
+   "lowest level first, resume": {
+    "toFourth": 861156,
+    "misses": 0,
+    "total": 7047405,
+    "harder": 57
+   },
+   "level bandit, restart": {
+    "toFourth": 687631,
+    "misses": 0,
+    "total": 9710784,
+    "harder": 57
+   },
+   "level bandit, resume": {
+    "toFourth": 496411,
+    "misses": 0,
+    "total": 7047405,
+    "harder": 57
+   }
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 1,
+  "baseEffort": 299,
+  "basePrimary": 299,
+  "budget": 2990,
+  "caps": [
+   449,
+   898,
+   1796,
+   2990
+  ],
+  "n": 800,
+  "harder": 94,
+  "timeouts": 314,
+  "variants": {
+   "generated": {
+    "toFourth": 75930,
+    "misses": 0,
+    "total": 1734723,
+    "harder": 94
+   },
+   "lowest level first, restart": {
+    "toFourth": 58946,
+    "misses": 0,
+    "total": 3317897,
+    "harder": 94
+   },
+   "lowest level first, resume": {
+    "toFourth": 58946,
+    "misses": 0,
+    "total": 1734723,
+    "harder": 94
+   },
+   "level bandit, restart": {
+    "toFourth": 92669,
+    "misses": 0,
+    "total": 3317897,
+    "harder": 94
+   },
+   "level bandit, resume": {
+    "toFourth": 68636,
+    "misses": 0,
+    "total": 1734723,
+    "harder": 94
+   }
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 3,
+  "baseEffort": 745,
+  "basePrimary": 1160,
+  "budget": 11600,
+  "caps": [
+   1740,
+   3480,
+   6960,
+   11600
+  ],
+  "n": 800,
+  "harder": 106,
+  "timeouts": 415,
+  "variants": {
+   "generated": {
+    "toFourth": 233311,
+    "misses": 0,
+    "total": 6470513,
+    "harder": 106
+   },
+   "lowest level first, restart": {
+    "toFourth": 126409,
+    "misses": 0,
+    "total": 12003713,
+    "harder": 106
+   },
+   "lowest level first, resume": {
+    "toFourth": 126409,
+    "misses": 0,
+    "total": 6470513,
+    "harder": 106
+   },
+   "level bandit, restart": {
+    "toFourth": 218817,
+    "misses": 0,
+    "total": 12003713,
+    "harder": 106
+   },
+   "level bandit, resume": {
+    "toFourth": 175657,
+    "misses": 0,
+    "total": 6470513,
+    "harder": 106
+   }
+  }
+ },
+ {
+  "game": "lunar_lockout",
+  "base": 5,
+  "baseEffort": 1338,
+  "basePrimary": 1828,
+  "budget": 18280,
+  "caps": [
+   2742,
+   5484,
+   10968,
+   18280
+  ],
+  "n": 800,
+  "harder": 45,
+  "timeouts": 492,
+  "variants": {
+   "generated": {
+    "toFourth": 905414,
+    "misses": 0,
+    "total": 10014539,
+    "harder": 45
+   },
+   "lowest level first, restart": {
+    "toFourth": 266493,
+    "misses": 0,
+    "total": 19874771,
+    "harder": 45
+   },
+   "lowest level first, resume": {
+    "toFourth": 266493,
+    "misses": 0,
+    "total": 10014539,
+    "harder": 45
+   },
+   "level bandit, restart": {
+    "toFourth": 523731,
+    "misses": 0,
+    "total": 19874771,
+    "harder": 45
+   },
+   "level bandit, resume": {
+    "toFourth": 476884,
+    "misses": 0,
+    "total": 10014539,
+    "harder": 45
+   }
+  }
+ },
+ {
+  "game": "notsnake",
+  "base": 0,
+  "baseEffort": 518,
+  "basePrimary": 582,
+  "budget": 5820,
+  "caps": [
+   873,
+   1746,
+   3492,
+   5820
+  ],
+  "n": 800,
+  "harder": 219,
+  "timeouts": 415,
+  "variants": {
+   "generated": {
+    "toFourth": 70162,
+    "misses": 0,
+    "total": 3978359,
+    "harder": 219
+   },
+   "lowest level first, restart": {
+    "toFourth": 50346,
+    "misses": 0,
+    "total": 6831323,
+    "harder": 219
+   },
+   "lowest level first, resume": {
+    "toFourth": 50346,
+    "misses": 0,
+    "total": 3978359,
+    "harder": 219
+   },
+   "level bandit, restart": {
+    "toFourth": 83416,
+    "misses": 0,
+    "total": 6831323,
+    "harder": 219
+   },
+   "level bandit, resume": {
+    "toFourth": 60687,
+    "misses": 0,
+    "total": 3978359,
+    "harder": 219
+   }
+  }
+ },
+ {
+  "game": "dungeon janitor",
+  "base": 2,
+  "baseEffort": 22,
+  "basePrimary": 22,
+  "budget": 2000,
+  "caps": [
+   33,
+   66,
+   132,
+   264,
+   528,
+   1056,
+   2000
+  ],
+  "n": 800,
+  "harder": 14,
+  "timeouts": 693,
+  "variants": {
+   "generated": {
+    "toFourth": 351448,
+    "misses": 0,
+    "total": 1392044,
+    "harder": 14
+   },
+   "lowest level first, restart": {
+    "toFourth": 10574,
+    "misses": 0,
+    "total": 2833451,
+    "harder": 14
+   },
+   "lowest level first, resume": {
+    "toFourth": 10574,
+    "misses": 0,
+    "total": 1392044,
+    "harder": 14
+   },
+   "level bandit, restart": {
+    "toFourth": 33012,
+    "misses": 0,
+    "total": 2833451,
+    "harder": 14
+   },
+   "level bandit, resume": {
+    "toFourth": 29020,
+    "misses": 0,
+    "total": 1392044,
+    "harder": 14
+   }
+  }
+ }
+]
