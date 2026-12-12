@@ -20,7 +20,7 @@ function prepare(source, originalModel, options = {}) {
     let solverState = originalState, solverModel = originalModel, solverSource = source;
     let idMap = Int32Array.from({ length: originalModel.objectCount }, (_, id) => id);
     const telemetry = { enabled: false, scope: 'arbitrary_boards', replayChecks: 0, replayRejected: 0 };
-    let ruleTags = null, ruleQuantity = null;
+    let ruleTags = null, ruleQuantity = null, presetFacts = null;
     try {
         if (options.enabled === false) throw new Error('disabled');
         if (options.hasErrors) throw new Error('source has compile errors');
@@ -34,6 +34,7 @@ function prepare(source, originalModel, options = {}) {
         });
         if (report.status !== 'ok') throw new Error('static analysis failed');
         ruleQuantity = ruleQuantityTable(report);
+        presetFacts = presetFactsTable(report);
         // Cosmetic/merge projection is only replay-validated for deterministic
         // forward search. Preserve the existing random-game backend unchanged.
         if (report.ps_tagged.game.tags.has_random) throw new Error('random mechanics');
@@ -101,7 +102,7 @@ function prepare(source, originalModel, options = {}) {
     }
 
     return {
-        source: solverSource, model: solverModel, originalModel, idMap, telemetry, project, ruleTags, ruleQuantity,
+        source: solverSource, model: solverModel, originalModel, idMap, telemetry, project, ruleTags, ruleQuantity, presetFacts,
         activateOriginal() { activate(originalState); },
         activateSolver() { activate(solverState); },
     };
@@ -145,6 +146,46 @@ function ruleQuantityTable(report) {
         });
     }
     return { objects, properties };
+}
+
+// What the transform presets need to know about each object, for
+// MISCore.derivePresets (names are lower case):
+//   objects[name]: moves (rules or input may move it), static (no rule writes
+//     or moves it), created / destroyed (some rule may add / remove one) and
+//     cosmetic (no rule that matters reads it);
+//   interchangeable: groups of objects on one layer that rules only ever see
+//     through the same legend properties (mergeability candidates), so one
+//     can stand in for another.
+function presetFactsTable(report) {
+    const lower = name => String(name).toLowerCase();
+    const staticFacts = new Map((report.facts.count_layer_invariants || []).map(f => [f.id, f]));
+    const objects = {};
+    for (const object of report.ps_tagged.objects) {
+        const tags = object.tags, staticFact = staticFacts.get(`object_${object.name}_static`);
+        objects[lower(object.canonical_name || object.name)] = {
+            moves: !!(staticFact && staticFact.blockers.includes('object_may_receive_movement')),
+            static: tags.static === true,
+            created: tags.may_be_created === true,
+            destroyed: tags.may_be_destroyed === true,
+            cosmetic: tags.cosmetic === true,
+        };
+    }
+    const parent = new Map();
+    const find = name => { while (parent.get(name) !== name) name = parent.get(name); return name; };
+    for (const fact of report.facts.mergeability || []) {
+        if (fact.status !== 'candidate' && fact.status !== 'proved') continue;
+        const [a, b] = fact.subjects.objects.map(lower);
+        if (!parent.has(a)) parent.set(a, a);
+        if (!parent.has(b)) parent.set(b, b);
+        parent.set(find(a), find(b));
+    }
+    const groups = new Map();
+    for (const name of parent.keys()) {
+        const root = find(name);
+        if (!groups.has(root)) groups.set(root, []);
+        groups.get(root).push(name);
+    }
+    return { objects, interchangeable: Array.from(groups.values()).filter(group => group.length > 1) };
 }
 
 function hasRuleReductions(prepared) {

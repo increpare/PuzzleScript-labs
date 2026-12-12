@@ -165,7 +165,7 @@
   .mis-win95 #level-list { max-height: 650px; }
   .mis-win95 header .spacer, .mis-win95 .toolbar .spacer { display: none; }
   .mis-win95 header { gap: 6px; }
-  .mis-win95 .backend-note { display: none; }
+  .mis-win95 .backend-note { white-space: normal; }
   .mis-win95 #cards { max-height: 180px; }
   .app-status > span:last-child { display: none; }
 }

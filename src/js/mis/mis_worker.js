@@ -74,7 +74,7 @@ self.onmessage = function (e) {
 			solverBackend = preparation ? MISOptimizer.createBackend(preparation) : null;
 			if (!model || msg.backend === 'js') {
 				backendNote = msg.backend === 'js' ? 'JS solver (chosen)' : '';
-				reply({ type: 'ready', ok: !!model, errors: res.errors, backend: 'js', note: backendNote, optimization: preparation && preparation.telemetry, ruleTags: preparation && preparation.ruleTags, ruleQuantity: preparation && preparation.ruleQuantity });
+				reply({ type: 'ready', ok: !!model, errors: res.errors, backend: 'js', note: backendNote, optimization: preparation && preparation.telemetry, ruleTags: preparation && preparation.ruleTags, ruleQuantity: preparation && preparation.ruleQuantity, presetFacts: preparation && preparation.presetFacts });
 				return;
 			}
 			loadNative().then(function (M) {
@@ -95,7 +95,7 @@ self.onmessage = function (e) {
 					else backendNote = attached.reason + ' — using JS';
 				}
 				solverBackend = MISOptimizer.createBackend(preparation, native, { originalNative });
-				reply({ type: 'ready', ok: true, errors: res.errors, backend: native ? 'native' : 'js', note: backendNote, optimization: preparation.telemetry, ruleTags: preparation.ruleTags, ruleQuantity: preparation.ruleQuantity });
+				reply({ type: 'ready', ok: true, errors: res.errors, backend: native ? 'native' : 'js', note: backendNote, optimization: preparation.telemetry, ruleTags: preparation.ruleTags, ruleQuantity: preparation.ruleQuantity, presetFacts: preparation.presetFacts });
 			});
 		} else if (msg.type === 'assess') {
 			const r = backend.assess(boardFrom(msg.board), Object.assign({ verifyOriginalJS: true }, msg.opts));

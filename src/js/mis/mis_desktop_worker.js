@@ -4,7 +4,11 @@
 (function () {
  const bridge=window.misNativeBackend,workers=new Map();
  if(!bridge)return;
- const backendOption=document.querySelector('#backend-select option[value="native"]');if(backendOption)backendOption.textContent="Automatic";
+ const selector = document.getElementById('backend-select');
+ if (selector) {
+  selector.querySelector('option[value="native"]').textContent = 'Automatic';
+  selector.closest('label').title = 'Automatic uses native C++ with CUDA assistance when available. If native C++ is unavailable, it tries WebAssembly, then JavaScript. Choose JavaScript to force the JS solver.';
+ }
  bridge.onEvent(function(e){const w=workers.get(e.handle);if(w&&!w.dead)w.emit(e.message);});
  class MISDesktopWorker {
   constructor(url){this.dead=false;this.url=url;this.fallback=new Worker(url);this.ready=false;this.handle=null;this.fallback.onmessage=e=>{if(e.data.type==='ready'){this.fallbackReady=e.data;this.finishInit();}else this.emit(e.data);};this.fallback.onerror=e=>this.onerror?.(e);}

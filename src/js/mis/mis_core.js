@@ -852,7 +852,14 @@ const MISCore = (function () {
 		}).map(function (o) { return o.id; });
 	}
 
-	function derivePresets(model) {
+	// Presets for a game. With `facts` (the workers' static analysis, see
+	// presetFactsTable in mis_optimizer_entry.js) they come from what the rules
+	// do to each object; without, from a reading of the source text.
+	function derivePresets(model, facts) {
+		return facts && facts.objects ? analysedPresets(model, facts) : textPresets(model);
+	}
+
+	function textPresets(model) {
 		const presets = [];
 		const disp = function (id) { return model.objects[id].display; };
 		const nameOf = function (n) {

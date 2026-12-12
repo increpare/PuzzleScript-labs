@@ -6,6 +6,8 @@ class ExactBfs {
  constructor({engine=path.join(__dirname,'../engine'),directory,exe=path.join(__dirname,'../bin',process.platform+'-'+process.arch,'puzzlescript-guided-service.exe'),capacity=32,contexts=2,deviceMb=1024,keyMb=512,nodes=4096,engineClient,prepared,client,reference}={}){
   assert(directory&&!fs.existsSync(directory)&&capacity>=1&&capacity<=128);fs.mkdirSync(directory,{recursive:true});
   Object.assign(this,{engine,directory,exe,capacity,contexts,deviceMb,keyMb,nodes,prepared});
+  this.cudaQueries = 0;
+  this.lastCudaWork = -Infinity;
   this.ownEngine=!engineClient;this.engineClient=engineClient||new WorkerClient(path.join(__dirname,'engine-worker.cjs'),{engine});
   this.compiler=new WorkerClient(path.join(__dirname,'compiler-worker.cjs'),{reference});this.ownClient=!client;this.client=client||new ServiceClient(exe,path.join(directory,'gpu.log'));this.cache=new WallContextCache(this.client,{capacity:contexts});this.shapes=new Map();this.active=new Set();this.serial=0;
  }
@@ -45,7 +47,11 @@ class ExactBfs {
    for(let tile=0;tile<board.w*board.h;tile++)for(let word=0;word<p.original.stride;word++){let bits=board.cells[tile*p.original.stride+word]>>>0;while(bits){const old=word*32+31-Math.clz32(bits&-bits),id=p.idMap[old];if(id>=0){const target=this.map[id];assert(target>=0);objects[tile*this.model.stride+(target>>>5)]|=1<<(target&31);}bits=(bits&(bits-1))>>>0;}}
    query='score-'+(++this.serial);const r=await this.client.submit({query,handle:lease.handle,objects:objects.map(n=>n>>>0),strategy:'parallel-bfs',executor:'cuda',max_expanded:maxExpanded,max_states:maxStates,timeout_ms:Math.max(1,Math.floor(deadline-performance.now()))});query=null;
    const q=r.report;assert(r.ok&&q.search_engine==='device-exact-bfs'&&q.search_mode==='parallel-bfs');assert.equal(q.cpu_expanded,0);assert.equal(q.cpu_interpreter_invocations,0);assert.equal(q.gpu_fallbacks,0);assert.equal(q.ordinary_successor_readback_bytes,0);
-   if(q.gpu_receipts)assert(r.hardware&&r.kernel_receipts_checked&&r.device.hardware&&r.device.backend==='CUDA');
+   if (q.gpu_receipts) {
+    assert(r.hardware && r.kernel_receipts_checked && r.device.hardware && r.device.backend === 'CUDA');
+    this.cudaQueries++;
+    this.lastCudaWork = performance.now();
+   }
    if(stop()||q.status!=='candidate_solution')return {...unknown(stop()?'cancelled_or_deadline':q.status),gpu:q};
    assert(q.gpu_receipts>0);const solution=q.solution.map(a=>{const n=actions.indexOf(a);assert(n>=0);return n;});
    if(validate){const check=await this.engineClient.request({op:'validate',revision:p.revision,board:{...board,cells:Array.from(board.cells)},solution});assert(check.valid,'Exact GPU BFS path rejected by original engine');}
