@@ -141,9 +141,11 @@ function run() {
 
 	test('Castle Closet: interchangeable wall pieces share their buttons', () => {
 		const g = game('demo/castlecloset.txt');
-		const walls = g.presets.filter(p => /^Add\/remove /.test(p.label) && mentions(p, 'Wallv'));
-		assert.equal(walls.length, 1, walls.map(p => p.label).join(', '));
-		assert(mentions(walls[0], 'Wallh'), walls[0].text);
+		const walls = g.presets.filter(p => /^Add\/remove Wall/i.test(p.label));
+		assert.equal(walls.length, 1, labels(g).join(', '));
+		const prog = C.parseTransform(walls[0].text, g.model);
+		const removes = new Set(prog.statements[0].alts.flatMap(alt => alt.lhs.flat(2).filter(t => !t.neg).flatMap(t => t.ids || [])));
+		for (const piece of ['wallv', 'wallh', 'wallendv']) assert(removes.has(g.model.names[piece].ids[0]), piece + ' removable: ' + walls[0].text);
 		assert(g.presets.filter(p => /^Add\/remove /.test(p.label)).length < 30, labels(g).join(', '));
 	});
 
