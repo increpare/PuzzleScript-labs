@@ -1,5 +1,5 @@
 {
-  "icons": [{ "name": "mis", "svg": "desktop/mis/icon.svg", "style": "pixel" }],
+  "icons": [{ "name": "mis", "svg": "src/images/mis.svg", "style": "smooth" }],
   "apps": [{
     "id": "mis95",
     "name": "MIS95",

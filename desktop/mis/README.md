@@ -50,7 +50,7 @@ so worker/wasm loading and recovery storage work without an HTTP server. User
 games, recovery and preferences live outside the installed app. Automated checks
 must set `MIS95_USER_DATA` to an isolated directory.
 
-Artwork: `icon.svg` is an original GUI95-style workbench icon by Stephen Lavelle.
+The browser and desktop builds share Stephen Lavelle’s `src/images/mis.svg` artwork.
 The shared `scripts/gui95-{app,icons}.mjs` helpers are copied unchanged from
 `increpare/gui95` (MIT, Stephen Lavelle, 2026). Existing engine, CodeMirror and
 asset notices travel with the web resources; see the repository LICENSE and

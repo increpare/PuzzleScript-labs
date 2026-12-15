@@ -33,8 +33,7 @@
 .mis-win95 kbd { border: 0; padding: 0; color: #000; font: inherit; }
 .app-caption, .dialog-caption { display: flex; align-items: center; gap: 6px; padding: 2px 4px; background: #000080; color: white; font-size: 11px; overflow: hidden; white-space: nowrap; }
 #caption-document { overflow: hidden; text-overflow: ellipsis; }
-.app-icon { display: inline-block; flex: none; width: 16px; height: 16px; border: 1px solid #000; background: linear-gradient(#000080 0 4px, #fff 4px); box-shadow: inset 1px 1px #fff; position: relative; }
-.app-icon::after { content: ""; position: absolute; left: 3px; top: 6px; width: 5px; height: 5px; background: #008080; box-shadow: 4px 3px #800080; }
+.app-icon { display: inline-block; flex: none; width: 16px; height: 16px; background: url("../images/mis.svg") center / contain no-repeat; }
 .mis-win95 header { gap: 6px; padding: 4px 3px 5px; background: #c0c0c0; border-top: 1px solid #fff; border-bottom: 1px solid #808080; flex-wrap: wrap; }
 .toolbar-grip { width: 4px; height: 23px; border-left: 1px solid #fff; border-right: 1px solid #808080; margin-right: 2px; }
 #demo-select { width: 190px; }
