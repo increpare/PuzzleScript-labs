@@ -154,7 +154,7 @@ real native-solver results, and browser work areas/raster scales of 100%, 125%,
 | Play | Playtest in place (arrows/WASD, X, Z, R). |
 | Level strip | Thumbnails with a solvability chip for every level, solved in the background. Editing rules re-checks them all, so broken levels show immediately. |
 | Status | Solvable, unsolvable or unknown; move count (proven shortest when BFS finishes, otherwise `≈`); effort bar. **Watch solution** animates it. **Blind mode** hides all of this until you reveal it. |
-| Transformer | Starting points are derived from the game itself: shuffle the movers found in RULES, add/remove wall-like objects, swap pairs from `all X on Y`, backward design, or a mix. **Auto** (the default when there are several) hands all of them to the generator, which favours whichever is finding harder levels on this level; the meter shows which. **Peek** shows one unsolved sample instantly. |
+| Transformer | Starting points are derived from the game itself, by static analysis of its rules (see *Transform presets*): shuffle, move, add or remove the movers; add, remove or add/remove each fixture (walls and the like); move goals; swap pairs from `all X on Y`; backward design; change or swap the kinds of a legend property; or a mix. **Auto** (the default when there are several) hands all of them to the generator, which favours whichever is finding harder levels on this level; the meter shows which. **Peek** shows one unsolved sample instantly. |
 | Suggestions | Ranked by hardest, hardest + diverse, longest, or hard with few pieces. Hover to preview (changed tiles outlined), ▶ to watch, 📌 to pin, click to adopt. *Continue from pick* hill-climbs from each adopted suggestion. |
 | Throughput | Candidates tried and rate; solved/unsolvable/timeout split; repeat rate; **harder than current per minute** (the thesis's usefulness measure); current solver budget; warnings when the transform runs dry or finds nothing solvable. |
 | History | Each level has a branching history: go back to any step, and new edits branch from there. |
@@ -452,6 +452,43 @@ doesn't; the meter shows the session's result, with kept counts and count
 ranges in its tooltip. Checks:
 `node src/tests/mis_transform_analysis_node.js`, which includes a fuzz test
 holding every claim against real transform runs.
+
+## Transform presets
+
+`MISCore.derivePresets(model, facts)` builds the preset buttons. `facts` come
+from the workers' static analysis: `MISOptimizer.prepare` returns
+`presetFacts` (`presetFactsTable` in `mis_optimizer_entry.js`) with the
+`ready` message. Per object, it records whether rules or input may move it,
+whether it is static, whether rules may create or destroy it, and whether it
+is cosmetic. It also lists `interchangeable` groups: objects on one layer that
+rules only see through the same legend properties (mergeability candidates).
+The page builds text-derived presets first, then rebuilds the buttons when the
+facts arrive. Any level whose transform is still an unedited preset (or Auto)
+moves onto that preset's new version, without marking the file changed.
+Edited transforms are left alone.
+
+The analysis runs on "any board", so level presence comes from the page: an
+object that no authored level holds (an animation frame, a facing, a helper
+only rules make) gets no button, and neither does a cosmetic one. The rest
+fall into these families:
+
+| Objects | Buttons |
+| --- | --- |
+| Player and movers (rules or input move them) | Shuffle movers, Shuffle *X* for each, Move the Player, Move a *X*, Add/remove *X*, Add *X*, Remove *X* |
+| Fixtures (never moved, not in a win condition) | Add/remove, Add, Remove. Interchangeable fixtures share buttons, named after the legend property that covers exactly them when there is one. |
+| Win objects that don't move | Move a *X*. `no X` also gets Add/remove, Add, Remove. `all/some A on B` with two objects keeps Swap a pair and Backward design. |
+| A legend property with two or more authored kinds on one layer (all players or none) | Change a *P* (turn one kind into another), Swap two *P*s (swap the places of two kinds) |
+
+New objects go only on cells free on their layer, with no fixture that movers
+bump into or that never changes. Anything but a goal also avoids players and
+movers, and a fixture avoids goals. Auto takes every preset, and the mix takes
+the main one of each family. Without facts (compile errors, or before the
+workers are ready) the older text-derived presets are used. Checks:
+`node src/tests/mis_presets_node.js`, which runs the real analysis on the demo
+games. `make mis_presets_bench` scores Auto over these presets against the
+text-derived ones on the generator benchmark: +40.9% on the full set
+(docs/benchmarks/2026-09-27-mis-generator-bench.md, Auto over the analysed
+presets).
 
 ## Difficulty
 

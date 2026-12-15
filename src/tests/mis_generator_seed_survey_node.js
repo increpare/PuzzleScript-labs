@@ -6,7 +6,7 @@
 //   node src/tests/mis_generator_seed_survey_node.js seeds  [--out seeds.json] [--solve-ms 500]
 //   node src/tests/mis_generator_seed_survey_node.js survey [--seeds seeds.json] [--out survey.json] [--seed 7]
 //        [--candidates 30 --min-seconds 3 --max-seconds 15 | --seconds S] [--rejudge prev.json] [--no-seed-budget] [--retry-growth 1]
-//        [--generator REGEX] [--trace]
+//        [--generator REGEX] [--trace] [--presets text|analysed]
 //   node src/tests/mis_generator_seed_survey_node.js cull survey.json [--cap 4] [--pick spread|productive] [--min-effort 10] [--out bench.json]
 //
 // seeds:  every playable level in src/tests/solver_tests that the native
@@ -67,7 +67,28 @@ if (!isMainThread) {
 	const C = global.MISCore;
 
 	let nativeP = require(path.join(srcDir, 'js/mis/wasm/mis_native.js'))().then(M => MISNative.create(M));
-	let cached = null; // { file, model, text, native, reason }
+	let cached = null; // { file, model, text, native, reason, analysed }
+
+	// The presets the app shows once its workers' static analysis is in
+	// (MISCore.derivePresets with MISOptimizer.presetFacts), rather than the
+	// text-derived ones. Loads the analysis on first use only, so other runs
+	// are unchanged.
+	let analysisLoaded = false;
+	function analysedPresets(g) {
+		if (g.analysed) return g.analysed;
+		if (!analysisLoaded) {
+			const bundle = path.join(srcDir, 'js/mis/mis_optimizer_bundle.js');
+			if (!fs.existsSync(bundle)) throw new Error('no ' + bundle);
+			vm.runInThisContext(fs.readFileSync(path.join(srcDir, 'js/semantic_compile.js'), 'utf8'));
+			vm.runInThisContext(fs.readFileSync(bundle, 'utf8') + '\nglobal.MISOptimizer = MISOptimizer;\n');
+			analysisLoaded = true;
+		}
+		if (typeof global.MISOptimizer.presetFacts !== 'function') throw new Error('this checkout has no analysed presets (MISOptimizer.presetFacts)');
+		const facts = global.MISOptimizer.presetFacts(g.text);
+		if (!facts) throw new Error('static analysis failed');
+		g.analysed = C.derivePresets(g.model, facts).map(p => ({ id: p.id, label: p.label, text: p.text }));
+		return g.analysed;
+	}
 
 	async function game(file) {
 		if (cached && cached.file === file) return cached;
@@ -103,7 +124,8 @@ if (!isMainThread) {
 				return;
 			}
 			if (job.type === 'presets') {
-				parentPort.postMessage({ id: job.id, ok: true, presets: C.derivePresets(g.model).map(p => ({ id: p.id, label: p.label, text: p.text })) });
+				const presets = job.analysed ? analysedPresets(g) : C.derivePresets(g.model).map(p => ({ id: p.id, label: p.label, text: p.text }));
+				parentPort.postMessage({ id: job.id, ok: true, presets });
 				return;
 			}
 			if (job.type === 'corpus') {
@@ -132,7 +154,9 @@ if (!isMainThread) {
 				const baselineMs = Date.now() - tb;
 				const baseEffort = baseline.status === 'solved' ? baseline.effort : 0;
 				// job.transforms ({ id, text }): Auto mode, the generator picks among them.
-				const programs = job.transforms ? job.transforms.map(t => ({ id: t.id, program: C.parseTransform(t.text, g.model) }))
+				// job.presets 'analysed': Auto over the game's analysed presets instead.
+				const list = job.presets === 'analysed' ? analysedPresets(g) : job.transforms;
+				const programs = list ? list.map(t => ({ id: t.id, program: C.parseTransform(t.text, g.model) }))
 					.filter(t => !t.program.errors.length && t.program.statements.length) : null;
 				const program = programs ? (programs[0] || {}).program : C.parseTransform(job.transform, g.model);
 				if (!program || program.errors.length || !program.statements.length) {
@@ -382,7 +406,9 @@ async function survey() {
 	// Generators per game: the derived presets (frozen into the survey output).
 	const games = [...new Set(seedsList.map(s => s.game))];
 	const presetsByGame = {};
-	await Promise.all(games.map(g => pool.run({ type: 'presets', file: path.join(CORPUS, g), level: 0 }, 60000)
+	// --presets analysed: the presets the app derives from its static analysis.
+	const analysed = arg('--presets', 'text') === 'analysed';
+	await Promise.all(games.map(g => pool.run({ type: 'presets', file: path.join(CORPUS, g), level: 0, analysed }, 60000)
 		.then(m => { presetsByGame[g] = m.ok ? m.presets : []; })));
 	const tasks = [];
 	for (const s of seedsList) {
@@ -405,7 +431,7 @@ async function survey() {
 	}
 	fs.writeFileSync(out, JSON.stringify({
 		schema_version: 2, kind: 'mis_generator_survey', generated_at: new Date().toISOString(),
-		seeds: path.relative(process.cwd(), seedsFile), budget, threads: JOBS, rng_seed: rngSeed, seed_relative_solver_budget: seedBudget !== false, retry_growth: retryGrowth,
+		seeds: path.relative(process.cwd(), seedsFile), presets: analysed ? 'analysed' : 'text', budget, threads: JOBS, rng_seed: rngSeed, seed_relative_solver_budget: seedBudget !== false, retry_growth: retryGrowth,
 		rejudged: prev ? { from: path.relative(process.cwd(), rejudgeFile), levels: seedsList.length, budget_of_other_rows: prev.budget || { seconds: prev.seconds_per_run } } : undefined,
 		generators, rows: allRows,
 	}, null, 1) + '\n');

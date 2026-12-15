@@ -14,6 +14,34 @@ function activate(runtime, force) {
     }
 }
 
+// The analysis every worker runs on its game (arbitrary boards).
+// count_layer_invariants last: it only adds tags the optimizer passes don't
+// read, for the generator's session certificate and the preset buttons.
+function analyze(semanticState) {
+    return analyzeCompiledState(semanticState, {
+        arbitraryBoards: true,
+        familyFilter: ['mergeability', 'movement_action', 'win_relevance', 'count_layer_invariants'],
+    });
+}
+
+// Preset facts on their own, without building a solver ruleset (benchmarks
+// that compare preset lists): the same analysis and table prepare() gives.
+// Returns null when the source doesn't compile. Leaves the engine on the game
+// it had.
+function presetFacts(source) {
+    const originalState = state;
+    try {
+        const semantic = psCompileSemantic(source, true);
+        if (semantic.errorCount || !semantic.state || semantic.state.invalid) return null;
+        const report = analyze(semantic.state);
+        return report.status === 'ok' ? presetFactsTable(report) : null;
+    } catch (error) {
+        return null;
+    } finally {
+        if (originalState) activate(originalState, true);
+    }
+}
+
 function prepare(source, originalModel, options = {}) {
     const start = performance.now();
     const originalState = state;
@@ -26,12 +54,7 @@ function prepare(source, originalModel, options = {}) {
         if (options.hasErrors) throw new Error('source has compile errors');
         const semantic = psCompileSemantic(source, true);
         if (semantic.errorCount || !semantic.state || semantic.state.invalid) throw new Error('semantic compile failed');
-        const report = analyzeCompiledState(semantic.state, {
-            arbitraryBoards: true,
-            // count_layer_invariants last: it only adds tags the optimizer passes
-            // don't read, for the generator's session certificate.
-            familyFilter: ['mergeability', 'movement_action', 'win_relevance', 'count_layer_invariants'],
-        });
+        const report = analyze(semantic.state);
         if (report.status !== 'ok') throw new Error('static analysis failed');
         ruleQuantity = ruleQuantityTable(report);
         presetFacts = presetFactsTable(report);
@@ -244,4 +267,4 @@ function createBackend(prepared, native, options = {}) {
     return backend;
 }
 
-module.exports = { prepare, createBackend, hasRuleReductions };
+module.exports = { prepare, presetFacts, createBackend, hasRuleReductions };

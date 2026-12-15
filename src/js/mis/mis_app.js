@@ -72,6 +72,7 @@
 		rules: null,             // compiled rule lines: { lines, random, keyOf, lineOf }
 		ruleTags: {},            // line -> 'cosmetic' | 'inert' (from the workers' analysis)
 		ruleQuantity: null,      // rules' count tags per object/property (from the workers' analysis)
+		presetFacts: null,       // what rules do to each object, for the preset buttons (from the workers' analysis)
 		ruleGoals: {},           // levelIndex -> { rule key: 'need' | 'ban' }
 		breakpoints: new Set(),  // rule keys with a breakpoint (whole game)
 	};
@@ -156,7 +157,7 @@
 				handle.ready = true;
 				handle.backend = m.backend;
 				if (m.ok && handle === focusWorker) showBackend(m.backend, m.note, w.handle);
-				if (m.ok && (handle === focusWorker || handle === ruleWorker)) { app.ruleTags = m.ruleTags || {}; app.ruleQuantity = m.ruleQuantity || null; renderRuleGutter(); }
+				if (m.ok && (handle === focusWorker || handle === ruleWorker)) { app.ruleTags = m.ruleTags || {}; app.ruleQuantity = m.ruleQuantity || null; renderRuleGutter(); usePresetFacts(m.presetFacts); }
 				if (handle.onReady) handle.onReady(m);
 				pump(handle);
 				return;
@@ -271,6 +272,7 @@
 			if (oldModel) invalidateAllWorkspaces();
 			app.ruleTags = {};
 			app.ruleQuantity = null;
+			app.presetFacts = null;
 			transformCM.setGameSource(text);
 			ensureWorkers(true);
 			buildPalette();
@@ -1619,9 +1621,23 @@
 	}
 
 	function buildPresets() {
+		const buttons = renderPresets(C.derivePresets(app.model, app.presetFacts));
+		const presets = app.presets;
+		if (!app.transform.trim() && presets.length) {
+			const first = buttons[0];
+			app.presetId = first.id;
+			setTransformText(first.text, true);
+			$('preset-hint').textContent = first.hint;
+		} else {
+			app.presetId = presetIdForText(app.transform);
+			validateTransform();
+		}
+		if (!app.defaultTransform) app.defaultTransform = app.transform;
+		markPresets();
+	}
+	function renderPresets(presets) {
 		const el = $('presets');
 		el.innerHTML = '';
-		const presets = C.derivePresets(app.model);
 		app.presets = presets;
 		const buttons = presets.length > 1
 			? [{ id: 'auto', label: 'Auto', hint: 'Try every transform below and favour whichever finds harder levels on this level.', text: autoText(presets) }].concat(presets)
@@ -1640,17 +1656,35 @@
 			el.appendChild(b);
 		});
 		if (!presets.length) el.innerHTML = '<span class="faint">No obvious starting points for this game — write a transform below (see Help).</span>';
-		if (!app.transform.trim() && presets.length) {
-			const first = buttons[0];
-			app.presetId = first.id;
-			setTransformText(first.text, true);
-			$('preset-hint').textContent = first.hint;
-		} else {
-			app.presetId = presetIdForText(app.transform);
-			validateTransform();
+		return buttons;
+	}
+	// The workers' static analysis arrives after the game loads. Rebuild the
+	// buttons from it (MISCore.derivePresets), and move every level whose
+	// transform is still a preset as written (or Auto) onto that preset's new
+	// version. Edited transforms are left alone.
+	function usePresetFacts(facts) {
+		facts = facts || null;
+		if (!app.model || JSON.stringify(facts) === JSON.stringify(app.presetFacts)) return;
+		const old = app.presets || [], oldAuto = old.length > 1 ? autoText(old) : null;
+		app.presetFacts = facts;
+		renderPresets(C.derivePresets(app.model, facts));
+		const next = app.presets, nextAuto = next.length > 1 ? autoText(next) : null;
+		function upgrade(text) {
+			if (oldAuto !== null && text === oldAuto) return nextAuto !== null ? { id: 'auto', text: nextAuto } : null;
+			const was = old.find(function (p) { return p.text === text; });
+			const now = was && next.find(function (p) { return p.id === was.id; });
+			return now ? { id: now.id, text: now.text } : null;
 		}
-		if (!app.defaultTransform) app.defaultTransform = app.transform;
-		markPresets();
+		const def = upgrade(app.defaultTransform);
+		if (def) app.defaultTransform = def.text;
+		Object.values(app.workspaces).forEach(function (ws) {
+			const u = upgrade(ws.transform);
+			if (!u) return;
+			ws.presetId = u.id;
+			if (u.text !== ws.transform) setTransformText(u.text, true, ws, false, true);
+		});
+		app.presetId = presetIdForText(app.transform);
+		markPresets(); validateTransform();
 	}
 	function markPresets() {
 		Array.from($('presets').children).forEach(function (b) { b.classList.toggle('on', b.dataset.id === app.presetId); });
@@ -1659,7 +1693,8 @@
 	}
 
 	let suppressTransformChange = false;
-	function setTransformText(text, fromPreset, target, forceChanged) {
+	// quiet: a preset was rebuilt, not edited (the document stays as dirty as it was).
+	function setTransformText(text, fromPreset, target, forceChanged, quiet) {
 		const ws = target || workspace();
 		if (!Object.values(app.workspaces).includes(ws)) return;
 		const selected = ws === workspace(), changed = forceChanged || text !== ws.transform, pending = !!ws.restartTransform;
@@ -1672,7 +1707,7 @@
 		if (selected) { markPresets(); validateTransform(); }
 		autosave();
 		if (changed) {
-			markDirty(true);
+			if (!quiet) markDirty(true);
 			if (selected) { renderCards(); updateGenButton(); updateMeter(); }
 			updateGenerationIndicators();
 		}

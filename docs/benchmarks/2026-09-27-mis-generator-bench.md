@@ -318,6 +318,207 @@ gets, compared with each transform run separately
 - **Drift:** its shortlist drifts slightly further from the seed (5.0 vs 4.1
   tiles).
 
+## Auto over the analysed presets (12 December)
+
+The app now derives its preset buttons from the workers' static analysis
+(docs/mis95.md, Transform presets): many more of them, 15 to 99 per game
+here against 1 to 11 text-derived ones. `make mis_presets_bench` runs Auto
+over each list on the same levels with the same frozen time. The full set,
+319 levels, 103 games, timed, 8 threads per variant
+(`2026-12-12-mis-presets-bench.json`, on c6535ecb plus the bench
+changes):
+
+| Auto over the analysed presets vs the text-derived ones | Score | 95% CI |
+| --- | ---: | --- |
+| paired by level | **+40.9%** | +17.4% … +70.0% |
+
+- **Per run:** 145 better, 99 worse of 275 pairs. Candidates judged per second
+  fall by 39%, and the shortlist drifts less from the seed (2.9 vs 5.5 tiles).
+- **Warm-up:** Auto gives every transform 150 ms, in list order, before it
+  starts favouring any. With 54 to 99 transforms that is longer than the
+  level's 3 to 15 s. Games where warm-up outlasts the run gain +26% on
+  average, the rest +49%. The worst games (Sacrament of the River God −84%,
+  Hole-Stuffer −82%, push −74% with 99 transforms) are mostly short runs with
+  many transforms.
+- **What earned the reward**, as a share of each run's shortlist gain, on the
+  152 runs whose warm-up took at most half the run (on the rest, transforms
+  late in the list never got their turn):
+
+| Family | Transforms per run | Share | Per transform |
+| --- | ---: | ---: | ---: |
+| Shuffle *X* (one kind) | 2.9 | 17.0% | 5.9% |
+| Move the Player | 1.0 | 15.2% | 15.2% |
+| Add *X* | 3.2 | 11.8% | 3.7% |
+| Remove *X* | 3.2 | 11.7% | 3.6% |
+| Shuffle movers | 1.0 | 11.6% | 11.6% |
+| Add/remove wall groups | 1.8 | 8.2% | 4.6% |
+| Add/remove a mover | 1.5 | 5.9% | 4.0% |
+| Move a *X* (a mover) | 1.5 | 5.3% | 3.6% |
+| Move a goal, the mix, Change a *P* | 1.0–1.1 each | 1.7–2.1% each | 1.5–2.0% |
+| `no X` add/remove (3 buttons) | 0.2 each | 2.2% together | |
+| Swap a pair, Swap two *P*s, Backward design | 0.3–1.1 each | 0.1–0.3% each | 0.2–0.6% |
+
+Swapping and backward design earn almost nothing once single-kind moves,
+adds and removes are on offer; they are the first candidates to leave Auto
+(they can stay as buttons). The warm-up is the other lever: a run that
+spends its whole time warming up never reaches the bandit.
+
+## Which presets earn a button (12 December)
+
+The analysed presets are 19 families of button (Shuffle movers, Add *X*, …).
+`src/tests/mis_preset_candidates_node.js` scores every family on its own, and
+37 candidate families beside them (`src/tests/mis_preset_candidates.js`):
+smaller doses and one-at-a-time versions of the app's, moves of fixtures and
+goals that keep their count, and presets from what the rules do between objects
+(who pushes whom, what a rule turns into what, what it reads side by side or
+uses up together).
+
+- **Solo runs.** Each preset alone on each quick-set level (103 levels, 103
+  games) for the level's frozen time. At most two presets per family and
+  level, the ones that made the most different boards, and only presets that
+  can change the level (86% of the app's can; a level has 24 at the median,
+  121 at most). Two random seeds: 3,961 runs (seed 11) and 4,697 runs (seed
+  12, with 11 more families).
+- **Score.** As above: geometric mean lift, per game first.
+- **Fresh score.** The same, counting only boards the level's own solution
+  does not solve. Removing walls raises effort while the old solution still
+  works (docs/2026-12-06-mis95-generation-search-survey.md, Result 5). "Old
+  solution" below is the share of a shortlist that the level's own solution
+  still solves. Measured on seed 12.
+
+| Family | What one sample does | New | Games | Score, seed 11 / 12 | Fresh | Old solution |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| A little of everything | player to a free cell (0–1), slides (0–2), one fixture added or removed per group (0–1, three groups) | new | 103 | **1.80 / 1.62** | 1.22 | 33% |
+| Add/remove a few *X* (fixture) | 2–4, half adds | new | 98 | – / 1.51 | 0.54 | 60% |
+| A little of everything, and more | the same plus a mover added (0–1) and a goal moved (0–1) | new | 102 | – / 1.45 | 1.15 | 27% |
+| Nudge movers | 1–3 one-step slides | new | 102 | **1.37 / 1.53** | **1.23** | 24% |
+| Move the Player and nudge a mover | player to a free cell, 1–2 slides | new | 80 | – / 1.28 | 1.18 | 12% |
+| Add/remove *X* (fixture) | 8, biased to adding | | 98 | 1.23 / 1.22 | 0.62 | 43% |
+| Shuffle movers a little | 4–6 slides | new | 102 | – / 1.21 | 1.02 | 20% |
+| Push from here | the player walks 3–8 steps, pushing what the rules let it push | new | 52 | 1.14 / 1.24 | 1.11 | 15% |
+| Pull from here | the same backward: it pulls | new | 51 | 1.08 / 1.14 | 0.97 | 15% |
+| Move a *X* (fixture) | 1–2 to a free cell | new | 92 | 1.12 / 1.02 | 0.52 | 49% |
+| Erode *X* | remove 1–3 fixtures that border open space | new | 94 | 1.01 / 1.03 | 0.18 | 77% |
+| Shuffle movers | 12 slides | | 102 | 0.96 / 1.03 | 0.92 | 11% |
+| Move the Player | to a free cell | | 102 | 1.00 / 0.99 | 0.78 | 19% |
+| Remove *X* (fixture) | 2–6 | | 94 | 0.99 / 0.99 | 0.17 | 75% |
+| Add/remove, Add *X* (mover) | 4 / 1–3 | | 81 | 0.80 / 0.83, 0.82 / 0.81 | 0.55, 0.48 | 35%, 39% |
+| Add *X* (fixture) | 2–6 | | 96 | 0.75 / 0.75 | 0.30 | 55% |
+| One step | 1 slide | new | 102 | 0.74 / 0.78 | 0.46 | 41% |
+| Shuffle *X*, Move a *X* (one mover kind) | 8 slides / 1 to a free cell | | 85, 79 | 0.72 / 0.67, 0.69 / 0.71 | 0.54, 0.50 | 21%, 33% |
+| Move a goal | 1 to a free cell | | 82 | 0.70 / 0.69 | 0.49 | 26% |
+| Change a *P* | 1–2 | | 67 | 0.54 / 0.53 | 0.18 | 63% |
+| Swap a pair, Backward design | | | 48, 31 | 0.42 / 0.44, 0.38 / 0.41 | 0.37, 0.40 | 20%, 17% |
+| Add a pair (`all A on B`) | one *A* and one *B* | new | 47 | 0.48 / 0.38 | 0.31 | 18% |
+| A bit of everything | every main preset at half dose | | 103 | **0.30 / 0.33** | 0.33 | 8% |
+| Swap two *P*s | | | 60 | 0.27 / 0.27 | 0.15 | 46% |
+| Remove *X* (mover) | 1–3 | | 80 | 0.12 / 0.13 | 0.09 | 63% |
+
+The two seeds agree to about ±0.1. All 56 families, with how often each found
+something harder, its solvable share, candidates per second and how soon it
+ran out of boards: `report` on the two result files.
+
+- **Small mixed steps win.** *A little of everything* is the best family on
+  both seeds, in push games and others, on small and large boards. Its
+  shortlist beats the level's own effort in 81–87% of games, and 92–93% of
+  its runs found something harder. The app's *A bit of everything* is near the
+  bottom: 8% of its candidates are solvable, and its shortlist is 13 tiles
+  from the level.
+- **Dose.** Slides: 1 scores 0.76, 1–3 1.45, 4–6 1.21, the app's 12 1.00.
+  Fixtures added or removed: 2–4 scores 1.51, the app's 8 1.22. One at a time
+  is too little: such a preset has few boards to make, runs out of new ones
+  in 53–92% of runs (typically a quarter of the way in), and scores no
+  better than the app's 2–6.
+- **Fixture presets mostly decorate.** Remove, Erode and one-at-a-time
+  removal score 0.8–1.0, but the level's own solution still solves 75–86%
+  of what they shortlist, and their fresh scores are 0.11–0.19. Presets that
+  move the player and movers make new puzzles: fresh 0.8–1.2, old solution
+  11–24%.
+- **Presets from the rules.** The rules hand the player's movement to a
+  neighbour in 52 games. Walking the player from the level as it is, pushing
+  or pulling, works there (1.19 and 1.11; 98% of pulled boards are solvable),
+  but adds nothing in Auto beside *Nudge movers* (0.2% and 0% of the reward
+  in a 20-family list, `…-auto-lists.json`).
+  The others are not worth a button: a change a rule makes (0.31–0.35), a
+  mover put beside what a rule reads beside it (0.76), the player put beside
+  something it pushes (0.56), movers and fixtures traded or turned into each
+  other (0.13–0.85).
+- **Add a pair** scores low alone (17–22% solvable, 1.7 candidates a second)
+  but makes the hardest boards. Pool every family's finds on a level and take
+  the 8 hardest: without Add a pair that pool is 4.5–6.9% lower on its 47
+  levels, the most of any family.
+
+### Auto over shorter lists
+
+Auto on the full set, 319 levels and two seeds, the lists side by side
+(`2026-12-12-mis-preset-candidates-auto.json`):
+
+| Auto list | Presets | Score | vs the app's list | Fresh, vs the app's list |
+| --- | ---: | ---: | --- | --- |
+| The app's analysed presets | 23 | 1.35 | – | – |
+| Nine of the app's, one per family, best first | 9 | 1.57 | **+16.2%** [+8.8%, +24.4%] | +1.6% [−7.1%, +10.3%] |
+| Nine with the new ones, one per family | 9 | 1.69 | **+25.4%** [+14.1%, +37.4%] | **+25.0%** [+12.3%, +37.7%] |
+| The same, each preset covering every kind | 9 | 1.64 | **+21.7%** [+10.7%, +32.6%] | **+26.8%** [+14.3%, +39.9%] |
+| *A little of everything* alone | 1 | 1.51 | +11.8% [+0.3%, +23.3%] | +23.1% [+8.7%, +39.0%] |
+
+- **The lists.** Nine of the app's: Shuffle movers, Move the Player,
+  Add/remove, Remove and Add *X* (fixture), Add and Add/remove *X* (mover),
+  Move a goal, A bit of everything. With the new ones: A little of everything,
+  Nudge movers, Move the Player, A little of everything and more, Move the
+  Player and nudge a mover, Remove and Add/remove *X* (fixture), Add *X*
+  (mover), Move a goal. "One per family" takes the kind that made the most
+  different boards on the level. "Covering every kind" needs no such choice:
+  Remove fixtures, Add/remove fixtures, Add movers and Move a goal each take
+  all kinds at once.
+- **Auto is its first presets.** Over the app's list, 43% of presets never
+  get a turn: warm-up gives each 150 ms in list order. Shuffle *X*, early in
+  the list, takes 22% of the time. Over nine presets 4–5% get no turn.
+- **Length does most of it, the new presets the rest.** Nine of the app's
+  own already score 16% higher. With the new presets in the list the score
+  is another 7.9% [+0.8%, +15.3%] higher and the fresh score 23%
+  [+11.8%, +35.2%] higher.
+- **Per game** (nine covering every kind against the app's list): 43 games
+  score over 1.25×, 10 under 0.8× (*make way*, *constellationz*,
+  *alternatey*).
+- **Not enough on their own** (quick set, `…-auto-lists.json`): dropping
+  only the presets that cannot change the level (+0.7% [−7.5%, +9.9%]), or
+  adding every candidate to the app's list (51 presets at the median: −5.6%
+  [−14.2%, +4.6%]).
+
+At 4× the time (12–60 s runs; quick set, one seed) warm-up matters less:
+
+| Auto list, 4× time | Presets | vs the app's list | Fresh |
+| --- | ---: | --- | --- |
+| Nine of the app's | 9 | +8.8% [−2.2%, +20.7%] | +17.3% [+2.3%, +34.6%] |
+| Nine with the new ones, covering every kind | 9 | +13.4% [0.0%, +28.1%] | +19.0% [+0.8%, +38.2%] |
+| The app's list with the four new presets and Move the Player first | 28 | +10.6% [+0.9%, +21.9%] | +22.3% [+8.9%, +38.2%] |
+| The app's list and the four new, best families first | 28 | +9.0% [−0.6%, +19.9%] | +18.0% [+5.2%, +32.5%] |
+
+A short list stops being clearly better, and the new presets still help. (At
+the normal time the best-first list of 28 scores +15.1% [+1.3%, +29.0%]. It
+scores +26.9% [+15.0%, +40.9%] at 21 presets, without those that cannot
+change the level and without Remove *X* (mover), the `no X` removal, Swap a
+pair, Swap two *P*s, Backward design and A bit of everything. Files:
+`…-auto-ordered.json`, `…-auto-ordered-4x.json`, `…-auto-4x.json`.)
+
+Not built yet. What the numbers support:
+
+1. Add *A little of everything* (and its *and more* variant), *Nudge movers*
+   and *Move the Player and nudge a mover* as buttons, first in the list.
+   *A bit of everything* can go.
+2. Auto over about nine presets that each cover every kind, in the order
+   above, instead of every preset.
+3. *Push from here* and *Pull from here* as buttons for games whose rules
+   push, outside Auto.
+4. Lower the fixture Add/remove dose from 8 to 2–4 if the old solution
+   surviving more often (60% against 43%) is acceptable.
+
+The runs take the levels' frozen times on 16 threads of one machine; the same
+Auto list scored 1.48–1.63 on the quick set across four runs, so differences
+under about 10% between runs, as opposed to within one, are noise. Families
+were screened on the quick set's levels, and the full set adds 216 other
+levels of the same games, not other games.
+
 ## Reproducing
 
 ```sh
@@ -334,4 +535,12 @@ node $B calibrate bench30s.json                                   # freeze bench
 node $B run --quick --variant current --variant 'slow15={"slowdown":1.5}' --out validate.json
 make mis_generator_bench MIS_BENCH_REF=<commit>                  # this checkout vs <commit>, quick set
 make mis_generator_bench MIS_BENCH_REF=<commit> MIS_BENCH_ARGS="--quick --work"
+make mis_presets_bench MIS_BENCH_ARGS=                          # Auto: analysed vs text-derived presets, full set
+node $S survey --seeds src/tests/mis_generator_bench_seeds.json --presets analysed --seed 11 --out bench_analysed.json
+P=src/tests/mis_preset_candidates_node.js
+node $P plan --out plan.json                                      # candidate presets per quick-set level (--full: all 319)
+node $P solo --plan plan.json --seed 12 --out solo.json           # every family alone, ~45 min on 16 threads
+node $P report solo.json                                          # family tables
+node $P auto --plan plan_full.json --repeats 2 --list 'app={"new":false}' --list 'light-only={"families":"^light-mix$"}' --out auto.json
+node $P lists auto.json                                           # lists side by side (the list specs are in each result file)
 ```

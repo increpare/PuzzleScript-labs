@@ -36,6 +36,16 @@
         "src"
       ],
       "port": 8767
+    },
+    {
+      "name": "src-esbuild",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/esbuild/bin/esbuild",
+        "--serve=8768",
+        "--servedir=src"
+      ],
+      "port": 8768
     }
   ]
 }

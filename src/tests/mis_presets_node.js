@@ -8,7 +8,9 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const vm = require('node:vm');
 const src = path.resolve(__dirname, '..');
 globalThis.localStorage = { getItem() { return null; }, setItem() {}, removeItem() {} };
@@ -64,6 +66,30 @@ function run() {
 		assert.equal(g.facts.objects.wall.moves, false);
 		assert.equal(g.facts.objects.wall.static, true);
 		assert.equal(g.facts.objects.background.cosmetic, true);
+	});
+
+	test('presetFacts on its own (benchmarks) gives the same facts as the worker preparation', () => {
+		for (const rel of ['demo/sokoban_basic.txt', 'demo/castlecloset.txt', 'demo/icecrates.txt']) {
+			const g = game(rel);
+			const before = state;
+			assert.deepEqual(MISOptimizer.presetFacts(g.text), g.facts, rel);
+			assert.equal(state, before, rel + ': the engine state is restored');
+		}
+		assert.equal(MISOptimizer.presetFacts('this is not a game'), null);
+	});
+
+	test('the generator bench compares two Auto preset lists run by run', () => {
+		const row = (variant, game, lift) => ({ variant, game, level: 1, generator: 'auto', rep: 0, ok: true, baseEffort: 100,
+			top: new Array(8).fill(100 * lift), secs: 1, assessed: 10, harder: 1, drift: 1 });
+		const games = Array.from({ length: 12 }, (_, i) => 'g' + i);
+		const file = path.join(os.tmpdir(), 'mis_presets_bench_score_' + process.pid + '.json');
+		fs.writeFileSync(file, JSON.stringify({ variants: [{ name: 'text', auto: true }, { name: 'analysed', auto: true, presets: 'analysed' }],
+			rows: games.flatMap(g => [row('text', g, 2), row('analysed', g, 4)]) }));
+		try {
+			const out = execFileSync(process.execPath, [path.join(__dirname, 'mis_generator_bench_node.js'), 'score', file]).toString();
+			assert.match(out, /analysed\s+score\s+\+100\.0%.*BETTER/, out);
+			assert.doesNotMatch(out, /vs average transform/, out);
+		} finally { fs.unlinkSync(file); }
 	});
 
 	test('every derived preset parses, with unique ids, on every demo', () => {

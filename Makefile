@@ -90,7 +90,7 @@ desktop/mis/node_modules/.modules.yaml: desktop/mis/pnpm-lock.yaml desktop/mis/p
 	clean-native-32 clean-js-parity-data configure-native build-native js-parity-data lean_parity_smoke lean_clean_sim_candidates
 
 .PHONY: gba gba_export gba_preflight gba_generated_replay_build gba_generated_replay_tests
-.PHONY: mis_wasm mis_web mis_web_serve mis_tests mis_backend_bench mis_generator_profile mis_generator_bench
+.PHONY: mis_wasm mis_web mis_web_serve mis_tests mis_backend_bench mis_generator_profile mis_generator_bench mis_presets_bench
 .PHONY: gbc gbc_export gbc_smoke gbc_cart gbc_cart_smoke gbc_cart_solutions_bench gbc_eligible gbc_specialized_bench gbc_eligible_solutions_bench
 .PHONY: solution_cache_tests solution_cache_tests_thorough gbc_cart_solution_cache_tests refresh_eligible_solution_cache
 
@@ -773,6 +773,7 @@ help:
 	@echo "  make mis_backend_bench             Compare the JS and wasm solver backends on the same levels"
 	@echo "  make mis_generator_profile         Profile the MIS generator loop"
 	@echo "  make mis_generator_bench           Score this checkout's generator against MIS_BENCH_REF"
+	@echo "  make mis_presets_bench             Score Auto over the analysed presets against the text-derived ones"
 	@echo ""
 	@echo "Single-side test commands for timing:"
 	@echo "  make simulation_tests_js           Run JS simulation tests only"
@@ -1954,6 +1955,7 @@ mis_tests:
 	$(NODE) src/tests/portable_semantics_node.js
 	$(NODE) src/tests/aggregate_win_semantics_node.js
 	$(NODE) src/tests/mis_optimization_node.js
+	$(NODE) src/tests/mis_presets_node.js
 	$(NODE) src/tests/mis_tools_node.js
 	$(NODE) src/tests/mis_rule_goals_node.js
 
@@ -1973,6 +1975,11 @@ mis_generator_bench:
 	@if [ -d build/mis-bench-ref ]; then git worktree remove --force build/mis-bench-ref; fi
 	git worktree add -q --detach build/mis-bench-ref $(MIS_BENCH_REF)
 	$(NODE) src/tests/mis_generator_bench_node.js run $(MIS_BENCH_ARGS) --variant 'ref={"src":"build/mis-bench-ref/src"}' --variant current --out build/mis_generator_bench.json
+
+# Auto mode over the text-derived presets vs the presets the app derives from
+# its static analysis (docs/mis95.md, Transform presets), same levels and time.
+mis_presets_bench:
+	$(NODE) src/tests/mis_generator_bench_node.js run $(MIS_BENCH_ARGS) --variant 'text={"auto":true}' --variant 'analysed={"auto":true,"presets":"analysed"}' --out build/mis_presets_bench.json
 
 generator_smoke_tests: $(GENERATOR_TARGET_PREREQ)
 	@if [ "$(SPECIALIZE)" = "true" ]; then \

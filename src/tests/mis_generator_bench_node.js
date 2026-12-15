@@ -37,7 +37,12 @@
 // interval from resampling games. A variant's "src" is the src/ directory of
 // another checkout (e.g. a git worktree of the commit to compare against);
 // "gen" passes MISGenerator options (e.g. {"seedBudget": false}); "slowdown" busy-waits to make every solver call
-// that many times slower (a check that the score can see speed).
+// that many times slower (a check that the score can see speed). "auto": true
+// runs each level once with all its transforms (the app's Auto mode), and
+// "presets": "analysed" makes those transforms the presets the app derives from
+// its static analysis instead of the manifest's text-derived ones. Two Auto
+// variants are compared run by run (make mis_presets_bench):
+//   --variant 'text={"auto":true}' --variant 'analysed={"auto":true,"presets":"analysed"}'
 
 const fs = require('fs');
 const os = require('os');
@@ -116,6 +121,7 @@ function parseVariants() {
 		const eq = spec.indexOf('=');
 		const name = eq < 0 ? spec : spec.slice(0, eq);
 		const v = Object.assign({ name }, eq < 0 ? {} : JSON.parse(spec.slice(eq + 1)));
+		if (v.presets && (v.presets !== 'analysed' || !v.auto)) throw new Error(`${name}: "presets" can only be "analysed", with "auto": true`);
 		if (v.src) {
 			v.src = path.resolve(v.src);
 			if (!fs.existsSync(path.join(v.src, 'js/mis/mis_generator.js'))) throw new Error(`${name}: ${v.src} has no js/mis/mis_generator.js`);
@@ -154,7 +160,8 @@ async function run() {
 			gens.forEach((p, i) => tasks.push({ s, p, rep, first: i === 0, gens }));
 		}
 	}
-	const threadSeconds = tasks.reduce((t, x) => t + secondsOf(x.s), 0);
+	// Auto variants run once per level, the others once per transform.
+	const threadSeconds = Math.max(...variants.map(v => tasks.reduce((t, x) => t + (v.auto && !x.first ? 0 : secondsOf(x.s)), 0)));
 	process.stderr.write(`${tasks.length} runs x ${variants.length} variant(s) [${variants.map(v => v.name).join(', ')}], ` +
 		`${perVariant} thread(s) each: ~${Math.round(threadSeconds / perVariant / 60)} min\n`);
 	let done = 0;
@@ -169,14 +176,14 @@ async function run() {
 			const slow = v.slowdown > 1 ? v.slowdown : 1;
 			promises.push(pools[vi].run({
 				type: 'survey', file: path.join(CORPUS, s.game), level: s.level, transform: p.text,
-				transforms: v.auto ? gens.map(g => ({ id: g.id, text: g.text })) : undefined,
+				transforms: v.auto && !v.presets ? gens.map(g => ({ id: g.id, text: g.text })) : undefined, presets: v.presets,
 				candidates: 0, minSeconds: secondsOf(s), maxSeconds: secondsOf(s), seed: 11 + rep,
 				genOpts: v.gen || null, slowdown: slow, workClock: work,
 			}, ((work ? 10 : 1) * secondsOf(s) + 60) * 1000 * slow).then((m) => {
 				done++;
 				if (done % 50 === 0 || done === total) process.stderr.write(`  ${done}/${total}\n`);
 				rows.push({
-					variant: v.name, game: s.game, level: s.level, generator: v.auto ? 'auto' : p.id, rep, seconds: secondsOf(s), transforms: m.transforms,
+					variant: v.name, game: s.game, level: s.level, generator: v.auto ? 'auto' : p.id, rep, seconds: secondsOf(s), presets: v.presets, transforms: m.transforms,
 					ok: !!m.ok, hung: !!m.hung, reason: m.ok ? undefined : m.reason,
 					secs: m.secs, work: m.work, hitWall: m.hitWall || undefined, baseEffort: m.baseEffort, top: m.top, drift: m.drift, assessed: m.assessed, timeouts: m.timeouts,
 					harder: m.harder, newSolvable: m.newSolvable, solvedPct: m.solvedPct,
@@ -257,9 +264,13 @@ function score(results) {
 		boots.sort((x, y) => x - y);
 		return [Math.exp(boots[Math.floor(0.025 * boots.length)]), Math.exp(boots[Math.floor(0.975 * boots.length)])];
 	};
+	const allAuto = rs => rs.length > 0 && rs.every(r => r.generator === 'auto');
+	const refAuto = allAuto(Object.values(by[ref]));
 	for (const n of names.slice(1)) {
 		const vrows = Object.values(by[n]);
-		if (vrows.length && vrows.every(r => r.generator === 'auto')) {
+		// Auto against per-transform runs. (Auto against Auto, e.g. two preset
+		// lists, is an ordinary paired comparison below.)
+		if (allAuto(vrows) && !refAuto) {
 			// Auto: one run per level; compare with the reference's runs of each
 			// transform on that level - their average (a random pick) and their best.
 			const vsMean = {}, vsBest = {};
