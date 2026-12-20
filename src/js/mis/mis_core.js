@@ -631,6 +631,7 @@ const MISCore = (function () {
 				if (!shapeOK) break;
 				const multi = alt.lhs.some(function (p) { return p.length > 1; });
 				if (!alt.dirs) alt.dirs = multi ? ['up', 'down', 'left', 'right'] : ['right'];
+				if (model.stride === 1) alt.lhs.forEach(compileWordPattern);
 				stmt.alts.push(alt);
 			}
 		}
@@ -653,24 +654,87 @@ const MISCore = (function () {
 		return true;
 	}
 
+	// Parsed patterns are immutable. Keep this optional acceleration out of
+	// serialized programs, which can still use the general matcher below.
+	const wordPatterns = new WeakMap();
+	function compileWordPattern(pattern) {
+		const required = new Int32Array(pattern.length), forbidden = new Int32Array(pattern.length);
+		let anchor = -1;
+		for (let k = 0; k < pattern.length; k++) {
+			for (const term of pattern[k]) {
+				// "A or B" and "no (A and B)" need a disjunction.
+				if (term.ids.length !== 1 && (term.neg ? term.kind === 'aggregate' : term.kind !== 'aggregate')) return;
+				for (const id of term.ids) {
+					if (!Number.isInteger(id) || id < 0 || id >= 32) return;
+					if (term.neg) forbidden[k] |= 1 << id;
+					else required[k] |= 1 << id;
+				}
+			}
+			if (anchor < 0 && required[k]) anchor = k;
+		}
+		wordPatterns.set(pattern, { required, forbidden, anchor });
+	}
+
+	// A repeated choose often walks one player or crate around the board.
+	// Index sparse positive cells only. All other terms (including "no") are
+	// checked against the live board on every attempt, in the usual scan order.
+	function indexAnchors(board, alts) {
+		const index = new Map();
+		for (const alt of alts) {
+			if (alt.lhs.length !== 1) return null;
+			const plan = wordPatterns.get(alt.lhs[0]);
+			if (!plan || plan.anchor < 0) continue;
+			const mask = plan.required[plan.anchor];
+			if (index.has(mask)) continue;
+			const tiles = [];
+			for (let i = 0; i < board.cells.length; i++) {
+				if ((board.cells[i] & mask) === mask) tiles.push(i);
+				if (tiles.length > board.cells.length / 8) break;
+			}
+			if (tiles.length <= board.cells.length / 8) index.set(mask, tiles);
+		}
+		return index.size ? index : null;
+	}
+
+	function updateAnchors(index, cells, changed) {
+		for (const [mask, tiles] of index) {
+			for (const tile of changed) {
+				let i = 0;
+				while (i < tiles.length && tiles[i] < tile) i++;
+				if ((cells[tile] & mask) === mask) {
+					if (tiles[i] !== tile) tiles.splice(i, 0, tile);
+				} else if (tiles[i] === tile) tiles.splice(i, 1);
+			}
+		}
+	}
+
 	// All anchors (tile list) where `pattern` matches along one of `dirs`.
-	function findPatternMatches(board, pattern, dirs, stride) {
+	function findPatternMatches(board, pattern, dirs, stride, index) {
 		const out = [];
-		const n = pattern.length;
+		const n = pattern.length, h = board.h, w = board.w, cells = board.cells;
+		const plan = stride === 1 && wordPatterns.get(pattern);
+		const anchors = plan && index && index.get(plan.required[plan.anchor]);
 		for (let di = 0; di < dirs.length; di++) {
 			const d = DIRS[dirs[di]];
-			for (let x = 0; x < board.w; x++) {
-				for (let y = 0; y < board.h; y++) {
-					const ex = x + d[0] * (n - 1), ey = y + d[1] * (n - 1);
-					if (ex < 0 || ey < 0 || ex >= board.w || ey >= board.h) continue;
-					let ok = true;
-					const tiles = [];
-					for (let k = 0; k < n; k++) {
-						const tile = (x + d[0] * k) * board.h + (y + d[1] * k);
-						if (!cellMatches(board.cells, tile, pattern[k], stride)) { ok = false; break; }
-						tiles.push(tile);
-					}
-					if (ok) out.push(tiles);
+			const step = d[0] * h + d[1], dx = d[0] * (n - 1), dy = d[1] * (n - 1);
+			const fromX = Math.max(0, -dx), toX = Math.min(w, w - dx);
+			const fromY = Math.max(0, -dy), toY = Math.min(h, h - dy);
+			const count = anchors ? anchors.length : w * h;
+			for (let i = 0; i < count; i++) {
+				const first = anchors ? anchors[i] - plan.anchor * step : i;
+				const x = Math.floor(first / h), y = first - x * h;
+				if (x < fromX || x >= toX || y < fromY || y >= toY) continue;
+				let k = 0;
+				for (let tile = first; k < n; k++, tile += step) {
+					if (plan) {
+						const word = cells[tile];
+						if ((word & plan.required[k]) !== plan.required[k] || (word & plan.forbidden[k])) break;
+					} else if (!cellMatches(cells, tile, pattern[k], stride)) break;
+				}
+				if (k === n) {
+					const tiles = new Array(n);
+					for (let c = 0; c < n; c++) tiles[c] = first + c * step;
+					out.push(tiles);
 				}
 			}
 			if (n === 1) break; // direction is irrelevant for single cells
@@ -740,14 +804,18 @@ const MISCore = (function () {
 	}
 
 	// Pick and apply one random match of `alt`. Returns true if applied.
-	function applyRandomMatch(model, board, alt, frozen, rng) {
-		const per = alt.lhs.map(function (pattern) { return findPatternMatches(board, pattern, alt.dirs, model.stride); });
+	function applyRandomMatch(model, board, alt, frozen, rng, index) {
+		const per = alt.lhs.map(function (pattern) { return findPatternMatches(board, pattern, alt.dirs, model.stride, index); });
 		if (per.some(function (m) { return m.length === 0; })) return false;
 		if (per.length === 1) {
 			const order = shuffleInPlace(per[0].map(function (_, i) { return i; }), rng);
 			const tries = Math.min(order.length, 40);
 			for (let i = 0; i < tries; i++) {
-				if (applyMatch(model, board, alt, [per[0][order[i]]], frozen)) return true;
+				const tiles = per[0][order[i]];
+				if (applyMatch(model, board, alt, [tiles], frozen)) {
+					if (index) updateAnchors(index, board.cells, tiles);
+					return true;
+				}
 			}
 			return false;
 		}
@@ -819,11 +887,12 @@ const MISCore = (function () {
 		program.statements.forEach(function (stmt) {
 			if (stmt.choose) {
 				const count = stmt.choose[0] + Math.floor(rng() * (stmt.choose[1] - stmt.choose[0] + 1));
+				const index = count >= 4 && model.stride === 1 ? indexAnchors(board, stmt.alts) : null;
 				for (let i = 0; i < count; i++) {
 					const order = stmt.alts.length > 1 ? pickAlternative(stmt.alts, rng) : [0];
 					if (stmt.alts.length === 1 && stmt.alts[0].prob !== null && rng() >= stmt.alts[0].prob) continue;
 					for (let k = 0; k < order.length; k++) {
-						if (applyRandomMatch(model, board, stmt.alts[order[k]], frozen, rng)) break;
+						if (applyRandomMatch(model, board, stmt.alts[order[k]], frozen, rng, index)) break;
 					}
 				}
 			} else {

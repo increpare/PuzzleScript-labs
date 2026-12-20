@@ -123,6 +123,63 @@ test('transform parser reports useful errors', () => {
 	assert.strictEqual(ok.statements[0].alts.length, 2);
 });
 
+test('indexed transforms preserve ordered choices, frozen retries and the next random draw', () => {
+	const m = soko.model, b = firstLevel.board;
+	assert.strictEqual(m.stride, 1);
+	for (const text of [
+		'choose 40 [ Player | no Wall no Crate ] -> [ | Player ]\nor [ no Wall no Crate | Player | Crate ] -> [ Player | Crate | ]',
+		'choose 10 horizontal [ no Player no Wall | Crate ] -> [ Crate | ]\nor [ Crate ] -> [ Player ]',
+		'choose 10 [ Player ] -> [ Crate ]\nor [ Crate ] -> [ Player ]',
+		'choose 8 [ no Crate no Player no Wall ] -> [ Wall ]\nor [ Wall ] -> [ ]',
+		'choose 8 [ Player ] [ Crate ] -> [ Crate ] [ Player ]',
+	]) {
+		const parsed = C.parseTransform(text, m);
+		assert.deepStrictEqual(parsed.errors, []);
+		// Deserialized patterns do not have a compiled plan. They use the
+		// general term matcher and a fresh board scan on every choice.
+		const reference = JSON.parse(JSON.stringify(parsed));
+		for (let seed = 0; seed < 30; seed++) {
+			const frozen = Uint8Array.from({ length: b.w * b.h }, (_, i) =>
+				seed % 3 === 0 ? 0 : seed % 3 === 1 ? i % 4 === 0 : 1);
+			const a = C.makeRng(seed), r = C.makeRng(seed);
+			const expected = C.runTransform(m, reference, b, frozen, r);
+			const actual = C.runTransform(m, parsed, b, frozen, a);
+			assert.deepStrictEqual(actual.cells, expected.cells, text + ' seed ' + seed);
+			assert.strictEqual(a(), r(), text + ' RNG at seed ' + seed);
+		}
+	}
+});
+
+test('choose moves into newly vacated cells with bit 31 and across the stride boundary', () => {
+	for (const id of [31, 32]) {
+		const stride = id === 31 ? 1 : 2;
+		const m = {
+			stride, backgroundId: 0, backgroundLayer: 0,
+			layerMasks: [new Int32Array(stride), new Int32Array(stride)],
+			objects: { [id]: { layer: 1 } },
+			names: { token: { kind: 'object', ids: [id] } },
+		};
+		m.layerMasks[0][0] = 1;
+		C.setBit(m.layerMasks[1], 0, id, stride);
+		const b = { w: 12, h: 1, cells: new Int32Array(12 * stride) };
+		for (let i = 0; i < b.w; i++) C.setBit(b.cells, i, 0, stride);
+		C.setBit(b.cells, 3, id, stride);
+		// Moving right creates a matching leftward move and vice versa.
+		// Freezing both outer cells leaves exactly one legal move per step.
+		const frozen = Uint8Array.from({ length: b.w }, (_, i) => i !== 3 && i !== 4);
+		for (const steps of [7, 8]) {
+			const prog = C.parseTransform('choose ' + steps + ' horizontal [ no Token | Token ] -> [ Token | ]', m);
+			assert.deepStrictEqual(prog.errors, []);
+			const a = C.makeRng(31), r = C.makeRng(31);
+			const expected = C.runTransform(m, JSON.parse(JSON.stringify(prog)), b, frozen, r);
+			const actual = C.runTransform(m, prog, b, frozen, a);
+			assert(C.hasBit(actual.cells, 3 + steps % 2, id, stride));
+			assert.deepStrictEqual(actual.cells, expected.cells);
+			assert.strictEqual(a(), r());
+		}
+	}
+});
+
 test('transforms change boards, keep object counts where they should, and respect locks', () => {
 	const m = soko.model;
 	const prog = C.parseTransform('choose 6 [ Crate | no Wall no Crate no Player ] -> [ | Crate ]', m);
