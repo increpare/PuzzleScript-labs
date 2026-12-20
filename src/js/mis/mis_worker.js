@@ -193,7 +193,7 @@ function goalFilter(goals, limits) {
 // Generation loop (logic in mis_generator.js)
 /////////////////////////////////////////////////////////////////////
 
-let generationJobs = [], generationCursor = 0, generationEpoch = 0, legacyRevision = 0;
+let generationJobs = [], generationTurns = [], generationCursor = 0, generationEpoch = 0, legacyRevision = 0;
 let generationTick = null, generationQueued = false;
 
 function generationReply(context, msg) {
@@ -212,7 +212,7 @@ function queueGeneration() {
 
 function assignGeneration(jobs) {
 	const previous = new Map(generationJobs.map(function (c) { return [c.msg.jobId, c]; }));
-	const nextId = generationJobs[generationCursor] && generationJobs[generationCursor].msg.jobId;
+	const nextId = generationTurns[generationCursor]?.id;
 	generationJobs = jobs.map(function (msg) {
 		const old = previous.get(msg.jobId);
 		if (old && old.msg.revision === msg.revision && (msg.generationEpoch === undefined || old.epoch === msg.generationEpoch)) return old;
@@ -220,24 +220,39 @@ function assignGeneration(jobs) {
 		generationEpoch = Math.max(generationEpoch, epoch);
 		return { msg: msg, epoch: epoch, gen: null, lastStats: 0 };
 	});
-	generationCursor = Math.max(0, generationJobs.findIndex(function (c) { return c.msg.jobId === nextId; }));
+	// Each level gets one turn, even when both Auto modes share this worker.
+	// Keep the next mode as well as the next level across assignment changes.
+	const nextMode = new Map(generationTurns.map(t => [t.id, t.contexts[t.cursor]]));
+	const turns = new Map();
+	for (const context of generationJobs) {
+		const msg = context.msg;
+		const id = msg.hybrid === true && msg.logicalJobId !== undefined ? msg.logicalJobId : msg.jobId;
+		if (!turns.has(id)) turns.set(id, { id, contexts: [], cursor: 0 });
+		const turn = turns.get(id);
+		if (nextMode.get(id) === context) turn.cursor = turn.contexts.length;
+		turn.contexts.push(context);
+	}
+	generationTurns = Array.from(turns.values());
+	generationCursor = Math.max(0, generationTurns.findIndex(t => t.id === nextId));
 	queueGeneration();
 }
 
 function generationSlice() {
 	generationQueued = false;
 	const until = Date.now() + 40;
-	while (generationJobs.length) {
-		const context = generationJobs[generationCursor];
-		generationCursor = (generationCursor + 1) % generationJobs.length;
+	while (generationTurns.length) {
+		const turn = generationTurns[generationCursor];
+		const context = turn.contexts[turn.cursor];
 		try {
 			if (!context.gen) context.gen = createGeneration(context.msg);
 			generationStep(context);
+			turn.cursor = (turn.cursor + 1) % turn.contexts.length;
+			generationCursor = (generationCursor + 1) % generationTurns.length;
 		} catch (err) {
-			const at = generationJobs.indexOf(context);
-			generationJobs.splice(at, 1);
-			if (at < generationCursor) generationCursor--;
-			generationCursor = generationJobs.length ? generationCursor % generationJobs.length : 0;
+			// The pool pauses the whole level on an error in either mode.
+			generationJobs = generationJobs.filter(c => !turn.contexts.includes(c));
+			generationTurns.splice(generationCursor, 1);
+			if (generationCursor === generationTurns.length) generationCursor = 0;
 			generationReply(context, { type: 'genError', message: String(err && err.message || err), stack: err && err.stack });
 		}
 		if (Date.now() >= until) break;
@@ -285,10 +300,15 @@ function createGeneration(msg) {
 			chooseScale: msg.adaptive === true ? MISGenerator.MAX_CHOOSE_SCALE : 1,
 			repeated: msg.parents === 'elite',
 		});
+	const frozen = msg.frozen ? new Uint8Array(msg.frozen) : null;
+	if (msg.guided && programs && certificate.ok) {
+		programs = MISOptimizer.guidedPrograms(MISCore, model, base, frozen, msg.structure || preparation.presetFacts?.structure, programs);
+		program = programs[0].program;
+	}
 	return MISGenerator.create({
 		gate: MISTransformAnalysis.gate(model, certificate),
-		model: model, backend: backend, program: program, programs: programs && programs.length > 1 ? programs : null, base: base, baseEffort: baseEffort, seedPrimaryMs: seedPrimaryMs, adaptive: msg.adaptive === true, parents: msg.parents,
-		frozen: msg.frozen ? new Uint8Array(msg.frozen) : null, seed: msg.seed, keep: msg.keep || 8,
+		model: model, backend: backend, program: program, programs: programs, base: base, baseEffort: baseEffort, seedPrimaryMs: seedPrimaryMs, adaptive: msg.adaptive === true, parents: msg.parents,
+		frozen: frozen, seed: msg.seed, keep: msg.keep || 8,
 		optimalCap: msg.optimalCap, initialBudgetMs: msg.initialBudgetMs, maxBudgetMs: msg.maxBudgetMs,
 		shard: msg.shardCount > 1 ? { index: msg.shardIndex, count: msg.shardCount } : null,
 		pipeline: msg.pipeline, maxSeen: msg.maxSeen,

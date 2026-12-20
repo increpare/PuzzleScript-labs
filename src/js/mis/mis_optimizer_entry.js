@@ -3,8 +3,9 @@
 // Bundled for classic Web Workers by scripts/build-mis-optimizer.mjs. The
 // compiler-global semantic prefix is loaded alongside the normal JS engine.
 const { createCanonicalizer } = require('../canonicalize_core');
-const { analyzeCompiledState } = require('../static_analysis');
+const { analyzeCompiledState, generationStructure } = require('../static_analysis');
 const { decanonicalizeSemantic } = require('../decanonicalize_core');
+const { guidedPrograms } = require('./mis_guided');
 const optimizer = require('../../tests/solver_static_opt');
 const canonicalizer = createCanonicalizer();
 
@@ -34,7 +35,7 @@ function presetFacts(source) {
         const semantic = psCompileSemantic(source, true);
         if (semantic.errorCount || !semantic.state || semantic.state.invalid) return null;
         const report = analyze(semantic.state);
-        return report.status === 'ok' ? presetFactsTable(report) : null;
+        return report.status === 'ok' ? presetFactsTable(report, semantic.state) : null;
     } catch (error) {
         return null;
     } finally {
@@ -57,7 +58,7 @@ function prepare(source, originalModel, options = {}) {
         const report = analyze(semantic.state);
         if (report.status !== 'ok') throw new Error('static analysis failed');
         ruleQuantity = ruleQuantityTable(report);
-        presetFacts = presetFactsTable(report);
+        presetFacts = presetFactsTable(report, semantic.state);
         // Cosmetic/merge projection is only replay-validated for deterministic
         // forward search. Preserve the existing random-game backend unchanged.
         if (report.ps_tagged.game.tags.has_random) throw new Error('random mechanics');
@@ -179,7 +180,7 @@ function ruleQuantityTable(report) {
 //   interchangeable: groups of objects on one layer that rules only ever see
 //     through the same legend properties (mergeability candidates), so one
 //     can stand in for another.
-function presetFactsTable(report) {
+function presetFactsTable(report, authoredState) {
     const lower = name => String(name).toLowerCase();
     const staticFacts = new Map((report.facts.count_layer_invariants || []).map(f => [f.id, f]));
     const objects = {};
@@ -208,7 +209,8 @@ function presetFactsTable(report) {
         if (!groups.has(root)) groups.set(root, []);
         groups.get(root).push(name);
     }
-    return { objects, interchangeable: Array.from(groups.values()).filter(group => group.length > 1) };
+    const structure = generationStructure(report, authoredState);
+    return { objects, interchangeable: Array.from(groups.values()).filter(group => group.length > 1), structure };
 }
 
 function hasRuleReductions(prepared) {
@@ -267,4 +269,4 @@ function createBackend(prepared, native, options = {}) {
     return backend;
 }
 
-module.exports = { prepare, presetFacts, createBackend, hasRuleReductions };
+module.exports = { prepare, presetFacts, createBackend, hasRuleReductions, guidedPrograms };

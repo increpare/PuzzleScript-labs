@@ -442,7 +442,12 @@ function staticContractForSource(source, testName, options = {}) {
     const sourcePath = `testdata:${testName}`;
     const report = options.report || analyzeSource(source, {
         sourcePath,
-        familyFilter: options.allFacts ? undefined : ['count_layer_invariants', 'linear_count_invariants', 'transient_boundary', 'movement_action', 'per_level_object_universe', 'level_invariants', 'mergeability', 'winflow', 'certified_wake_masks'],
+        familyFilter: options.allFacts ? undefined : [
+            'count_layer_invariants', 'linear_count_invariants', 'weighted_count_invariants',
+            'modular_count_invariants', 'regional_count_invariants', 'transient_boundary',
+            'movement_action', 'per_level_object_universe', 'level_invariants', 'mergeability',
+            'winflow', 'certified_wake_masks',
+        ],
     });
     const unavailableReason = expectedAnalysisUnavailable(report, testName, sourcePath);
     if (unavailableReason) {
@@ -1309,6 +1314,117 @@ function levelInvariantChecker(report, testName) {
     };
 }
 
+function emptyCountInvariantChecks() {
+    return { weightedCountInvariantChecks: 0, modularCountInvariantChecks: 0, regionalCountInvariantChecks: 0 };
+}
+
+// Flood the runtime board independently. Verify each component label, allowing
+// any numbering of the connected regions, before using it as a vector index.
+function checkComponentMap(value, occupancy, fail) {
+    const labels = value.component_by_cell;
+    const barriers = value.barriers.map(occupancy);
+    if (labels.length !== level.n_tiles) fail('wrong number of component labels');
+    const visited = new Uint8Array(level.n_tiles);
+    const regions = new Set();
+    for (let i = 0; i < level.n_tiles; i++) {
+        const blocked = barriers.some(cells => cells[i]);
+        if (blocked !== (labels[i] === -1)) fail(`barrier mismatch at cell ${i}`);
+        if (blocked || visited[i]) continue;
+        const id = labels[i];
+        if (!Number.isInteger(id) || id < 0 || id >= value.component_count || regions.has(id)) {
+            fail(`invalid or disconnected component ${id} at cell ${i}`);
+        }
+        regions.add(id);
+        const stack = [i];
+        visited[i] = 1;
+        function visit(next) {
+            if (visited[next] || barriers.some(cells => cells[next])) return;
+            if (labels[next] !== id) fail(`split component at cell ${next}`);
+            visited[next] = 1;
+            stack.push(next);
+        }
+        while (stack.length) {
+            const cell = stack.pop();
+            if (cell >= level.height) visit(cell - level.height);
+            if (cell + level.height < level.n_tiles) visit(cell + level.height);
+            if (cell % level.height > 0) visit(cell - 1);
+            if (cell % level.height + 1 < level.height) visit(cell + 1);
+        }
+    }
+    if (regions.size !== value.component_count) fail('wrong number of components');
+}
+
+function regionalCountSnapshot(fact, occupancy, fail) {
+    const value = fact.value;
+    const rows = value.invariant === 'row_count_preserved';
+    const columns = value.invariant === 'column_count_preserved';
+    if (!rows && !columns) {
+        if (value.invariant !== 'component_count_preserved') fail('unknown regional count invariant');
+        checkComponentMap(value, occupancy, fail);
+    }
+    const counts = Array(rows ? level.height : columns ? level.width : value.component_count).fill(0);
+    for (const name of fact.subjects.objects) {
+        const cells = occupancy(name);
+        for (let i = 0; i < cells.length; i++) {
+            if (!cells[i]) continue;
+            const region = rows ? i % level.height : columns ? Math.floor(i / level.height) : value.component_by_cell[i];
+            if (region === -1) fail(`${name} on barrier at cell ${i}`);
+            counts[region]++;
+        }
+    }
+    return counts;
+}
+
+// Compare with authored values on every stable board, including after
+// restores. A snapshot of the previous turn would miss a bad starting value.
+function countInvariantChecker(report, testName, checks) {
+    const byLevel = new Map();
+    for (const kind of ['weighted', 'modular', 'regional']) {
+        for (const fact of report?.facts?.[`${kind}_count_invariants`] || []) {
+            if (fact.status !== 'proved') continue;
+            for (const expected of fact.value.levels) {
+                if (!byLevel.has(expected.level_index)) byLevel.set(expected.level_index, []);
+                byLevel.get(expected.level_index).push({ kind, fact, expected });
+            }
+        }
+    }
+    return function check(boundary) {
+        if (!cardinalityBoardAvailable() || !byLevel.has(curlevel)) return;
+        const snapshots = new Map();
+        function occupancy(name) {
+            if (!snapshots.has(name)) snapshots.set(name, objectOccupancySnapshot(name));
+            return snapshots.get(name);
+        }
+        const totals = new Map();
+        for (const { kind, fact, expected } of byLevel.get(curlevel)) {
+            const fail = detail => {
+                throw new Error(`${testName}: ${kind} count invariant violated: ${fact.id} on level ${curlevel} at ${boundary}, ${detail}`);
+            };
+            checks[`${kind}CountInvariantChecks`]++;
+            if (kind === 'regional') {
+                const actual = regionalCountSnapshot(fact, occupancy, fail);
+                if (actual.length !== expected.counts.length || actual.some((count, i) => count !== expected.counts[i])) {
+                    fail(`expected [${expected.counts}], got [${actual}]`);
+                }
+                continue;
+            }
+            // Exact arithmetic here is independent of the analyser's choice
+            // of intermediate representation. Normalize negative residues.
+            let actual = 0n;
+            for (const { object, coefficient } of fact.value.terms) {
+                if (!totals.has(object)) totals.set(object, occupancy(object).reduce((a, b) => a + b, 0));
+                actual += BigInt(coefficient) * BigInt(totals.get(object));
+            }
+            if (kind === 'modular') {
+                const modulus = BigInt(fact.value.modulus);
+                if (modulus <= 0n) fail('nonpositive modulus');
+                actual = ((actual % modulus) + modulus) % modulus;
+            }
+            if (actual !== BigInt(expected.value)) fail(`expected ${expected.value}, got ${actual}`);
+        }
+    };
+}
+
 function currentBoundaryIsTerminalWin() {
     const clauses = winconditionTruthSnapshot();
     return clauses.length > 0 && clauses.every(Boolean);
@@ -2068,6 +2184,8 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
     const groupQuantity = staticContract.groupQuantityContracts || [];
     const cardinality = staticContract.cardinalityContracts || [];
     const checkLevel = levelInvariantChecker(staticContract.staticAnalysisReport, testName);
+    const countChecks = emptyCountInvariantChecks();
+    const checkCounts = countInvariantChecker(staticContract.staticAnalysisReport, testName, countChecks);
     const linearCountInvariants = staticContract.linearCountInvariants;
     const temporaryObjects = staticContract.temporaryObjectNames;
     const neverAppearsObjects = staticContract.neverAppearsObjectNames;
@@ -2217,6 +2335,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
         if (initialCardinalityDiff) throw cardinalityViolationError(testName, 'boundary: initial', initialCardinalityDiff);
         if (cardinalityBoardAvailable()) cardinalityBoundaryChecks += cardinality.length;
         levelInvariantChecks += checkLevel('start');
+        checkCounts('start');
         const initialBoundaryIsTerminalWin = currentBoundaryIsTerminalWin();
         if (!initialBoundaryIsTerminalWin && probeAction) {
             const restartBoundaryBeforeProbe = restartBoundaryTriggered;
@@ -2307,6 +2426,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
             }
             if (cardinalityBoardAvailable()) cardinalityBoundaryChecks += cardinality.length;
             levelInvariantChecks += checkLevel(`input ${inputIndex}`);
+            checkCounts(`input ${inputIndex}`);
 
             if (resetBoundary) {
                 currentIdentity = nextIdentity;
@@ -2625,6 +2745,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
             cardinalityBoundaryChecks,
             levelInvariantChecks,
             linearCountInvariantChecks,
+            ...countChecks,
             temporaryBoundaryChecks,
             neverAppearsBoundaryChecks,
             perLevelObjectUniverseChecks,
@@ -2660,6 +2781,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
         error.runtimeCoverage = {
             objectBoundaryChecks, staticLayerBoundaryChecks, inertLayerBoundaryChecks,
             quantityBoundaryChecks, cardinalityBoundaryChecks, levelInvariantChecks, linearCountInvariantChecks, temporaryBoundaryChecks,
+            ...countChecks,
             neverAppearsBoundaryChecks, perLevelObjectUniverseChecks, cosmeticProjectionChecks,
             cosmeticRuleProjectionChecks, inertCommandRuleSuppressionChecks, mergeProjectionChecks,
             actionUnnecessaryBoundaryChecks, tickNoopBoundaryChecks, noAgainBoundaryChecks,
@@ -2705,6 +2827,7 @@ function runAll(options = {}) {
     let casesWithInertLayers = 0;
     let casesWithConstantQuantityObjects = 0;
     let casesWithLinearCountInvariants = 0;
+    const countChecks = emptyCountInvariantChecks();
     let casesWithTemporaryObjects = 0;
     let casesWithNeverAppearsObjects = 0;
     let casesWithPerLevelObjectUniverse = 0;
@@ -2821,6 +2944,7 @@ function runAll(options = {}) {
             cardinalityBoundaryChecks += result.cardinalityBoundaryChecks;
             levelInvariantChecks += result.levelInvariantChecks;
             linearCountInvariantChecks += result.linearCountInvariantChecks;
+            for (const key of Object.keys(countChecks)) countChecks[key] += result[key];
             temporaryBoundaryChecks += result.temporaryBoundaryChecks;
             neverAppearsBoundaryChecks += result.neverAppearsBoundaryChecks;
             perLevelObjectUniverseChecks += result.perLevelObjectUniverseChecks;
@@ -2876,6 +3000,7 @@ function runAll(options = {}) {
         cardinalityBoundaryChecks,
         levelInvariantChecks,
         linearCountInvariantChecks,
+        ...countChecks,
         temporaryBoundaryChecks,
         neverAppearsBoundaryChecks,
         perLevelObjectUniverseChecks,
@@ -2914,7 +3039,7 @@ function main() {
     }
 
     console.log(
-        `static_analysis_runtime_contracts: ok (${result.caseCount} cases, ${result.analysisUnavailableCount} analysis-unavailable, ${result.casesWithStaticObjects} with static objects, ${result.casesWithStaticLayers} with static layers, ${result.casesWithInertLayers} with inert layers, ${result.casesWithConstantQuantityObjects} with constant-quantity objects, ${result.casesWithLinearCountInvariants} with linear count invariants, ${result.casesWithTemporaryObjects} with temporary objects, ${result.casesWithNeverAppearsObjects} with never-appears objects, ${result.casesWithPerLevelObjectUniverse} with per-level object universes, ${result.casesWithCosmeticObjects} with projectable cosmetic objects, ${result.casesWithCosmeticRules} with cosmetic rules, ${result.casesWithInertCommandRules} with inert command rules, ${result.casesWithMergeAliases} with merge aliases, ${result.casesWithActionUnnecessary} with action-unnecessary, ${result.casesWithTickNoop} with tick-noop, ${result.casesWithNoAgain} with no-again, ${result.casesWithNoRandomReplayChecks} with no-random replay checks, ${result.casesWithWinflowCleanChecks} with winflow clean checks, ${result.casesWithCertifiedWakeMasks} with certified wake masks, ${result.objectBoundaryChecks} object-boundary checks, ${result.staticLayerBoundaryChecks} static-layer-boundary checks, ${result.inertLayerBoundaryChecks} inert-layer-boundary checks, ${result.quantityBoundaryChecks} quantity-boundary checks, ${result.cardinalityBoundaryChecks} cardinality-boundary checks, ${result.levelInvariantChecks} level-invariant checks, ${result.linearCountInvariantChecks} linear-count-invariant checks, ${result.temporaryBoundaryChecks} temporary-boundary checks, ${result.neverAppearsBoundaryChecks} never-appears-boundary checks, ${result.perLevelObjectUniverseChecks} per-level object-universe checks, ${result.cosmeticProjectionChecks} cosmetic-projection checks, ${result.cosmeticRuleProjectionChecks} cosmetic-rule-projection checks, ${result.cosmeticRuleOptimizerProjectionChecks} cosmetic-rule-optimizer checks, ${result.inertCommandRuleSuppressionChecks} inert-command-rule-suppression checks, ${result.mergeProjectionChecks} merge-projection checks, ${result.winflowBoundaryChecks} winflow-boundary checks, ${result.winflowCleanWinconditionChecks} winflow-clean-wincondition checks, ${result.certifiedWakeMaskChecks} certified wake-mask checks, ${result.actionUnnecessaryBoundaryChecks} action-unnecessary-boundary checks, ${result.tickNoopBoundaryChecks} tick-noop-boundary checks, ${result.noAgainBoundaryChecks} no-again checks, ${result.noRandomReplayChecks} no-random replay checks)`
+        `static_analysis_runtime_contracts: ok (${result.caseCount} cases, ${result.analysisUnavailableCount} analysis-unavailable, ${result.casesWithStaticObjects} with static objects, ${result.casesWithStaticLayers} with static layers, ${result.casesWithInertLayers} with inert layers, ${result.casesWithConstantQuantityObjects} with constant-quantity objects, ${result.casesWithLinearCountInvariants} with linear count invariants, ${result.casesWithTemporaryObjects} with temporary objects, ${result.casesWithNeverAppearsObjects} with never-appears objects, ${result.casesWithPerLevelObjectUniverse} with per-level object universes, ${result.casesWithCosmeticObjects} with projectable cosmetic objects, ${result.casesWithCosmeticRules} with cosmetic rules, ${result.casesWithInertCommandRules} with inert command rules, ${result.casesWithMergeAliases} with merge aliases, ${result.casesWithActionUnnecessary} with action-unnecessary, ${result.casesWithTickNoop} with tick-noop, ${result.casesWithNoAgain} with no-again, ${result.casesWithNoRandomReplayChecks} with no-random replay checks, ${result.casesWithWinflowCleanChecks} with winflow clean checks, ${result.casesWithCertifiedWakeMasks} with certified wake masks, ${result.objectBoundaryChecks} object-boundary checks, ${result.staticLayerBoundaryChecks} static-layer-boundary checks, ${result.inertLayerBoundaryChecks} inert-layer-boundary checks, ${result.quantityBoundaryChecks} quantity-boundary checks, ${result.cardinalityBoundaryChecks} cardinality-boundary checks, ${result.levelInvariantChecks} level-invariant checks, ${result.linearCountInvariantChecks} linear-count-invariant checks, ${result.weightedCountInvariantChecks} weighted-count-invariant checks, ${result.modularCountInvariantChecks} modular-count-invariant checks, ${result.regionalCountInvariantChecks} regional-count-invariant checks, ${result.temporaryBoundaryChecks} temporary-boundary checks, ${result.neverAppearsBoundaryChecks} never-appears-boundary checks, ${result.perLevelObjectUniverseChecks} per-level object-universe checks, ${result.cosmeticProjectionChecks} cosmetic-projection checks, ${result.cosmeticRuleProjectionChecks} cosmetic-rule-projection checks, ${result.cosmeticRuleOptimizerProjectionChecks} cosmetic-rule-optimizer checks, ${result.inertCommandRuleSuppressionChecks} inert-command-rule-suppression checks, ${result.mergeProjectionChecks} merge-projection checks, ${result.winflowBoundaryChecks} winflow-boundary checks, ${result.winflowCleanWinconditionChecks} winflow-clean-wincondition checks, ${result.certifiedWakeMaskChecks} certified wake-mask checks, ${result.actionUnnecessaryBoundaryChecks} action-unnecessary-boundary checks, ${result.tickNoopBoundaryChecks} tick-noop-boundary checks, ${result.noAgainBoundaryChecks} no-again checks, ${result.noRandomReplayChecks} no-random replay checks)`
     );
     return 0;
 }

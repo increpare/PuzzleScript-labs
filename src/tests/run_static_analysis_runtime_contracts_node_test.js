@@ -1074,4 +1074,168 @@ assert.strictEqual(
     );
 }
 
+// Supply claims independently of the analyser. Moving right converts Amber to
+// Blue. The different-sized boards have different wall counts and a message
+// between them, so using the wrong level or transposing cells is observable.
+{
+    const { inventoryClaims, addRuntimeCoverage } = require('./static_analysis_dynamic_coverage');
+    const source = `title Runtime count probes
+
+objects
+
+Background
+black
+
+Player
+white
+
+Wall
+grey
+
+Amber
+yellow
+
+Blue
+blue
+
+legend
+. = Background
+# = Wall
+P = Player and Amber
+Q = Player and Blue
+
+sounds
+
+collisionlayers
+Background
+Player, Wall
+Amber, Blue
+
+rules
+[ right Player Amber ] -> [ right Player Blue ]
+
+winconditions
+No Wall
+
+levels
+P.#.
+..#.
+
+message Next
+
+.#..
+.#.Q
+.#..
+`;
+    // The default runtime filter must request all three analyses. Splitting
+    // one Amber into two Blues preserves 2*Amber+Blue and Blue modulo 2.
+    // The Wall column separates the Player's connected component.
+    const split = source.replace('[ right Player Amber ] -> [ right Player Blue ]',
+        'right [ Amber | no Amber no Blue ] -> [ Blue | Blue ]');
+    const moves = ['right', 'right', 'undo', 'restart'];
+    const end = replayFinalSerializedLevel('split', split, moves, { randomSeed: 35 });
+    const generated = runSimulationWithStaticChecks('split', [split, moves, end, 0, 35]);
+    for (const kind of ['weighted', 'modular', 'regional']) {
+        assert.ok(generated[`${kind}CountInvariantChecks`] >= moves.length + 1, `${kind} facts checked by default`);
+    }
+
+    const contract = staticContractForSource(source, 'count probes');
+    const facts = contract.staticAnalysisReport.facts;
+    const levels = (first, last) => [{ level_index: 0, value: first }, { level_index: 2, value: last }];
+    const terms = (amber, blue, wall) => [
+        { object: 'Amber', coefficient: amber }, { object: 'Blue', coefficient: blue },
+        { object: 'Wall', coefficient: wall },
+    ];
+    const weighted = {
+        id: 'weighted', status: 'proved',
+        value: { invariant: 'weighted_count', terms: terms(-2, -2, 3), levels: levels(4, 7) },
+    };
+    const modular = {
+        id: 'modular', status: 'proved',
+        value: { invariant: 'count_modulo', terms: terms(-1, 4, -1), modulus: 5, levels: levels(2, 1) },
+    };
+    const rows = {
+        id: 'rows', status: 'proved', subjects: { objects: ['Player'], layers: [1] },
+        value: { invariant: 'row_count_preserved', levels: [
+            { level_index: 0, counts: [1, 0] }, { level_index: 2, counts: [0, 1, 0] },
+        ] },
+    };
+    const columns = {
+        id: 'columns', status: 'proved', subjects: { objects: ['Wall'], layers: [1] },
+        value: { invariant: 'column_count_preserved', levels: [
+            { level_index: 0, counts: [0, 0, 2, 0] }, { level_index: 2, counts: [0, 3, 0, 0] },
+        ] },
+    };
+    const components = {
+        id: 'components', status: 'proved', subjects: { objects: ['Player'], layers: [1], levels: [0] },
+        value: {
+            invariant: 'component_count_preserved', barriers: ['Wall'], component_count: 2,
+            component_by_cell: [0, 0, 0, 0, -1, -1, 1, 1], levels: [{ level_index: 0, counts: [1, 0] }],
+        },
+    };
+    facts.weighted_count_invariants = [weighted, { ...weighted, status: 'candidate' }];
+    facts.modular_count_invariants = [modular, { ...modular, status: 'rejected' }];
+    facts.regional_count_invariants = [rows, columns, components];
+    function run(targetLevel, inputs) {
+        const expected = replayFinalSerializedLevel('count probes', source, inputs, { targetLevel, randomSeed: 35 });
+        return runSimulationWithStaticChecks('count probes', [source, inputs, expected, targetLevel, 35],
+            { staticContract: contract });
+    }
+    const first = run(0, ['right', 'undo', 'right', 'restart']);
+    const last = run(2, ['left']);
+    weighted.value.levels.push({ level_index: 1, value: 100 }); // A message can leave a stale board visible.
+    const message = run(1, []);
+    weighted.value.levels.pop();
+    const coverage = addRuntimeCoverage(inventoryClaims(contract.staticAnalysisReport), first);
+    for (const [kind, firstChecks, lastChecks] of [['weighted', 5, 2], ['modular', 5, 2], ['regional', 15, 4]]) {
+        const key = `${kind}CountInvariantChecks`;
+        assert.strictEqual(first[key], firstChecks);
+        assert.strictEqual(last[key], lastChecks);
+        assert.strictEqual(message[key], 0);
+        assert.strictEqual(coverage.find(row => row.id === `fact.${kind}_count_invariants`).checks, firstChecks);
+    }
+    function expectViolation(kind, inputs, where) {
+        const id = `fact.${kind}_count_invariants`;
+        assert.throws(() => run(0, inputs), error =>
+            error.certificate === id && error.message.includes(where)
+            && error.runtimeCoverage.failureClaims.includes(id)
+            && error.runtimeCoverage[`${kind}CountInvariantChecks`] > 0);
+    }
+    for (const [kind, fact] of [['weighted', weighted], ['modular', modular]]) {
+        fact.value.levels[0].value++;
+        expectViolation(kind, [], 'at start');
+        fact.value.levels[0].value--;
+        fact.value.terms[1].coefficient++;
+        expectViolation(kind, ['right'], 'at input 0');
+        fact.value.terms[1].coefficient--;
+    }
+    expectViolation('regional', ['down'], 'rows on level 0 at input 0');
+    columns.value.levels[0].counts.reverse();
+    expectViolation('regional', [], 'columns on level 0 at start');
+    columns.value.levels[0].counts.reverse();
+    components.value.levels[0].counts.reverse();
+    expectViolation('regional', [], 'components on level 0 at start');
+    components.value.levels[0].counts.reverse();
+    components.value.component_by_cell[2] = 1;
+    expectViolation('regional', [], 'split component');
+
+    // Winning loads a new board during the same input. A bad value on that
+    // board must be checked before discarding the previous board's snapshots.
+    const transition = source.replace('No Wall', 'Some Blue').replace('message Next\n\n', '');
+    const reload = staticContractForSource(transition, 'count reload');
+    reload.staticAnalysisReport.facts.weighted_count_invariants = [{
+        ...weighted, value: { ...weighted.value, levels: [{ level_index: 0, value: 4 }, { level_index: 1, value: 8 }] },
+    }];
+    const final = replayFinalSerializedLevel('count reload', transition, ['right']);
+    assert.throws(() => runSimulationWithStaticChecks('count reload', [transition, ['right'], final],
+        { staticContract: reload }), /weighted count invariant violated: weighted on level 1 at input 0, expected 8, got 7/);
+
+    // Arbitrary-board reports have no authored values to check.
+    for (const fact of [weighted, modular, rows, columns, components]) fact.value.levels = [];
+    const arbitrary = run(0, ['right']);
+    assert.strictEqual(arbitrary.weightedCountInvariantChecks, 0);
+    assert.strictEqual(arbitrary.modularCountInvariantChecks, 0);
+    assert.strictEqual(arbitrary.regionalCountInvariantChecks, 0);
+}
+
 console.log('run_static_analysis_runtime_contracts_node_test: ok');

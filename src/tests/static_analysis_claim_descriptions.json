@@ -1719,6 +1719,24 @@
               "specification": "Copied from result.levelInvariantChecks."
             },
             {
+              "name": "weightedCountInvariantChecks",
+              "type": "integer",
+              "description": "Conserved weighted sums checked against the authored level at playable boundaries.",
+              "specification": "Copied from result.weightedCountInvariantChecks."
+            },
+            {
+              "name": "modularCountInvariantChecks",
+              "type": "integer",
+              "description": "Count residues checked against the authored level at playable boundaries.",
+              "specification": "Copied from result.modularCountInvariantChecks."
+            },
+            {
+              "name": "regionalCountInvariantChecks",
+              "type": "integer",
+              "description": "Row, column or component count vectors checked at playable boundaries.",
+              "specification": "Copied from result.regionalCountInvariantChecks."
+            },
+            {
               "name": "linearCountInvariantChecks",
               "type": "integer",
               "description": "Runtime boundary checks performed for proved linear count invariants.",

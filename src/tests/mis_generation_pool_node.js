@@ -49,6 +49,105 @@ test('one bounded pool fairly partitions many levels and reuses idle workers', (
 	assert(handles.every(h => h.terminated === 1));
 });
 
+test('hybrid levels split their workers evenly and share the odd worker', () => {
+	for (const size of [1, 2, 3, 4, 5]) {
+		const { pool, handles, received } = fixture(size);
+		const revision = pool.start('a', { seed: 0xffffffff, hybrid: true });
+		const all = handles.flatMap(assignments);
+		assert.strictEqual(pool.activeCount(), 1);
+		assert.strictEqual(pool.workerCount(), size);
+		for (const guided of [false, true]) {
+			assert.strictEqual(all.filter(a => a.guided === guided).length, Math.ceil(size / 2));
+		}
+		assert.strictEqual(new Set(all.map(a => a.seed)).size, all.length);
+		assert.strictEqual(new Set(all.map(a => a.generationEpoch)).size, all.length);
+		handles.forEach(function (h, i) {
+			const work = assignments(h);
+			assert.strictEqual(work.length, i === size - 1 && size % 2 ? 2 : 1);
+			assert.strictEqual(new Set(work.map(a => a.jobId)).size, work.length);
+			for (const a of work) {
+				assert.strictEqual(a.logicalJobId, 'a');
+				assert.strictEqual(a.revision, revision);
+				h.onMessage(response(a, { type: 'candidate', guided: !a.guided }));
+				const reply = received[received.length - 1];
+				assert.strictEqual(reply.id, 'a');
+				assert.strictEqual(reply.worker, i);
+				assert.strictEqual(reply.msg.guided, a.guided, 'the assignment determines candidate origin');
+				assert.strictEqual(reply.msg.generationEpoch, a.generationEpoch);
+			}
+		});
+		assert.strictEqual(received.length, all.length);
+		pool.destroy();
+	}
+});
+
+test('splitting a level retains surviving lanes and rejects stale replies when a lane returns', () => {
+	const { pool, handles, received } = fixture(3);
+	pool.start('a', { hybrid: true });
+	const original = handles.map(assignments);
+	pool.start('b', { transform: 'custom' });
+	assert.strictEqual(pool.activeCount(), 2);
+	assert.deepStrictEqual(handles.map(h => assignments(h).length), [1, 1, 1]);
+	assert.strictEqual(assignments(handles[1])[0].jobId, 'b');
+	assert.strictEqual(assignments(handles[1])[0].guided, undefined);
+	const kept = assignments(handles[2])[0];
+	assert.strictEqual(kept.guided, true);
+	assert.strictEqual(kept.generationEpoch, original[2].find(a => a.guided).generationEpoch);
+	assert.strictEqual(assignments(handles[0])[0].generationEpoch, original[0][0].generationEpoch);
+	const dropped = original[2].find(a => !a.guided);
+	handles[2].onMessage(response(dropped));
+	pool.pause('b');
+	const restored = assignments(handles[2]).find(a => !a.guided);
+	assert.notStrictEqual(restored.generationEpoch, dropped.generationEpoch);
+	handles[2].onMessage(response(dropped, { type: 'genError' }));
+	handles[2].onMessage(response(kept));
+	handles[2].onMessage(response(restored));
+	assert.strictEqual(received.length, 2);
+	assert.ok(pool.isRunning('a'));
+	pool.destroy();
+});
+
+test('paired contexts count as one level for balancing, replacement, errors and pause', () => {
+	const { pool, handles, received } = fixture(2);
+	pool.start('a', { hybrid: true });
+	pool.start('b', {});
+	pool.start('c', {});
+	assert.deepStrictEqual(handles.map(h => assignments(h).map(a => a.logicalJobId || a.jobId)), [['a', 'a', 'c'], ['b']]);
+	const h = handles[0], old = assignments(h), other = old[2];
+	pool.start('a', { hybrid: true });
+	for (const a of old.slice(0, 2)) h.onMessage(response(a, { type: 'genError' }));
+	assert.strictEqual(received.length, 0);
+	const pair = assignments(h).filter(a => a.hybrid);
+	h.onMessage(response(pair.find(a => a.guided), { type: 'genError' }));
+	h.onMessage(response(pair.find(a => !a.guided)));
+	assert.deepStrictEqual(received.map(r => r.id), ['a']);
+	assert.strictEqual(pool.activeCount(), 2);
+	assert.deepStrictEqual(assignments(h), [other]);
+	pool.start('a', { hybrid: true });
+	const resumed = assignments(h).filter(a => a.hybrid);
+	assert.strictEqual(resumed.length, 2);
+	pool.pause('a');
+	for (const a of resumed) h.onMessage(response(a));
+	assert.strictEqual(received.length, 1);
+	assert.deepStrictEqual(assignments(h), [other]);
+	pool.destroy();
+});
+
+test('caller IDs cannot hide a guided context and a dead worker reports each level once', () => {
+	const { pool, handles, received } = fixture(1);
+	pool.start('a', { hybrid: true });
+	const h = handles[0], first = assignments(h).find(a => a.guided);
+	pool.start(first.jobId, {});
+	assert.strictEqual(new Set(assignments(h).map(a => a.jobId)).size, 3);
+	h.onMessage(response(first));
+	assert.strictEqual(received.length, 0);
+	h.dead = true;
+	h.onMessage({ type: 'genError', message: 'worker crashed' });
+	assert.deepStrictEqual(received.map(r => r.id), ['a', first.jobId]);
+	assert.strictEqual(pool.activeCount(), 0);
+	pool.destroy();
+});
+
 test('replacement and pause drop stale revisions and remapped worker epochs', () => {
 	const { pool, handles, received } = fixture(2);
 	const revision = pool.start('a', { seed: 1 });
@@ -206,6 +305,35 @@ test('worker initializes jobs lazily and rotates at generator step boundaries', 
 	assert.strictEqual(new Set(replies.slice(0, 3).map(m => m.generationEpoch)).size, 3);
 });
 
+test('a shared worker gives each level one turn and alternates its hybrid modes across reassignments', () => {
+	const f = workerFixture(), { pool, handles } = fixture(1);
+	pool.start('a', { ...job(1), hybrid: true });
+	pool.start('b', job(2));
+	const jobs = assignments(handles[0]), guided = jobs.find(j => j.guided);
+	// Repost the same assignments between slices, varying the wire order.
+	for (let i = 0; i < 6; i++) {
+		f.send({ type: 'generationJobs', jobs: i % 2 ? jobs.slice().reverse() : jobs });
+		f.tick();
+	}
+	const replies = f.messages.filter(m => m.type === 'candidate');
+	assert(replies.length >= 8);
+	const order = ['a', 'b', guided.jobId, 'b'];
+	replies.forEach((m, i) => assert.strictEqual(m.jobId, order[i % order.length]));
+	assert.deepStrictEqual(f.created, [1, 2, 1], 'both hybrid contexts and the custom one survive');
+	pool.pause('b');
+	const marker = f.messages.length;
+	f.send({ type: 'generationJobs', jobs: assignments(handles[0]) });
+	f.tick(); f.tick();
+	const remaining = f.messages.slice(marker).filter(m => m.type === 'candidate');
+	assert(remaining.length >= 2);
+	remaining.forEach((m, i) => {
+		assert(m.jobId === 'a' || m.jobId === guided.jobId);
+		if (i) assert.notStrictEqual(m.jobId, remaining[i - 1].jobId);
+	});
+	assert.strictEqual(f.created.length, 3);
+	pool.destroy();
+});
+
 test('worker reshuffling preserves contexts and rejects changed assignments with a new epoch', () => {
 	const f = workerFixture();
 	f.send({ type: 'generationJobs', jobs: [job(1, 1, 100), job(2, 1, 101)] });
@@ -241,6 +369,16 @@ test('worker isolates asynchronous generator errors and supports replacing legac
 	const n = f.steps.length;
 	f.tick();
 	assert(f.steps.slice(n).every(id => id === 4));
+});
+
+test('one failing hybrid mode stops only its own level on a shared worker', () => {
+	const f = workerFixture();
+	const pair = [1, 13].map((id, i) => ({ ...job(id), hybrid: true, guided: !!i, logicalJobId: 'level-1' }));
+	f.send({ type: 'generationJobs', jobs: [...pair, job(2)] });
+	f.tick(); f.tick(); f.tick();
+	assert.deepStrictEqual(f.steps.slice(0, 3), [1, 2, 13]);
+	assert(f.steps.length > 3 && f.steps.slice(3).every(id => id === 2));
+	assert.deepStrictEqual(f.messages.filter(m => m.type === 'genError').map(m => m.jobId), ['level-13']);
 });
 
 

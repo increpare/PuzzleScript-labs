@@ -1,6 +1,9 @@
 'use strict';
 
 const { tagSetupRules, deriveRuleSetupFacts } = require('./static_analysis_setup');
+const { deriveConservationFacts } = require('./static_analysis_conservation');
+const { deriveRegionalCountFacts } = require('./static_analysis_regions');
+const { deriveCompositeFacts, findAuthoredComposites } = require('./static_analysis_composites');
 
 const SCHEMA = 'ps-static-analysis-v1';
 const INERT_COMMANDS = new Set(['message', 'sfx0', 'sfx1', 'sfx2', 'sfx3', 'sfx4', 'sfx5', 'sfx6', 'sfx7', 'sfx8', 'sfx9', 'sfx10']);
@@ -694,6 +697,10 @@ function emptyFacts() {
         per_level_object_universe: [],
         level_invariants: [],
         linear_count_invariants: [],
+        weighted_count_invariants: [],
+        modular_count_invariants: [],
+        regional_count_invariants: [],
+        authored_composites: [],
         mechanic_profile: [],
         solver_hash_projection: [],
         count_layer_invariants: [],
@@ -4187,8 +4194,10 @@ function deriveWinRelevanceFacts(psTagged) {
 function factDerivers(state, arbitraryBoards) {
     // Level labels can be requested on their own or before their prerequisite
     // families. Compute the prerequisites once, without changing the filter.
-    let levelRules, universes, counts;
+    let levelRules, universes, counts, conservation;
     const countFacts = tagged => counts || (counts = deriveCountLayerInvariantFacts(tagged));
+    const conservationFacts = tagged => conservation || (conservation = deriveConservationFacts(
+        tagged, allRuleEntries(tagged).map(entry => entry.rule), fact));
     const universeFacts = tagged => {
         if (arbitraryBoards) return [];
         if (!universes) {
@@ -4202,9 +4211,22 @@ function factDerivers(state, arbitraryBoards) {
         movement_action: deriveMovementActionFacts,
         per_level_object_universe: universeFacts,
         linear_count_invariants: deriveLinearCountInvariantFacts,
+        weighted_count_invariants: tagged => conservationFacts(tagged).weighted,
+        modular_count_invariants: tagged => conservationFacts(tagged).modular,
         mechanic_profile: deriveMechanicProfileFacts,
         solver_hash_projection: deriveSolverHashProjectionFacts,
         count_layer_invariants: countFacts,
+        authored_composites: tagged => {
+            if (arbitraryBoards) return [];
+            countFacts(tagged);
+            return deriveCompositeFacts(tagged, state, fact);
+        },
+        regional_count_invariants: tagged => {
+            countFacts(tagged);
+            return deriveRegionalCountFacts(tagged, state, {
+                fact, playerObjectNameSet, movementBitsForName, lhsCellExcludesObject, cellObjectWrites,
+            });
+        },
         level_invariants: tagged => {
             if (arbitraryBoards) return [];
             countFacts(tagged);
@@ -4273,4 +4295,26 @@ function analyzeCompiledState(state, options = {}) {
     return report;
 }
 
-module.exports = { SCHEMA, analyzeCompiledState, emptyFacts };
+// Project only the patterns and expressions. The actual generator seed
+// determines which patterns fit and what the totals and residues should be.
+// MIS already analysed the rules for arbitrary boards. Reuse its tags while
+// inspecting real starts separately, without enriching the solver report.
+function generationStructure(report, authoredState) {
+    let shapes, sums;
+    if (authoredState) {
+        const tagged = report.ps_tagged;
+        shapes = findAuthoredComposites(tagged, authoredState);
+        const { weighted, modular } = deriveConservationFacts(tagged, allRuleEntries(tagged).map(e => e.rule), fact);
+        sums = weighted.concat(modular);
+    } else {
+        shapes = report.facts.authored_composites || [];
+        sums = (report.facts.weighted_count_invariants || []).concat(report.facts.modular_count_invariants || []);
+    }
+    return {
+        shapes: shapes.map(({ value }) => ({ cells: value.cells })),
+        sums: sums.filter(f => f.status === 'proved').map(({ value: { terms, modulus } }) =>
+            modulus ? { terms, modulus } : { terms }),
+    };
+}
+
+module.exports = { SCHEMA, analyzeCompiledState, emptyFacts, generationStructure };

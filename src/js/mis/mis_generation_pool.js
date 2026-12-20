@@ -30,17 +30,19 @@ const MISGenerationPool = (function () {
 
 		function failed(slot, message) {
 			if (destroyed || workers[slot.index] !== slot) return;
-			const affected = Array.from(slot.assignments.values()).filter(function (a) {
-				const j = jobs.get(a.jobId);
+			// A worker can host both search modes of one level. Stop and
+			// notify that level only once.
+			const affected = Array.from(slot.levels).filter(function ([id, a]) {
+				const j = jobs.get(id);
 				return j && j.revision === a.revision;
 			});
 			// Mutate everything before callbacks: a callback can destroy the pool.
 			workers[slot.index] = null;
-			affected.forEach(function (a) { jobs.delete(a.jobId); });
+			affected.forEach(function ([id]) { jobs.delete(id); });
 			detach(slot);
 			rebalance();
-			affected.forEach(function (a) {
-				deliver(a.jobId, slot.index, Object.assign({}, a, { type: 'genError', message: message }));
+			affected.forEach(function ([id, a]) {
+				deliver(id, slot.index, Object.assign({}, a, { type: 'genError', message: message }));
 			});
 			if (!destroyed) notify();
 		}
@@ -58,21 +60,24 @@ const MISGenerationPool = (function () {
 			if (slot.h.dead || ((m.type === 'genError' || m.type === 'error') && m.jobId === undefined)) {
 				failed(slot, m.message || 'Generator worker failed.'); return;
 			}
-			const j = jobs.get(m.jobId), a = slot.assignments.get(m.jobId);
+			const a = slot.assignments.get(m.jobId);
+			const id = a && a.hybrid === true ? a.logicalJobId : m.jobId;
+			const j = jobs.get(id);
 			if (!j || !a || j.revision !== m.revision || a.revision !== m.revision || a.generationEpoch !== m.generationEpoch) return;
+			if (a.hybrid === true && m.type === 'candidate') m = Object.assign({}, m, { guided: a.guided });
 			if (m.type === 'genError' || m.type === 'error') {
-				jobs.delete(m.jobId);
+				jobs.delete(id);
 				rebalance();
-				deliver(m.jobId, slot.index, m);
+				deliver(id, slot.index, m);
 				if (!destroyed) notify();
-			} else deliver(m.jobId, slot.index, m);
+			} else deliver(id, slot.index, m);
 		}
 
 		function ensureWorkers() {
 			for (let i = 0; i < size && !destroyed; i++) {
 				if (workers[i]) continue;
 				const h = opts.spawn();
-				const slot = { index: i, h: h, assignments: new Map() };
+				const slot = { index: i, h: h, levels: new Map(), assignments: new Map() };
 				workers[i] = slot;
 				h.onReady = function (m) {
 					if (destroyed || workers[i] !== slot) return;
@@ -82,6 +87,34 @@ const MISGenerationPool = (function () {
 				};
 				h.onMessage = function (m) { receive(slot, m); };
 			}
+		}
+
+		// Split only after balancing logical levels. An odd last worker runs
+		// both modes. Keep surviving single-mode contexts on their workers.
+		function splitHybrid(slots, next) {
+			const splits = new Map();
+			next.forEach(function (levels, i) {
+				for (const j of levels) {
+					if (j.payload.hybrid !== true) continue;
+					if (!splits.has(j)) splits.set(j, []);
+					splits.get(j).push(i);
+				}
+			});
+			splits.forEach(function (indices, j) {
+				// Logical IDs are caller supplied. Reserve a distinct wire ID
+				// even if a caller happens to use our generated name.
+				const prefix = 'guided-' + j.revision;
+				let guidedId = prefix;
+				for (let n = 1; jobs.has(guidedId); n++) guidedId = prefix + '-' + n;
+				const both = indices.length % 2 ? indices.pop() : -1;
+				function previousMode(i) {
+					const old = slots[i].assignments;
+					return Number(old.has(guidedId)) - Number(old.has(j.id));
+				}
+				indices.sort(function (a, b) { return previousMode(a) - previousMode(b); });
+				splits.set(j, { guidedId, both, guided: new Set(indices.slice(indices.length / 2)) });
+			});
+			return splits;
 		}
 
 		function rebalance() {
@@ -99,7 +132,7 @@ const MISGenerationPool = (function () {
 						// imbalance caused by removals needs an existing job moved.
 						const pending = [];
 						active.forEach(function (j) {
-							const at = slots.findIndex(function (s) { return s.assignments.has(j.id); });
+							const at = slots.findIndex(function (s) { return s.levels.has(j.id); });
 							if (at < 0) pending.push(j); else next[at].push(j);
 						});
 						pending.forEach(function (j) {
@@ -127,7 +160,7 @@ const MISGenerationPool = (function () {
 							return at;
 						}
 						slots.forEach(function (slot, i) {
-							const at = active.findIndex(function (j) { return slot.assignments.has(j.id); });
+							const at = active.findIndex(function (j) { return slot.levels.has(j.id); });
 							if (at >= 0) { next[i].push(active[at]); replicas[at]++; }
 						});
 						next.forEach(function (assigned) {
@@ -148,16 +181,26 @@ const MISGenerationPool = (function () {
 							next[at][0] = active[lo]; replicas[hi]--; replicas[lo]++;
 						}
 					}
+					const splits = splitHybrid(slots, next);
 					slots.forEach(function (slot, i) {
 						if (destroyed) return;
-						const assigned = new Map();
+						const assigned = new Map(), levels = new Map();
 						next[i].forEach(function (j) {
-							const old = slot.assignments.get(j.id);
-							assigned.set(j.id, old && old.revision === j.revision ? old : Object.assign({}, j.payload, {
-								jobId: j.id, revision: j.revision, generationEpoch: ++epoch,
-								seed: ((j.payload.seed >>> 0) + slot.index * 7919) >>> 0,
-							}));
+							const split = splits.get(j);
+							function assign(guided) {
+								const jobId = guided ? split.guidedId : j.id;
+								const old = slot.assignments.get(jobId);
+								const a = old && old.revision === j.revision ? old : Object.assign({}, j.payload, {
+									jobId, revision: j.revision, generationEpoch: ++epoch,
+									seed: ((j.payload.seed >>> 0) + slot.index * 7919 + (guided ? 0x80000000 : 0)) >>> 0,
+								}, split ? { logicalJobId: j.id, guided } : {});
+								assigned.set(jobId, a);
+								if (!levels.has(j.id)) levels.set(j.id, a);
+							}
+							if (!split || !split.guided.has(i)) assign(false);
+							if (split && (split.guided.has(i) || split.both === i)) assign(true);
 						});
+						slot.levels = levels;
 						slot.assignments = assigned;
 						post(slot);
 					});

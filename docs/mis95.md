@@ -224,6 +224,14 @@ lines. `blocked_variants` means that some compiled variants of a line remain
 possible. `vacuous_all` means an ALL condition holds because there can be no
 matching subject. A fixed false clause can coexist with a winning command.
 
+Conservation badges on object declarations show relationships such as
+`2·Crystal + Shard` or `Shard mod 2`. The first counts a Crystal as two Shards.
+The second says the Shard count stays even or stays odd. Turn **Any board** off
+to see each map's total or remainder. A row or column badge on a map records
+the counts in order. Hover for the list and the relevant rule lines.
+`component_count_preserved` means each area separated by permanent barriers
+keeps its own count. The tooltip names the barriers.
+
 The worker checks the source through rule lowering before showing proofs.
 The editor can sometimes play a recovered game whose rule errors prevent
 static analysis. Recompile after correcting those errors.
@@ -397,9 +405,9 @@ solve time and is capped at 20× it (at least 1 s, at most 5 s). It grows
 toward the solve times of admitted candidates, so slow candidates can't eat
 the run.
 
-Each candidate applies the written transform once to the generation session's
-starting board. `choose` counts are used literally: generation does not silently
-scale them or use earlier candidates as parents. Hovering previews a candidate
+For a written transform or an individual preset, each candidate applies the
+transform once to the generation session's starting board. The app uses
+`choose` counts literally. Hovering previews a candidate
 without changing the starting board. Clicking adopts it; with **Continue from
 pick** enabled, generation then restarts from that adopted board.
 
@@ -409,6 +417,37 @@ and scaling `choose` counts respectively; the web application enables neither.
 
 The app runs `hardwareConcurrency − 1` generator workers (`?genWorkers=N`)
 and pauses level-health checks while generating.
+
+### Keeping multi-cell pieces together
+
+**Auto** can learn the shape of a piece from repeated placements in the
+authored levels. For example, each corner of the Sponge player shares a tile
+with thin sponge. Each crate has four different corners. The elephant has an
+irregular 15-cell footprint and uses several of its parts more than once.
+These are conventions of the starting layouts. The rules can still pull the
+parts apart during play.
+
+When there are applicable hints, half of Auto's search jobs use the ordinary
+presets. The other half can translate a whole piece, or sample a preset and
+keep only edits preserving the active shapes and count constraints. Both
+searches have independent histories. An odd worker alternates between them.
+They use the same solver, rule goals and replay checks.
+
+Each run binds the hints to the board you are editing. It skips an incomplete
+shape and keeps the number of copies of each complete shape. A locked part
+prevents moving its piece. A player part can overlap a non-background object
+only if that pairing already occurs in the starting layout. This keeps the
+elephant out of walls even though walls occupy another collision layer.
+Weighted totals and residues are computed from
+the current counts when a term is present. For Sponge these include
+`2 × thick + thin` and the parity of `thin`. With no applicable hints Auto
+uses ordinary presets throughout.
+
+**Structure kept** marks suggestions from either search that pass those
+checks. **Structure first** ranks these by difficulty ahead of the remaining
+cards. **Hardest** stays the default. The meter counts retained matching
+boards that beat the starting effort, or all matching boards while there is
+no starting score. Different boards can have identical solutions.
 
 ### Transform analysis
 

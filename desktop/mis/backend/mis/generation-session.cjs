@@ -33,7 +33,7 @@ class GenerationSession {
  }
  async initialize(source){
   this.source=source;const start=performance.now();this.prepared=await this.engineClient.request({op:'compile',source});
-  const data=await this.engineClient.request({op:'generation_model',revision:this.prepared.revision});this.model=data.model;this.ruleQuantity=data.ruleQuantity;
+  const data=await this.engineClient.request({op:'generation_model',revision:this.prepared.revision});this.model=data.model;this.ruleQuantity=data.ruleQuantity;this.structure=data.structure;
   const opts={count:this.workers,engineClient:this.engineClient,prepared:this.prepared,source,directory:this.directory,exe:this.nativeExe,validation:this.validation,gridMode:this.gridMode};
   this.pool=this.backend==='native'?new NativePool(opts):Object.assign(new WasmPool(opts),{engine:this.engine});
   this.gpuReady=this.useGpu?(async()=>{try{
@@ -67,9 +67,14 @@ class GenerationSession {
    assert(!msg.workClock||msg.pipeline!=='legacy','Work clock needs lazy generation');
    const base=await this.engineClient.request({op:'check_board',revision:this.prepared.revision,board:packed(msg.base)});
    const transforms=msg.transforms?.length?msg.transforms:[{id:'transform',text:msg.transform}],programs=transforms.map(t=>({id:t.id,program:this.core.parseTransform(t.text,this.model)})).filter(t=>!t.program.errors.length&&t.program.statements.length);
-   assert(programs.length,'No usable MIS transforms');assert(!msg.frozen||msg.frozen.length===base.w*base.h,'Frozen-cell mask dimensions');
+   assert(programs.length,'No usable MIS transforms');assert(!msg.frozen||msg.frozen.length===0||msg.frozen.length===base.w*base.h,'Frozen-cell mask dimensions');
    const certificate=this.analysis.sessionCertificate(this.model,programs.map(p=>p.program),base,{ruleQuantity:this.ruleQuantity,chooseScale:msg.adaptive===true?this.adapted.generator.MAX_CHOOSE_SCALE:1,repeated:msg.parents==='elite'});
-   let baselineNotify;const baselineReady=new Promise(r=>{baselineNotify=r;});return {msg:structuredClone(msg),base,programs,certificate,top:[],protectedTop:[],baseline:null,baselineReady,baselineNotify};
+   // Compile once for the job. CPU producers and CUDA discovery streams
+   // share only immutable input and synchronous sampling, never rewards.
+   const selected=msg.guided&&msg.transforms?.length&&certificate.ok
+    ? require(path.join(this.engine,'src/js/mis/mis_guided.js')).guidedPrograms(this.core,this.model,base,msg.frozen,msg.structure||this.structure,programs)
+    : programs;
+   let baselineNotify;const baselineReady=new Promise(r=>{baselineNotify=r;});return {msg:structuredClone(msg),base,programs:selected,certificate,top:[],protectedTop:[],baseline:null,baselineReady,baselineNotify};
  }
  signalFor(job){return job?.controller?.signal||this.controller?.signal;}
  baseline(job){
@@ -85,7 +90,7 @@ class GenerationSession {
    try{b=await Promise.race([c.job.baselineReady,cancelled]);}finally{signal.removeEventListener('abort',abort);}if(!b)return null;
   }else b=await this.baseline(c.job);const msg=c.job.msg;
   const call=(method,board,options)=>{if(this.stopped(c.job))return Promise.resolve(timeout());if(c.role==='cpu'){this.stats.cpu_assessments++;return this.pool.request(method,packed(board),options,{signal:this.signalFor(c.job),deadline:this.deadline});}assert(method==='assess','GPU discovery does not provide shortest-path proofs');return this.auxiliary(c.job,board,options);};
-  c.gen=this.adapted.generator.create({...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs.length>1?c.job.programs:null,backend:{assess:(b,o)=>call('assess',b,o),solve:(b,o)=>call('solve',b,o)},gate:this.analysis.gate(this.model,c.job.certificate),...b,seed:c.seed,frozen:msg.frozen?Uint8Array.from(msg.frozen):null,maxSeen:c.maxSeen,shard:msg.shardCount>1?{index:msg.shardIndex,count:msg.shardCount}:null});return c.gen;
+  c.gen=this.adapted.generator.create({...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs,backend:{assess:(b,o)=>call('assess',b,o),solve:(b,o)=>call('solve',b,o)},gate:this.analysis.gate(this.model,c.job.certificate),...b,seed:c.seed,frozen:msg.frozen?Uint8Array.from(msg.frozen):null,maxSeen:c.maxSeen,shard:msg.shardCount>1?{index:msg.shardIndex,count:msg.shardCount}:null});return c.gen;
  }
  stopped(job){return this.closed||this.controller?.signal.aborted||job?.controller?.signal.aborted||performance.now()>=this.deadline;}
  key(job,board){const cells=board.cells instanceof Int32Array?board.cells:Int32Array.from(board.cells);return JSON.stringify([typeof job.msg.id,job.msg.id,job.version??0])+'\0'+board.w+'x'+board.h+'\0'+this.core.cellsKey(cells);}

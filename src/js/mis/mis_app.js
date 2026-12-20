@@ -1640,7 +1640,7 @@
 		el.innerHTML = '';
 		app.presets = presets;
 		const buttons = presets.length > 1
-			? [{ id: 'auto', label: 'Auto', hint: 'Try every transform below and favour whichever finds harder levels on this level.', text: autoText(presets) }].concat(presets)
+			? [{ id: 'auto', label: 'Auto', hint: autoHint(), text: autoText(presets) }].concat(presets)
 			: presets;
 		buttons.forEach(function (p) {
 			const b = document.createElement('button');
@@ -1666,6 +1666,7 @@
 		facts = facts || null;
 		if (!app.model || JSON.stringify(facts) === JSON.stringify(app.presetFacts)) return;
 		const old = app.presets || [], oldAuto = old.length > 1 ? autoText(old) : null;
+		const structureChanged = JSON.stringify(app.presetFacts?.structure) !== JSON.stringify(facts?.structure);
 		app.presetFacts = facts;
 		renderPresets(C.derivePresets(app.model, facts));
 		const next = app.presets, nextAuto = next.length > 1 ? autoText(next) : null;
@@ -1682,14 +1683,21 @@
 			if (!u) return;
 			ws.presetId = u.id;
 			if (u.text !== ws.transform) setTransformText(u.text, true, ws, false, true);
+			else if (structureChanged && u.id === 'auto' && ws.gen?.running) startGeneration(ws.levelIndex);
 		});
 		app.presetId = presetIdForText(app.transform);
 		markPresets(); validateTransform();
 	}
+	function autoHint() {
+		const hints = app.presetFacts?.structure;
+		return hints?.shapes.length || hints?.sums.length
+			? 'Try all presets. Half the search also keeps any inferred shapes and totals that fit this board.'
+			: 'Try each preset and favour whichever finds harder levels on this level.';
+	}
 	function markPresets() {
 		Array.from($('presets').children).forEach(function (b) { b.classList.toggle('on', b.dataset.id === app.presetId); });
 		const selected = (app.presets || []).find(function (p) { return p.id === app.presetId; });
-		$('preset-hint').textContent = isAuto() ? 'Try each preset and favour whichever finds harder levels on this level.' : selected ? selected.hint : 'Custom transform: applied once, as written, to the starting level.';
+		$('preset-hint').textContent = isAuto() ? autoHint() : selected ? selected.hint : 'Custom transform: applied once, as written, to the starting level.';
 	}
 
 	let suppressTransformChange = false;
@@ -1812,7 +1820,7 @@
 					if (at < 0) { at = session.statKeys.length; session.statKeys.push(key); }
 					session.stats[at] = m.stats; session.arms[at] = m.arms; session.transforms[at] = m.transforms; session.exhausted[at] = m.exhausted;
 					if (ws.levelIndex === app.levelIndex) scheduleMeter();
-				} else if (m.type === 'candidate') addCandidate(session, unpackBoard(m.board), m.result, ws);
+				} else if (m.type === 'candidate') addCandidate(session, unpackBoard(m.board), m.result, ws, m.guided);
 				else if (m.type === 'genError' || m.type === 'error') {
 					session.running = false; session.error = m.message;
 					toast('Level ' + (countPlayableBefore(ws.levelIndex) + 1) + ': ' + m.message, true);
@@ -1842,15 +1850,26 @@
 			certificate: typeof MISTransformAnalysis === 'undefined' ? null
 				: MISTransformAnalysis.sessionCertificate(app.model, programs ? programs.map(function (p) { return p.program; }) : [prog], base, { ruleQuantity: app.ruleQuantity }),
 		};
+		// Treat inferred assemblies as a preference for Auto. Bind totals and
+		// complete shapes to this particular edited board and snapshot its locks.
+		const frozen = Array.from(app.locks[index] || []);
+		session.structure = programs && session.certificate?.ok && app.presetFacts?.structure
+			? MISTools.createStructurePolicy(app.model, session.base, app.presetFacts.structure, frozen) : null;
 		ws.gen = session; ws.boardKey = baseKey;
 		ws.cards = ws.cards.filter(function (c) { return c.baseKey === baseKey; });
-		ws.cards.forEach(function (c) { session.seen.add(c.key); });
+		ws.cards.forEach(function (c) {
+			session.seen.add(c.key);
+			c.keepsStructure = !!session.structure && session.structure.accepts(c.board);
+		});
 		const r = app.assessCache.get(cacheKey(base));
 		session.baseEffort = r && r.status === 'solved' ? r.effort : 0;
 
 		const selectedGoals = index === app.levelIndex ? goalLines() : goalsForLevel(index);
 		ensureGenerationPool().start(ws.id, {
-			type: 'generate', base: packBoard(base), frozen: Array.from(app.locks[index] || []),
+			type: 'generate', base: packBoard(base), frozen, hybrid: !!session.structure,
+			// A worker can outlive a level-only source edit. Share one snapshot
+			// from the compiler that supplied this session's Auto presets.
+			structure: session.structure ? app.presetFacts.structure : undefined,
 			transform: ws.transform, seed: (Date.now() + nextGenerationSeed++) >>> 0, keep: SHOWN_CARDS,
 			transforms: programs ? programs.map(function (p) { return { id: p.id, text: p.text }; }) : undefined,
 			baseEffort: r && r.status === 'solved' ? r.effort : undefined,
@@ -1914,20 +1933,35 @@
 		b.title = (on ? 'Pause generation for' : 'Generate suggestions for') + ' Level ' + (countPlayableBefore(app.levelIndex) + 1) + ' (G)';
 	}
 
-	function addCandidate(session, board, result, ws) {
+	function retainCards(cards, limit) {
+		const ranked = cards.slice().sort(function (a, b) { return b.result.effort - a.result.effort; });
+		// Keep a full row for Structure first even when ordinary edits score higher.
+		const kept = new Set(ranked.filter(function (c) { return c.keepsStructure; }).slice(0, SHOWN_CARDS));
+		for (const c of ranked) {
+			if (kept.size >= limit) break;
+			kept.add(c);
+		}
+		return ranked.filter(function (c) { return kept.has(c); });
+	}
+
+	function addCandidate(session, board, result, ws, guided) {
 		ws = ws || workspace(session.levelIndex);
 		if (ws.gen !== session || !session.running) return;
 		const key = boardIdentity(board);
-		if (session.seen.has(key)) return;
+		// The bounded history can evict a board that remains on the shortlist.
+		// Count that board once even when both searches rediscover it.
+		if (session.seen.has(key) || ws.cards.some(c => c.key === key)) return;
+		const keepsStructure = !!session.structure && session.structure.accepts(board);
+		if (guided && !keepsStructure) return;
 		session.seen.add(key);
 		if (session.seen.size > Math.max(32, Math.min(10000, Math.floor(1048576 / Math.max(16, session.base.cells.byteLength))))) session.seen.delete(session.seen.values().next().value);
 		const cur = session.baseEffort || 0;
 		if (result.effort > cur) { session.interesting++; }
 		ws.cards.push({
-			id: key, key: key, board: board, result: result, baseKey: session.baseKey, levelIndex: ws.levelIndex,
+			id: key, key: key, board: board, result: result, keepsStructure, baseKey: session.baseKey, levelIndex: ws.levelIndex,
 			objects: C.countObjects(app.model, board), diff: C.boardDiffCount(session.base, board, app.model.stride),
 		});
-		if (ws.cards.length > 200) ws.cards = ws.cards.sort(function (a, b) { return b.result.effort - a.result.effort; }).slice(0, 100);
+		if (ws.cards.length > 200) ws.cards = retainCards(ws.cards, 100);
 		if (ws.levelIndex === app.levelIndex) scheduleCards();
 		updateGenerationIndicators(); checkpointSoon();
 	}
@@ -1962,6 +1996,8 @@
 		const repeatFrac = samples ? (t.duplicates + t.unchanged) / samples : 0;
 		const pct = function (n) { return tried ? (100 * n / tried).toFixed(1) : 0; };
 		const perMin = s.interesting / (secs / 60);
+		const benchmark = s.baseEffort || app.assessCache.get(cacheKey(s.base))?.effort;
+		const faithful = s.structure && app.cards.filter(c => c.keepsStructure && (!benchmark || c.result.effort > benchmark)).length;
 		const running = s.running;
 		const dry = running && s.exhausted.length > 0 && s.exhausted.every(Boolean);
 		el.innerHTML =
@@ -1972,6 +2008,9 @@
 			(t.offGoal ? '<span title="Solvable levels that missed this level\u2019s rule goals">' + t.offGoal.toLocaleString() + ' missed rule goals</span>' : '') +
 			'<span title="Samples that repeated one already seen, or changed nothing">repeats ' + (100 * repeatFrac).toFixed(0) + '%</span>' +
 			'<span class="interesting" title="Suggestions the solver rates harder than your current level, per minute (the MIS thesis\'s usefulness measure)"><b>' + s.interesting + '</b> harder than current · <b>' + perMin.toFixed(1) + '</b>/min</span>' +
+			(s.structure ? '<span title="Auto splits search between ordinary edits and edits keeping ' +
+				s.structure.shapeCount + ' inferred shapes and ' + s.structure.sumCount + ' count constraints. Both searches contribute. Choose Structure first to see these cards.">' +
+				'<b>' + faithful + '</b> ' + (benchmark ? 'harder ' : '') + 'with structure kept</span>' : '') +
 			'<span title="Per-candidate solver time budget; grows as harder levels turn up">budget ' + (t.budgetMs / 1000).toFixed(1) + 's</span>' +
 			stepSizeLabel(s) + favouredTransformLabel(s) + certificateLabel(s, t) +
 			(dry ? '<span class="dry">⚠ running dry — thousands of repeats in a row; this transform has shown you most of what it can do here. Unlock tiles or loosen it.</span>' : '') +
@@ -1984,7 +2023,7 @@
 	function certificateLabel(session, t) {
 		const cert = session.certificate;
 		if (t.gateFailed) {
-			return '<span class="dry" title="A suggestion broke a fact the transform analysis proved (mis_transform_analysis.js): a bug. The solver no longer gets those facts in this session.">⚠ ' + t.gateFailed + ' suggestion' + (t.gateFailed === 1 ? '' : 's') + ' broke the transform certificate</span>';
+			return '<span class="dry" title="A suggestion broke a fact the transform analysis proved. The affected generator stopped sending those facts to the solver.">⚠ ' + t.gateFailed + ' suggestion' + (t.gateFailed === 1 ? '' : 's') + ' broke the transform certificate</span>';
 		}
 		if (!cert || !cert.ok) return '';
 		const certClasses = cert.classes;
@@ -2042,6 +2081,7 @@
 		const mode = $('rank-select').value;
 		const cards = app.cards.filter(function (c) { return c.baseKey === (app.gen ? app.gen.baseKey : c.baseKey); });
 		if (mode === 'hard') cards.sort(function (a, b) { return b.result.effort - a.result.effort; });
+		else if (mode === 'structure') cards.sort(function (a, b) { return Number(!!b.keepsStructure) - Number(!!a.keepsStructure) || b.result.effort - a.result.effort; });
 		else if (mode === 'long') cards.sort(function (a, b) { return b.result.length - a.result.length || b.result.effort - a.result.effort; });
 		else if (mode === 'elegant') cards.sort(function (a, b) { return b.result.effort / Math.max(1, b.objects) - a.result.effort / Math.max(1, a.objects); });
 		else if (mode === 'diverse' && cards.length) {
@@ -2112,7 +2152,9 @@
 			}
 			d.card = c;
 			d.className = 'card' + (c.pinnedCard ? ' pinned' : '') + (c.specialLabel ? ' special' : '');
-			const label = d.querySelector('.label'); label.textContent = c.specialLabel || ''; label.hidden = !c.specialLabel;
+			const label = d.querySelector('.label');
+			label.textContent = c.specialLabel || (c.keepsStructure ? 'Structure kept' : '');
+			label.hidden = !label.textContent;
 			const r = c.result;
 			let delta = '';
 			if (cur && r.effort) {
@@ -2447,7 +2489,7 @@
 	}
 	function savedCard(card) {
 		return { key: card.key, id: card.id, levelIndex: card.levelIndex, baseKey: card.baseKey, board: packBoard(card.board),
-			result: card.result, objects: card.objects, diff: card.diff, pinnedCard: !!card.pinnedCard };
+			result: card.result, objects: card.objects, diff: card.diff, pinnedCard: !!card.pinnedCard, keepsStructure: !!card.keepsStructure };
 	}
 	async function checkpoint() {
 		if (!recovery || !app.model || !app.source) return false;
@@ -2455,7 +2497,7 @@
 		Object.entries(app.workspaces).forEach(function (entry) {
 			const ws = entry[1], gen = ws.gen;
 			spaces[entry[0]] = { transform: ws.transform, presetId: ws.presetId,
-				cards: ws.cards.slice().sort(function (a,b) { return b.result.effort - a.result.effort; }).slice(0, 64).map(savedCard),
+				cards: retainCards(ws.cards, 64).map(savedCard),
 				pinned: ws.pinned.slice(-64).map(savedCard),
 				gen: gen ? { base: packBoard(gen.base), baseKey: gen.baseKey, started: gen.started, interesting: gen.interesting, stats: gen.stats, wasRunning: gen.running } : null };
 		});

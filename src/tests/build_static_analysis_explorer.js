@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { analyzeFile, discoverInputFiles } = require('./ps_static_analysis');
-const { levelInvariantBadges } = require('../js/static_analysis_badges');
+const { conservationBadges, levelInvariantBadges } = require('../js/static_analysis_badges');
 
 const DEFAULT_OUT = 'build/static-analysis-explorer/index.html';
 const PARTITION_CLASSES = ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
@@ -461,7 +461,7 @@ function sortRulegroupInterest(left, right) {
         || left.id.localeCompare(right.id);
 }
 
-function summarizeObjectRows(report, mergeableGroups) {
+function summarizeObjectRows(report, mergeableGroups, conserved) {
     const objects = report.ps_tagged ? report.ps_tagged.objects || [] : [];
     const rules = allRules(report);
     const winconditions = report.ps_tagged ? report.ps_tagged.winconditions || [] : [];
@@ -484,6 +484,7 @@ function summarizeObjectRows(report, mergeableGroups) {
         row.inspector = inspectorPayload(`Object ${object.name}`, [
             factItem('layer', row.layer),
             factItem('quantity', row.quantity),
+            ...(conserved.objects.get(object.name) || []).map(badge => factItem('conserved', badge.t)),
             factItem('at least one in every level', yesNo(object.tags?.quantity?.at_least_one)),
             factItem('static', yesNo(row.static)),
             factItem('temporary', yesNo(row.temporary)),
@@ -620,7 +621,7 @@ function summarizeWinconditionRows(report) {
     });
 }
 
-function summarizeSourceLines(report) {
+function summarizeSourceLines(report, conserved) {
     const text = report.source && typeof report.source.text === 'string' ? report.source.text : '';
     if (!text) return [];
     const ruleCounts = new Map();
@@ -661,9 +662,10 @@ function summarizeSourceLines(report) {
                 .join('\n'),
         }));
         const winconditionCount = winconditionCounts.get(line) || 0;
+        const claims = levelClaims.get(line);
         const annotations = [
             ...groupAnnotations,
-            ...(levelClaims.has(line) ? levelInvariantBadges(levelClaims.get(line)).map(badge => ({
+            ...(claims ? [...levelInvariantBadges(claims), ...(conserved.levels.get(claims.level_index) || [])].map(badge => ({
                 kind: 'level', label: badge.t, title: badge.d,
             })) : []),
             ...(winconditionCount ? [{
@@ -804,6 +806,7 @@ function summarizeReport(report, options = {}) {
             text: ruleText(entry.rule),
         }));
     const rulegroupFlowSummary = summarizeRuleGroups(report);
+    const conserved = conservationBadges(report, new Map(rules.map(({ rule }) => [rule.id, rule.source_line])));
     const rulegroupFlow = rulegroupFlowSummary.groups;
     const actionUnnecessary = actionUnnecessarySummary(report);
     const programFlow = programFlowSummary(report);
@@ -859,12 +862,12 @@ function summarizeReport(report, options = {}) {
         program_flow: programFlow,
         winflow,
         corpus_metrics: corpusMetrics,
-        object_rows: summarizeObjectRows(report, mergeableGroups),
+        object_rows: summarizeObjectRows(report, mergeableGroups, conserved),
         layer_rows: summarizeLayerRows(report),
         rule_rows: summarizeRuleRows(report),
         rulegroup_rows: summarizeRulegroupRows(report),
         wincondition_rows: summarizeWinconditionRows(report),
-        source_lines: summarizeSourceLines(report),
+        source_lines: summarizeSourceLines(report, conserved),
         rulegroup_flow: rulegroupFlow,
         rulegroup_flow_total: rulegroupFlowSummary.total,
         rulegroup_flow_split_total: rulegroupFlowSummary.splitTotal,

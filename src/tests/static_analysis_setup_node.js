@@ -101,6 +101,18 @@ const cases = [
     ['guarded output with action state', '[ floor no mark ] -> [ floor mark ]\n[ mark ] -> [ action mark ]', [true, true, true, true]],
 ];
 
+{
+    const cycle = '[ Player ] -> [ Crate ]\n[ Crate ] -> [ Player ]';
+    const report = analyzeSource(game(cycle + '\n' + cycle), { familyFilter: 'rule_setup' });
+    const rules = rulesOf(report);
+    for (const [i, rule] of rules.entries()) {
+        const reversedBy = rules.filter((_, j) => j % 2 !== i % 2).map(r => r.id).sort();
+        assert.deepStrictEqual(rule.setup_analysis.evidence, reversedBy);
+        assert.notStrictEqual(rule.setup_analysis.evidence, rules[i ^ 2].setup_analysis.evidence);
+        checks++;
+    }
+}
+
 for (const [name, sourceRules, expected, options] of cases) {
     const report = analyzeSource(game(sourceRules, options), { sourcePath: `setup:${name}` });
     assert.strictEqual(report.status, 'ok', `${name}: ${JSON.stringify(report.errors)}`);

@@ -11,6 +11,7 @@ function usage() {
         'Usage: node src/tests/run_ps_static_analysis.js <file-or-dir> [more paths]',
         '  [--out PATH] [--family NAME] [--game SUBSTRING]',
         '  [--summary-only] [--include-ps-tagged] [--no-ps-tagged]',
+        '  --generation-structure exports just the inferred shapes and sums for one game.',
     ].join('\n'));
     process.exit(1);
 }
@@ -34,6 +35,8 @@ for (let index = 0; index < args.length; index++) {
         options.gameFilter = args[++index];
     } else if (arg === '--summary-only' || arg === '--compact') {
         options.summaryOnly = true;
+    } else if (arg === '--generation-structure') {
+        options.generationStructure = true;
     } else if (arg === '--include-ps-tagged') {
         options.includePsTagged = true;
     } else if (arg === '--no-ps-tagged') {
@@ -138,7 +141,18 @@ function writeBatch(write) {
     write('}\n');
 }
 
-if (outPath) {
+if (options.generationStructure) {
+    if (files.length !== 1 || options.familyFilter || options.summaryOnly) usage();
+    const report = analyzeFile(files[0], {
+        familyFilter: ['authored_composites', 'weighted_count_invariants', 'modular_count_invariants'],
+        includePsTagged: false,
+    });
+    if (report.status !== 'ok') throw new Error(report.errors.join('\n'));
+    const { generationStructure } = require('../js/static_analysis');
+    const json = JSON.stringify(generationStructure(report), null, 2) + '\n';
+    if (outPath) fs.writeFileSync(outPath, json);
+    else process.stdout.write(json);
+} else if (outPath) {
     const fd = fs.openSync(outPath, 'w');
     try {
         writeBatch(chunk => fs.writeSync(fd, chunk));

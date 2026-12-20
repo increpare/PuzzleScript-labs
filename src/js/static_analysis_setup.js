@@ -206,6 +206,31 @@ function tagSetupRules(psTagged, overlapWriteConflicts) {
         }
     }
 
+    // Repeated guards can have thousands of reversing rules. When there
+    // are no retirement options, the evidence depends only on the guarded
+    // objects and polarity in this index. Keep public arrays independent.
+    const guardEvidence = new Map();
+    function evidenceFor(guards, options) {
+        const key = !options.length && guards.length
+            ? JSON.stringify(guards.map(g => [g.object, g.present])) : null;
+        if (key && guardEvidence.has(key)) return guardEvidence.get(key).slice();
+        const evidence = new Set();
+        for (const guard of guards) {
+            const reversers = guard.present ? index.erasers : index.creators;
+            for (const id of reversers.get(guard.object) || []) evidence.add(id);
+            if (index.movers.has(guard.object)) {
+                for (const id of index.movementWriters.get(index.layerByObject.get(guard.object)) || []) evidence.add(id);
+            }
+        }
+        for (const option of options) {
+            for (const id of option.dependencies) evidence.add(id);
+            for (const id of option.evidence || []) evidence.add(id);
+        }
+        const result = Array.from(evidence).sort();
+        if (key) guardEvidence.set(key, result);
+        return result;
+    }
+
     for (const analysis of analyses) {
         const { rule, local, guards, executionBlockers, conflicts, options, chosen } = analysis;
         const blockers = [...local.blockers, ...executionBlockers];
@@ -219,18 +244,6 @@ function tagSetupRules(psTagged, overlapWriteConflicts) {
                 }
             }
         }
-        const evidence = new Set();
-        for (const guard of guards) {
-            const reversers = guard.present ? index.erasers : index.creators;
-            for (const id of reversers.get(guard.object) || []) evidence.add(id);
-            if (index.movers.has(guard.object)) {
-                for (const id of index.movementWriters.get(index.layerByObject.get(guard.object)) || []) evidence.add(id);
-            }
-        }
-        for (const option of options) {
-            for (const id of option.dependencies) evidence.add(id);
-            for (const id of option.evidence || []) evidence.add(id);
-        }
         rule.setup_analysis = {
             guards,
             overlap_write_conflicts: conflicts,
@@ -238,7 +251,7 @@ function tagSetupRules(psTagged, overlapWriteConflicts) {
             retirement: rule.tags.setup_only ? 'after_setup_quiescence' : null,
             scope: 'forward_play_between_state_restorations',
             blockers: rule.tags.setup_only ? [] : sorted(blockers),
-            evidence: sorted(evidence),
+            evidence: evidenceFor(guards, options),
         };
     }
 }

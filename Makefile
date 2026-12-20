@@ -1451,6 +1451,10 @@ static_analysis_tests:
 	$(NODE) src/tests/static_analysis_overlap_writes_node.js
 	$(NODE) src/tests/static_analysis_random_writes_node.js
 	$(NODE) src/tests/static_analysis_level_invariants_node.js
+	$(NODE) src/tests/static_analysis_deltas_node.js
+	$(NODE) src/tests/static_analysis_conservation_node.js
+	$(NODE) src/tests/static_analysis_regions_node.js
+	$(NODE) src/tests/static_analysis_composites_node.js
 	$(NODE) src/tests/static_analysis_badges_node.js
 	$(NODE) src/tests/static_analysis_rulegroup_node.js
 	$(NODE) src/tests/static_analysis_intra_turn_node.js
@@ -1954,6 +1958,8 @@ mis_web_serve:
 mis_tests:
 	$(NODE) src/tests/mis_board_node.js
 	$(NODE) src/tests/mis_generation_pool_node.js
+	$(NODE) src/tests/mis_structures_node.js
+	$(NODE) src/tests/mis_guided_node.js
 	$(NODE) --test src/tests/mis_recovery_node.cjs
 	$(NODE) src/tests/mis_core_node.js
 	$(NODE) src/tests/mis_transform_analysis_node.js

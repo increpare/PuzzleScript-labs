@@ -812,6 +812,9 @@ const MISCore = (function () {
 	}
 
 	function runTransform(model, program, baseBoard, frozen, rng) {
+		// Only the internal guided Auto programs have a sampler. The text
+		// parser produces ordinary statements and never evaluates callbacks.
+		if (typeof program.sample === 'function') return program.sample(baseBoard, rng);
 		const board = cloneBoard(baseBoard);
 		program.statements.forEach(function (stmt) {
 			if (stmt.choose) {

@@ -17,6 +17,31 @@ I measured the [new level labels](../../src/tests/STATIC_ANALYSIS_SOUNDNESS.md#a
 | A constant win clause | 153 levels in 34 games |
 | An ALL clause with no possible subject | 78 levels in 15 games |
 
+The [conservation passes](../../src/tests/STATIC_ANALYSIS_SOUNDNESS.md#conservation-of-resources-and-regional-counts)
+found additional proofs in 47 of the same 184 games. The counts below overlap by game.
+
+| Conservation result | Facts | Games |
+| --- | ---: | ---: |
+| Weighted total | 5 | 2 |
+| Constant remainder | 33 | 11 |
+| Count per row | 1 | 1 |
+| Count per column | 1 | 1 |
+| Count per connected region, per authored board and object | 397 | 40 |
+
+In [The sponge what lights up the seafloor](../../src/tests/solver_tests/The%20sponge%20what%20lights%20up%20the%20seafloor.txt#L482),
+two thin sponges can compress into one thick sponge. The analyser proves that
+`2·sponge_thick + sponge_thin` stays constant and `sponge_thin` keeps its
+parity. In [All Green and Blue on Yellow](../../src/tests/solver_tests/All%20Green%20and%20Blue%20on%20Yellow.txt#L107),
+the push directions establish that each row keeps its `CrateV` count and
+each column keeps its `CrateH` count.
+
+The [authored layout pass](../../src/js/static_analysis_composites.js) found
+40 candidate pieces across 30 of those games. Eighteen span multiple cells
+in 14 games. The other 22 combine objects on different layers of the same
+tile. With weighted and modular expressions included, 39 games supply at
+least one hint for Auto. Which hints apply depends on the edited board.
+These counts measure coverage, not the accuracy of the inferred pieces.
+
 The original observations, JSON evidence, proposed labels and source line numbers below refer to revision `63fe5543`.
 
 **The most important bug was a false “unsolvable” result in MIS95.** With optimization enabled, both the JavaScript and WebAssembly backends lost solutions on the same four small programs. The failures cover three distinct causes. Both backends also returned a three-input solution where one input suffices. Every affected program is deterministic and needs neither undo nor restart. Replaying only the solutions the optimizer finds cannot catch these failures.

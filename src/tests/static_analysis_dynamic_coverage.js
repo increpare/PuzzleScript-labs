@@ -43,6 +43,10 @@ register('rule.objects_required rule.objects_matched rule.object_absences_matche
 register('win.plain win.objects_matched win.subjects_matched win.targets_matched win.object_absences_matched', 'descriptive', null, 'Compiled win-condition reads.');
 register('fact.count_layer_invariants', 'runtime', 'quantityBoundaryChecks', 'Also static object/layer boundary checks.');
 register('fact.linear_count_invariants', 'runtime', 'linearCountInvariantChecks');
+register('fact.weighted_count_invariants', 'runtime', 'weightedCountInvariantChecks', 'Authored weighted sums at stable boundaries.');
+register('fact.modular_count_invariants', 'runtime', 'modularCountInvariantChecks', 'Authored residues at stable boundaries.');
+register('fact.regional_count_invariants', 'runtime', 'regionalCountInvariantChecks', 'Row, column and connected component counts at stable boundaries.');
+register('fact.authored_composites', 'descriptive', null, 'Candidate pieces inferred from authored placements only.');
 register('fact.transient_boundary', 'runtime', 'temporaryBoundaryChecks');
 register('fact.per_level_object_universe', 'runtime', 'perLevelObjectUniverseChecks');
 register('fact.certified_wake_masks', 'runtime', 'certifiedWakeMaskChecks', 'Lowered mask coverage, not an independent observed-write audit.');
@@ -119,6 +123,9 @@ function runtimeFailureClaims(message) {
         [/inert layer occupancy changed/, ['layer.inert']],
         [/quantity monotonicity claim violated/, ['fact.count_layer_invariants']],
         [/linear count invariant violated/, ['fact.linear_count_invariants']],
+        [/weighted count invariant violated/, ['fact.weighted_count_invariants']],
+        [/modular count invariant violated/, ['fact.modular_count_invariants']],
+        [/regional count invariant violated/, ['fact.regional_count_invariants']],
         [/temporary object survived/, ['object.temporary', 'fact.transient_boundary']],
         [/never-appears object appeared/, ['object.may_be_created']],
         [/per-level unreachable object appeared/, ['level.unreachable_objects', 'fact.per_level_object_universe']],

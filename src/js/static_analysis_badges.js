@@ -95,6 +95,12 @@ const OWN = {
     tick_restart_possible: 'A rule can request another turn with AGAIN (program_flow).',
     mergeable: 'Same-layer object pair that the solver may treat as one object (mergeability).',
     count_sum: 'Linear count invariant over a group of objects (linear_count_invariants).',
+    weighted_count: 'Every rule outcome preserves this weighted sum of object counts.',
+    authored_composite: 'These parts form the same shape wherever they occur in authored starting boards. They may separate during play.',
+    count_modulo: 'Every rule outcome changes this count by a multiple of the modulus. Its remainder stays fixed.',
+    row_count_preserved: 'Each row keeps its own count. Rows run from top to bottom.',
+    column_count_preserved: 'Each column keeps its own count. Columns run from left to right.',
+    component_count_preserved: 'Each connected region keeps its own count. Regions use four-way adjacency and are numbered in column order from the top left.',
     unreachable: 'Objects proved never to exist in this level by the conservative closure.',
     created_here: 'Objects added by the creation closure beyond the level\'s initial board.',
     wake_masks: 'Per-rule certified wake masks: what the rule reads and writes, with polarity (certified_wake_masks).',
@@ -275,6 +281,49 @@ function levelInvariantBadges(claims) {
     return badges;
 }
 
+const CONSERVATION_FAMILIES = ['weighted_count_invariants', 'modular_count_invariants', 'regional_count_invariants'];
+
+// Keep map-specific values on their own level, especially when two boards
+// have different partitions. Never stringify a whole component map in a tip.
+function conservationBadges(report, ruleLine, anyBoard = false) {
+    const objects = new Map(), levels = new Map();
+    function add(map, key, badge) {
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(badge);
+    }
+    for (const family of CONSERVATION_FAMILIES) {
+        for (const f of report.facts?.[family] || []) {
+            if (f.status !== 'proved') continue;
+            const { invariant, terms, modulus, barriers } = f.value;
+            const expression = terms?.map(t => (t.coefficient === 1 ? '' : t.coefficient + '·') + t.object).join(' + ');
+            const label = modulus ? (terms.length === 1 ? expression : '(' + expression + ')') + ' mod ' + modulus
+                : expression || f.subjects.objects[0] + ' ' + invariant;
+            const details = [];
+            if (barriers) details.push('Permanent barriers include ' + listText(barriers) + '.');
+            const lines = [...new Set(f.evidence.map(id => ruleLine.get(id)).filter(Boolean))].sort((a, b) => a - b);
+            if (lines.length) details.push('Rule lines ' + listText(lines.map(String)));
+            const badge = text => ({ t: text, k: 'proved', d: tip(text, OWN[invariant], details) });
+            if (!barriers) for (const name of f.subjects.objects) add(objects, name, badge(label));
+            if (anyBoard) continue;
+            for (const level of f.value.levels) {
+                if (level.counts) {
+                    const counts = level.counts;
+                    const compact = counts.length <= MAX_INLINE ? ' [' + counts.join(', ') + ']' : '';
+                    add(levels, level.level_index, {
+                        t: label + compact, k: 'proved',
+                        d: tip(label, OWN[invariant], ['Counts in order [' + listText(counts) + ']', ...details]),
+                    });
+                } else {
+                    const text = modulus ? expression + ' ≡ ' + level.value + ' (mod ' + modulus + ')'
+                        : expression + ' = ' + level.value;
+                    add(levels, level.level_index, badge(text));
+                }
+            }
+        }
+    }
+    return { objects, levels };
+}
+
 function factStatus(facts) {
     const statuses = [...new Set(facts.map(f => f.status))];
     return statuses.length === 1 ? statuses[0] : 'candidate';
@@ -450,6 +499,8 @@ function buildBadges(report, info) {
         add(win.source_line, tagBadges('win', win.tags));
     }
     const levelLines = info.anyBoard ? [] : (info.levelLines || []);
+    const conserved = conservationBadges(report, ruleLine, info.anyBoard);
+    for (const [name, badges] of conserved.objects) add(objectLine.get(name), badges);
     const invariantFacts = new Map((report.facts?.level_invariants || [])
         .filter(f => f.status === 'proved').map(f => [f.value.level_index, f.value]));
     for (const level of tagged.levels) {
@@ -460,6 +511,7 @@ function buildBadges(report, info) {
             ...tagBadges('level', level.tags, new Set(['quantity', 'unmatchable_on_level', 'constant_win_truth', 'vacuous_all']))]);
         const claims = invariantFacts.get(level.index);
         if (claims) add(line, levelInvariantBadges(claims));
+        if (conserved.levels.has(level.index)) add(line, conserved.levels.get(level.index));
     }
 
     // Facts.
@@ -480,9 +532,23 @@ function buildBadges(report, info) {
         labels.get(label).facts.push(f);
     };
     for (const [family, facts] of Object.entries(report.facts || {})) {
-        if (GAME_FAMILIES.has(family) || family === 'level_invariants') continue;
+        if (GAME_FAMILIES.has(family) || family === 'level_invariants' || CONSERVATION_FAMILIES.includes(family)) continue;
         for (const f of facts) {
             const targets = subjectLines(f);
+            if (family === 'authored_composites') {
+                if (info.anyBoard) continue;
+                const v = f.value;
+                const label = `possible ${v.width}×${v.height} piece`;
+                const details = v.cells.map(c => `(${c.dx},${c.dy}) ${c.objects.join(' + ')}`);
+                const badge = { t: label, k: 'candidate', d: tip(label, OWN.authored_composite,
+                    [`${v.instances} copies across ${v.levels.length} starting boards`, listText(details)]) };
+                for (const name of f.subjects.objects) add(objectLine.get(name), [badge]);
+                for (const level of v.levels) {
+                    const line = levelLines[level.level_index];
+                    if (line) add(line, [{ ...badge, t: `${label} ×${level.instances}` }]);
+                }
+                continue;
+            }
             if (family === 'mergeability') {
                 const [a, b] = (f.subjects.objects || []);
                 pushFact(objectLine.get(a) || 0, `merge ↔ ${b}`, f, 'mergeable');
@@ -592,4 +658,4 @@ function buildBadges(report, info) {
     return { game, lines: sorted, summary: report.summary };
 }
 
-module.exports = { buildBadges, describe, levelInvariantBadges };
+module.exports = { buildBadges, describe, levelInvariantBadges, conservationBadges };

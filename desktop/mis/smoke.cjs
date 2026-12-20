@@ -22,7 +22,11 @@ const exe = path.join(root, executable);
     app = await launch([input]);
     const page = await app.firstWindow(); page.on('pageerror', error => errors.push(error.message));
     await page.waitForFunction(() => window.misApp?.fileName === 'opened game.txt' && document.querySelector('#status-text').textContent.includes('Solvable'), null, { timeout: 60000 });
-    assert.match(await page.locator('#backend-note').textContent(), /native/);
+    // The automatic backend must match the validated distribution for this
+    // target. A fallback to JavaScript would be a regression in either case.
+    const native = !!require('./backend/prebuilt/manifest.json').platforms[process.platform + '-' + process.arch];
+    const backend = await page.locator('#backend-note').textContent();
+    assert.match(backend, native ? /native C\+\+/ : /WebAssembly/);
     assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
     await app.evaluate(({ app }) => { if (!app.commandLine.hasSwitch('disable-lcd-text')) throw new Error('Missing grayscale text switch'); });
     assert.match(await page.locator('.caption-controls').textContent(), /×/);
@@ -89,7 +93,7 @@ const exe = path.join(root, executable);
     assert.equal(recents[0].path, input); assert.equal(recents[1].path, saved);
     await restarted.evaluate(file => misDocument.open(file), saved);
     assert.equal(await restarted.evaluate(() => misApp.fileName), 'saved game.txt');
-    const report = { packagedOfflineNativeSolver: true, minimizedGeneration: true, nativeSaveAndCancel: true, failedSaveKeepsDirty: true, unsavedOpenCancelDiscard: true, secondInstanceFileOpen: true, recentFilesAfterRestart: true, menuFocus: true, errors };
+    const report = { packagedOfflineSolver: backend, minimizedGeneration: true, nativeSaveAndCancel: true, failedSaveKeepsDirty: true, unsavedOpenCancelDiscard: true, secondInstanceFileOpen: true, recentFilesAfterRestart: true, menuFocus: true, errors };
     assert.deepEqual(errors, []); console.log(JSON.stringify(report, null, 2));
     await restarted.evaluate(() => { misApp.dirty = true; });
     await app.evaluate(({ dialog }) => { dialog.showMessageBox = async () => ({ response: 0 }); });

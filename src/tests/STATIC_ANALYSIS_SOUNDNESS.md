@@ -60,6 +60,105 @@ replacement and survivors after cleanup. Counts of observations are evidence
 for those executions only. See `static_analysis_level_invariants_node.js` for
 message offsets, OR variants, transitive creation, AND masks and arbitrary boards.
 
+## Conservation of resources and regional counts
+
+The three conservation families emit proved facts only. A missing fact leaves
+the question open. Each fact gives the objects, a proof and rule IDs for the
+relevant transformations. The `value.levels` entries use zero-based source
+level indices, skipping messages. On arbitrary boards there are no initial
+values or component partitions. These are diagnostics. They do not change
+solver pruning, hashes or moves.
+
+To inspect an example with its evidence and authored totals, run
+
+```sh
+node src/tests/run_ps_static_analysis.js \
+  "src/tests/solver_tests/The sponge what lights up the seafloor.txt" \
+  --family weighted_count_invariants --no-ps-tagged
+```
+
+### Weighted totals and residues
+
+For each term multiply the count of `object` by `coefficient` and add the
+products. `weighted_count_invariants` reports a constant sum (`weighted_count`).
+`modular_count_invariants` reports a constant remainder after division by
+`modulus` (`count_modulo`). Each authored level records its own `value`.
+The original `linear_count_invariants` family still handles unit swaps.
+
+For example, with Crystal and Shard on the same layer, the rule
+`right [ Crystal | no Crystal no Shard ] -> [ Shard | Shard ]`
+has changes of −1 and +2. It preserves both `2·Crystal + Shard` and the
+parity of Shard. Removing only the destination's `no Crystal` guard loses
+the first proof. The second survives. A rule consuming Shards in threes
+instead leaves just `2·Crystal + Shard` modulo 3 conserved across both rules.
+
+* `static_analysis_deltas.js` models a matched tuple using the old occupant
+  and final write on each exclusive layer in each cell. Different rows may
+  coincide. An uncertain overlapping write, an unsupported capture or an
+  unproved layer disqualifies affected coordinates. An unknown prior occupant
+  can invalidate one count while leaving another usable.
+* For independent property choices and random draws, check a reference
+  outcome and change one choice at a time. Any simultaneous change is the
+  sum of those differences from the reference. This avoids enumerating a
+  Cartesian product. Correlated choices may leave fewer proofs.
+* `static_analysis_conservation.js` proposes positive integer sums by
+  cancelling opposite changes and finds parity sums by eliminating odd
+  changes in pairs. Discovery is bounded to eight objects, primitive weights
+  up to 16 and 4,096 pair attempts per pass. It can miss valid relations,
+  including ones requiring negative weights or a different elimination order.
+  Singles and proposed sums are checked against **every** relevant outcome.
+  The GCD of absolute changes is zero for exact conservation, one when no
+  modulus works, and otherwise gives the greatest proved modulus. Ordinary
+  cardinal movement preserves these totals on exclusive layers.
+
+### Rows, columns and connected components
+
+`regional_count_invariants` requires a globally conserved object and proved
+exclusive occupancy. `row_count_preserved` gives counts from top to bottom,
+`column_count_preserved` from left to right. Ignore static objects. Include
+player input, explicit movement, direct shifts and inherited directions.
+An RHS `no Player` can leave movement on an empty slot. Another mover can
+enter that slot and move again on a different axis in the same resolution.
+
+`component_count_preserved` applies to one board. Remove cells occupied by
+proved permanent same-layer barriers, then flood four-way neighbors.
+`component_by_cell[x * height + y]` is −1 on a barrier and otherwise the
+zero-based index into that board's `counts`. Regions are numbered by the
+first cell encountered in column order. There must be at least two regions.
+Direct replacements must balance within every contiguous run of changed
+cells. A jump across a gap may still preserve rows or columns.
+
+The runtime runner recomputes the totals, residues and vectors at the start
+and after inputs, including restores. It independently checks barrier
+occupancy and connectivity. Focused examples and counterexamples live in
+`static_analysis_{deltas,conservation,regions}_node.js`.
+
+## Multi-cell pieces in authored levels
+
+`authored_composites` is a candidate family. A shared legend property,
+coordinated movement of adjacent parts, or a glyph combining different
+layers provides the initial link. Require at least two distinct placements
+and exact coverage by translations across the playable starts. Parts can
+repeat within a footprint, and copies can touch. Every occurrence must be
+accounted for. Drop ambiguous overlapping descriptions that cannot be
+merged. The resulting `authored_composite` records offsets, object names
+per cell and multiplicities per level. A candidate carries no guarantee
+about reachable states and adds no solver precondition.
+
+Run the following to export shapes and proved count expressions for a generator.
+
+```sh
+node src/tests/run_ps_static_analysis.js \
+  "src/tests/solver_tests/The sponge what lights up the seafloor.txt" --generation-structure
+```
+
+The export omits authored totals. MIS rechecks each shape and evaluates the
+expressions on the edited seed. Its arbitrary-board solver report omits
+layout candidates. The preset builder uses a separate pass over real
+starting boards. See `static_analysis_composites_node.js`,
+`mis_structures_node.js` and `mis_guided_node.js` for inference, exact
+tiling and cross-backend checks.
+
 ## Movement, random replacements and collision layers
 
 Movement reads use the same five-bit sets for Action tags, dependency edges
@@ -150,7 +249,8 @@ every playthrough.
 ### Dynamic coverage audit (2026-10-25)
 
 The general replay oracle currently checks static objects/layers, inert layers,
-quantity bounds and linear count invariants, temporary and unreachable objects,
+quantity bounds, linear, weighted, modular and regional count invariants,
+temporary and unreachable objects,
 per-level object universes, selected cosmetic/rule-suppression/merge projections,
 action and tick no-ops, no-again/no-random claims, winflow cache validity, and
 certified wake-mask coverage. Most invariant checks run at stable turn
