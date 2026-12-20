@@ -58,6 +58,7 @@ mis_analysis_tests:
 	$(NODE) src/tests/mis_analysis_browser.cjs
 
 mis_levels_tests:
+	$(NODE) src/tests/mis_solution_rank_browser.cjs
 	$(NODE) src/tests/mis_level_ownership_browser.cjs
 	$(NODE) src/tests/mis_levels_browser.cjs
 	$(NODE) src/tests/mis_recovery_browser.cjs
@@ -1957,6 +1958,7 @@ mis_web_serve:
 
 mis_tests:
 	$(NODE) src/tests/mis_board_node.js
+	$(NODE) --test src/tests/mis_solution_rank_node.cjs
 	$(NODE) src/tests/mis_generation_pool_node.js
 	$(NODE) src/tests/mis_structures_node.js
 	$(NODE) src/tests/mis_guided_node.js

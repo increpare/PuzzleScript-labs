@@ -1509,13 +1509,19 @@ const MISCore = (function () {
 
 	// Check a worker's solution with the original rules, including explicit WIN
 	// commands and wins during run_rules_on_level_start.
-	function validateSolution(model, board, solution) {
+	// The optional observer sees live cells at settled input boundaries,
+	// including the start and first win. Copy any data needed after return.
+	function validateSolution(model, board, solution, observe) {
 		if (!Array.isArray(solution)) return false;
 		loadBoardIntoEngine(model, board);
+		if (observe) observe(level.objects, 0);
 		if (wonFlag || winconditionsNow()) return true;
-		for (const input of solution) {
+		for (let i = 0; i < solution.length; i++) {
+			const input = solution[i];
 			if (!Number.isInteger(input) || input < 0 || input > 4) return false;
-			if (engineStep(input).won || winconditionsNow()) return true;
+			const won = engineStep(input).won || winconditionsNow();
+			if (observe) observe(level.objects, i + 1);
+			if (won) return true;
 		}
 		return false;
 	}

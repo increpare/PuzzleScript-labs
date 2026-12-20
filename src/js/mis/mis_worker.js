@@ -26,6 +26,7 @@ let native = null;
 let backendNote = '';
 let solverBackend = null;
 let preparation = null;
+let rankSolutions = null;
 
 function loadNative() {
 	if (loadNative.promise) return loadNative.promise;
@@ -65,7 +66,19 @@ function packResult(r) {
 self.onmessage = function (e) {
 	const msg = e.data;
 	try {
-		if (msg.type === 'init') {
+		if (msg.type === 'rankSolutions') {
+			// A separate, lazy Web Worker in both browser and desktop builds.
+			// Never switch the solver workers' active game or consume their queue.
+			if (!rankSolutions) {
+				importScripts('mis_solution_rank.js');
+				const res = misCompile(msg.source);
+				if (!res.ok || res.hasErrors) throw new Error('Cannot compile replay game');
+				const original = MISCore.extractModel(msg.source);
+				if (original.usesRandom || MISCore.compiledRuleLines().random) throw new Error('Random rules');
+				rankSolutions = MISSolutionRank.create(original, MISCore);
+			}
+			reply({ type: 'rankedSolutions', id: msg.id, result: rankSolutions(msg.cards, msg.seed) });
+		} else if (msg.type === 'init') {
 			assignGeneration([]);
 			const res = misCompile(msg.source);
 			model = res.ok ? MISCore.extractModel(msg.source) : null;

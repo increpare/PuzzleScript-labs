@@ -202,6 +202,8 @@ body.resizing-panes, body.resizing-panes * { cursor: var(--resize-cursor) !impor
 .mis-win95 #gen-btn { min-width: 100px; font-weight: bold; }
 .mis-win95 .suggest-head label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
 .mis-win95 #rank-select { max-width: 146px; }
+.mis-win95 #solution-status { flex: none; padding: 0 4px 4px; font-size: 11px; }
+.mis-win95 .card.solution-pick { border-color: var(--accent-2); }
 .mis-win95 .meter { flex: none; font-size: 11px; max-height: 48px; overflow: auto; }
 .mis-win95 #cards { flex: 1; min-height: 0; max-height: none; grid-template-columns: repeat(auto-fill,minmax(126px,1fr)); align-content: start; gap: 6px; padding: 6px; }
 .mis-win95 .card { padding: 5px; border: 1px solid #808080; min-width: 0; }

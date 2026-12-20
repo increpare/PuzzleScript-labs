@@ -8,6 +8,27 @@ immediately; generation uses seven CPU producers plus two scorers for GPU
 discoveries, with fair admission and supported exact GPU BFS scoring. Missing CUDA retains native CPU execution; missing native helpers
 use the bundled WASM worker. JavaScript remains selectable. Other platforms
 currently retain WASM. See [backend build/distribution details](backend/README.md).
+
+**Rank by → Different solutions** compares up to 24 unpinned suggestions,
+starting with intact structures and higher effort. A background worker
+replays the saved inputs under the original rules. Among up to four marked
+boards, each solution wins only its own board. Each pair differs on at least
+two tiles or 2% of the grid rounded up, whichever is larger.
+
+MIS lowers the rank of a route that reaches the original starting board
+before winning or also solves the original. When the original has a verified
+solution, MIS checks the reverse direction too. It also looks for long
+repeated sequences of changes anywhere along the routes, including shared
+endings. A match needs at least four consecutive changes covering at least
+75% of the shorter route's changes. Each change records the objects added
+and removed at each location after automatic turns settle. Unchanged
+turns and unrelated scenery have no effect.
+
+This compares the current saved solutions. A shorter proof can change
+the selection, and other solutions may still work on several boards.
+Structure and difficulty remain preferences. The eight visible slots
+can include unmarked suggestions. Random games skip the comparison.
+
 It runs offline, including its bundled demos.
 Per-level generation continues when the window is minimized; it does not keep the computer awake. Generated collections
 are checkpointed locally and reopen paused.

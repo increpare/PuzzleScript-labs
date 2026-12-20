@@ -96,6 +96,7 @@
 					<select id="rank-select">
 						<option value="hard">Hardest</option>
 						<option value="structure">Structure first</option>
+						<option value="solutions">Different solutions</option>
 						<option value="diverse">Hardest + diverse</option>
 						<option value="long">Longest solution</option>
 						<option value="elegant">Hard with few pieces</option>
@@ -106,6 +107,7 @@
 				<button class="ghost" id="clear-cards" title="Forget unpinned suggestions">Clear</button>
 			</div>
 			<div class="meter" id="meter"><span class="faint">Pick a transform on the right (or write one), then press Generate. Suggestions are ranked by how hard the solver finds them.</span></div>
+			<div id="solution-status" role="status" hidden title="Compares up to 24 unpinned suggestions. Each marked solution wins only its own marked board. Routes that reach the original start or repeat most of a shorter route rank lower."></div>
 			<div id="cards"></div>
 		</div>
 		<div id="console" role="region" aria-label="Console" hidden>
@@ -180,6 +182,7 @@
 					<li>With <i>Continue from pick</i> on, each pick becomes the new starting point. The history strip lets you go back and branch.</li>
 					<li><b>Simplify</b> strips objects the solution doesn't need (window dressing) without changing the shortest solution.</li>
 				</ol>
+				<p>Choose <b>Rank by → Different solutions</b> to compare saved routes. MIS marks up to four suggestions whose solutions each win only their own marked board. It favours routes that avoid the original start and long sequences of identical board changes. The comparison can change when MIS finds a shorter solution.</p>
 				<p>Each sample applies the transform once to the starting level, with the counts you wrote. Hovering only previews a result; it does not change the starting level.</p>
 				<h3>Game source navigation</h3>
 				<p><kbd>Ctrl</kbd>-click (<kbd>Cmd</kbd>-click on Mac) a level grid to select it in the main board. Any row of the grid works.</p>

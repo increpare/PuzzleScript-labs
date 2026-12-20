@@ -131,6 +131,7 @@
 		$('transform-level').textContent = 'Level ' + (countPlayableBefore(app.levelIndex) + 1);
 	}
 	function invalidateWorkspace(ws, clearPins) {
+		if (solutionCheck && solutionCheck.ws === ws) stopSolutionCheck();
 		const running = ws.gen && ws.gen.running;
 		if (ws.restartTransform) { clearTimeout(ws.restartTransform); ws.restartTransform = null; }
 		if (ws.gen) ws.gen.running = false;
@@ -260,6 +261,7 @@
 		try { model = C.extractModel(text); } catch (e) { console.error(e); }
 		if (!model) return false;
 		const oldModel = app.model;
+		stopSolutionCheck();
 		app.model = model;
 		app.compiledText = text;
 		app.rules = computeRules(text);
@@ -1937,6 +1939,13 @@
 		const ranked = cards.slice().sort(function (a, b) { return b.result.effort - a.result.effort; });
 		// Keep a full row for Structure first even when ordinary edits score higher.
 		const kept = new Set(ranked.filter(function (c) { return c.keepsStructure; }).slice(0, SHOWN_CARDS));
+		// Different solutions can find a distinct route below that row.
+		// Protect its picks when trimming live cards or saving a checkpoint.
+		const last = solutionCheck?.last;
+		if (last) for (const i of last.result.indices) {
+			const card = last.cards[i];
+			if (cards.includes(card) && card.result.solution === last.paths[i]) kept.add(card);
+		}
 		for (const c of ranked) {
 			if (kept.size >= limit) break;
 			kept.add(c);
@@ -2081,7 +2090,7 @@
 		const mode = $('rank-select').value;
 		const cards = app.cards.filter(function (c) { return c.baseKey === (app.gen ? app.gen.baseKey : c.baseKey); });
 		if (mode === 'hard') cards.sort(function (a, b) { return b.result.effort - a.result.effort; });
-		else if (mode === 'structure') cards.sort(function (a, b) { return Number(!!b.keepsStructure) - Number(!!a.keepsStructure) || b.result.effort - a.result.effort; });
+		else if (mode === 'structure' || mode === 'solutions') cards.sort(function (a, b) { return Number(!!b.keepsStructure) - Number(!!a.keepsStructure) || b.result.effort - a.result.effort; });
 		else if (mode === 'long') cards.sort(function (a, b) { return b.result.length - a.result.length || b.result.effort - a.result.effort; });
 		else if (mode === 'elegant') cards.sort(function (a, b) { return b.result.effort / Math.max(1, b.objects) - a.result.effort / Math.max(1, a.objects); });
 		else if (mode === 'diverse' && cards.length) {
@@ -2103,6 +2112,96 @@
 		return cards;
 	}
 
+	// One replay worker for the selected level only. Coalesce streaming
+	// updates while it works, then reconsider the latest cards on completion.
+	let solutionCheck = null;
+	function stopSolutionCheck() {
+		if (!solutionCheck) return;
+		clearTimeout(solutionCheck.timer);
+		solutionCheck.worker?.terminate();
+		solutionCheck = null;
+	}
+
+	function rankSolutions(cards) {
+		const status = $('solution-status');
+		const enabled = $('rank-select').value === 'solutions' && cards.length >= 2 && !!app.board;
+		const ws = workspace();
+		const random = app.model?.usesRandom || app.rules?.random;
+		if (!enabled || random || (solutionCheck && (solutionCheck.ws !== ws || solutionCheck.baseKey !== ws.boardKey))) stopSolutionCheck();
+		status.hidden = !enabled;
+		if (!enabled) return null;
+		if (random) {
+			status.textContent = 'Random rules prevent reliable solution checks.';
+			return null;
+		}
+		const unavailable = 'Solution check unavailable. Showing the original order.';
+		if (solutionCheck?.failed) {
+			status.textContent = unavailable;
+			return null;
+		}
+		// Looking beyond the visible row matters when all of the leading
+		// solutions converge on the same board after a few moves.
+		const shelf = cards.slice(0, 3 * SHOWN_CARDS);
+		const base = app.gen?.base || app.board;
+		const originalPath = currentResult?.status === 'solved' && C.boardsEqual(base, app.board)
+			? currentResult.solution : null;
+		// A shortest-path proof replaces the inputs on an existing card.
+		// Compare both identities before applying any asynchronous result.
+		const last = solutionCheck && solutionCheck.last;
+		if (last && last.originalPath === originalPath && shelf.length === last.cards.length && shelf.every((c, i) =>
+			c === last.cards[i] && c.result.solution === last.paths[i])) {
+			const { indices, checked, order, visits, similar } = last.result;
+			const summary = ['Checked ' + checked, indices.length >= 2 ? indices.length + ' marked' : 'No distinct pair'];
+			if (visits.length) summary.push(visits.length + (visits.length === 1 ? ' reaches' : ' reach') + ' the original start');
+			if (similar.length) summary.push(similar.length + ' similar to the original');
+			status.textContent = summary.join(' · ');
+			const notes = new Map();
+			for (const { index, step } of visits) notes.set(shelf[index], {
+				label: step ? 'Original at move ' + step : 'Original at start',
+				title: step ? 'The saved solution reaches the original starting board at move ' + step + '.' :
+					'The starting rules produce the original board before the first move.',
+			});
+			for (const index of similar) notes.set(shelf[index], {
+				label: 'Similar to original',
+				title: 'A saved solution wins both boards, or the routes share most of the shorter route’s board changes.',
+			});
+			const sorted = order.map(i => shelf[i]);
+			cards.splice(0, shelf.length, ...sorted, ...shelf.filter(c => !sorted.includes(c)));
+			return { picks: indices.length >= 2 ? indices.map(i => shelf[i]) : [], notes };
+		}
+		status.textContent = 'Comparing saved solutions…';
+		if (solutionCheck && solutionCheck.busy) return null;
+		const fresh = !solutionCheck;
+		if (fresh) solutionCheck = { ws, baseKey: ws.boardKey };
+		const state = solutionCheck;
+		const paths = shelf.map(c => c.result.solution);
+		state.busy = true;
+		function finish(result) {
+			if (state !== solutionCheck || !state.busy) return;
+			clearTimeout(state.timer);
+			state.busy = false;
+			if (result) state.last = { cards: shelf, paths, originalPath, result };
+			else {
+				state.failed = true;
+				state.worker?.terminate();
+			}
+			renderCards(true);
+		}
+		try {
+			if (fresh) state.worker = new Worker(WORKER_URL);
+			state.worker.onmessage = e => finish(e.data.type === 'rankedSolutions' ? e.data.result : null);
+			state.worker.onerror = () => finish(null);
+			state.timer = setTimeout(() => finish(null), 8000);
+			state.worker.postMessage({ type: 'rankSolutions', source: fresh ? app.compiledText : undefined,
+				seed: { board: base, solution: originalPath },
+				cards: shelf.map(c => ({ board: c.board, solution: c.result.solution })) });
+		} catch (err) {
+			stopSolutionCheck();
+			status.textContent = unavailable;
+		}
+		return null;
+	}
+
 	function renderCards(deferWhileInteracting) {
 		const el = $('cards');
 		if (deferWhileInteracting && (el.querySelector('.card:hover') || el.contains(document.activeElement))) {
@@ -2115,7 +2214,8 @@
 		if (app.special && app.special.levelIndex === app.levelIndex) list.push(app.special);
 		app.pinned.filter(function (c) { return c.levelIndex === app.levelIndex; }).forEach(function (c) { list.push(c); });
 		const ranked = rankCards().filter(function (c) { return !app.pinned.some(function (p) { return p.key === c.key; }); });
-		ranked.slice(0, SHOWN_CARDS).forEach(function (c) { list.push(c); });
+		const comparison = rankSolutions(ranked);
+		list.push(...ranked.slice(0, SHOWN_CARDS));
 		proveShown(list);
 		if (!list.length) {
 			setPreview(null);
@@ -2153,7 +2253,12 @@
 			d.card = c;
 			d.className = 'card' + (c.pinnedCard ? ' pinned' : '') + (c.specialLabel ? ' special' : '');
 			const label = d.querySelector('.label');
-			label.textContent = c.specialLabel || (c.keepsStructure ? 'Structure kept' : '');
+			const number = comparison ? comparison.picks.indexOf(c) + 1 : 0;
+			const note = comparison?.notes.get(c);
+			const structure = c.keepsStructure ? 'Structure kept' : '';
+			label.textContent = c.specialLabel || note?.label || (number ? (structure ? '#' + number + ' · ' + structure : 'Solution ' + number) : structure);
+			label.title = note ? note.title + (structure ? ' ' + structure + '.' : '') : '';
+			d.classList.toggle('solution-pick', !!number);
 			label.hidden = !label.textContent;
 			const r = c.result;
 			let delta = '';
