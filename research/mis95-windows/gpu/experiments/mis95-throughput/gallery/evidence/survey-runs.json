@@ -1,0 +1,30 @@
+[
+  {
+    "start": "2026-12-19T17:47:06.055Z",
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "stop": "2026-12-19T17:51:29.567Z",
+    "complete": true
+  },
+  {
+    "start": "2026-12-19T17:52:21.550Z",
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "stop": "2026-12-19T17:52:49.898Z",
+    "complete": true
+  }
+]

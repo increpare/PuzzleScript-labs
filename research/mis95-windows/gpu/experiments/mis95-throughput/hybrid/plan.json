@@ -1,0 +1,9 @@
+{
+  "duration": 5000,
+  "cases": [
+    {"f":133,"round":0,"shapes":2,"sums":[[[7,2],[8,1]]]},
+    {"f":134,"round":0,"shapes":1,"sums":[]},
+    {"f":1,"round":0,"shapes":0,"sums":[[[4,1]]]},
+    {"f":133,"round":1,"shapes":2,"sums":[[[7,2],[8,1]]]}
+  ]
+}

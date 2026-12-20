@@ -1,0 +1,3402 @@
+{
+  "hardware": {
+    "os": "Windows 11 Pro",
+    "hostname": "DESKTOP-JGRH0EH",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "driver": "617.42",
+    "release": "10.0.26300",
+    "node": "v22.12.0"
+  },
+  "identity": "341686a19bf14adcad4d04c9798206e11bcbfbaaedcc735a09bda8c3ae8f4c02",
+  "control": "4314aec19f888b5cd621a336f0fd0db34730b320736d84c8eb725b3dafe57a2b",
+  "scripts": {
+    "signature": "36a39b5d76e06093366dcf2563b175c3cc049108ccf87513cb25871bc2018d3f",
+    "archive": "e38eb1e8380b04904ce12408b34b6a3f50f31b4c4b13f1bc2fbbf60ae2dcf4c8",
+    "policy": "84ea8dba67b6b31e2a2286219166c6614e5d100646f890aa296d66499c9aa4fc",
+    "live": "b5663f7b70d65a78cb4179f5e03fe0126822cc08663280c72f005d7367e38ab6",
+    "stage": "b2d2d99a21e952f0284ae023da3f2a3a10509bf4e50d2748c1690c8e1f1ae4cd",
+    "../hybrid/audit": "426f74f11f8cc10e5fbeda864297c8aa1de9a8aa4fd317121609b4d2facef9cf",
+    "../hybrid/fixtures": "4d792bcbaf72020fffd92dc66f2c6a0398be167feb4de6047d8b915d9fa55b5e",
+    "../hybrid/structure": "641d77e1fffde235ab34cad36a6189f8915f19bef74382d8a2655b614ef071ba"
+  },
+  "trials": [
+    {
+      "f": 133,
+      "level": 1,
+      "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+      "effort": 503,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Player_tl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Player_tr",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Player_bl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Player_br",
+                  "sponge_thin"
+                ]
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Crate_tl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Crate_tr"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Crate_bl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Crate_br"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "sponge_thick",
+                "coefficient": 2
+              },
+              {
+                "object": "sponge_thin",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 834327034,
+      "round": 0,
+      "duration": 5000,
+      "arms": [
+        "hybrid",
+        "diverse"
+      ]
+    },
+    {
+      "f": 134,
+      "level": 4,
+      "sha256": "c4e5d94a3f915f5360775cb72d0ab9c1766d1a2d625da5f3395589d3dde9a85c",
+      "effort": 129,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "elephantA_1"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 0,
+                "objects": [
+                  "elephantA_1"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "elephantA_2"
+                ]
+              },
+              {
+                "dx": 3,
+                "dy": 0,
+                "objects": [
+                  "elephantA_2"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 0,
+                "objects": [
+                  "elephantA_3"
+                ]
+              },
+              {
+                "dx": 3,
+                "dy": 1,
+                "objects": [
+                  "elephantA_4"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 1,
+                "objects": [
+                  "elephantA_5"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 2,
+                "objects": [
+                  "elephantA_6"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 2,
+                "objects": [
+                  "elephantA_7"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 2,
+                "objects": [
+                  "elephantA_8"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 2,
+                "objects": [
+                  "elephantA_9"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 3,
+                "objects": [
+                  "elephantA_10"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 3,
+                "objects": [
+                  "elephantA_10"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 3,
+                "objects": [
+                  "elephantA_11"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 1,
+                "objects": [
+                  "elephantA_12"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": []
+      },
+      "seed": 2472575568,
+      "round": 0,
+      "duration": 5000,
+      "arms": [
+        "diverse",
+        "hybrid"
+      ]
+    },
+    {
+      "f": 1,
+      "level": 1,
+      "sha256": "f3b2815e76d4192a325f069e50dc5bd1d5aa336e72b79b606320cf30a0b0cc13",
+      "effort": 280,
+      "spec": {
+        "shapes": [],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "Crate",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 3088601353,
+      "round": 0,
+      "duration": 5000,
+      "arms": [
+        "hybrid",
+        "diverse"
+      ]
+    },
+    {
+      "f": 133,
+      "level": 1,
+      "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+      "effort": 503,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Player_tl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Player_tr",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Player_bl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Player_br",
+                  "sponge_thin"
+                ]
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Crate_tl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Crate_tr"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Crate_bl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Crate_br"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "sponge_thick",
+                "coefficient": 2
+              },
+              {
+                "object": "sponge_thin",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 2882744135,
+      "round": 1,
+      "duration": 5000,
+      "arms": [
+        "diverse",
+        "hybrid"
+      ]
+    },
+    {
+      "f": 133,
+      "level": 1,
+      "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+      "effort": 503,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Player_tl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Player_tr",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Player_bl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Player_br",
+                  "sponge_thin"
+                ]
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Crate_tl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Crate_tr"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Crate_bl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Crate_br"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "sponge_thick",
+                "coefficient": 2
+              },
+              {
+                "object": "sponge_thin",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 1123977173,
+      "round": 2,
+      "duration": 5000,
+      "arms": [
+        "hybrid",
+        "diverse"
+      ]
+    },
+    {
+      "f": 133,
+      "level": 1,
+      "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+      "effort": 503,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Player_tl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Player_tr",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Player_bl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Player_br",
+                  "sponge_thin"
+                ]
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Crate_tl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Crate_tr"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Crate_bl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Crate_br"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "sponge_thick",
+                "coefficient": 2
+              },
+              {
+                "object": "sponge_thin",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 4279009993,
+      "round": 3,
+      "duration": 5000,
+      "arms": [
+        "diverse",
+        "hybrid"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "name": "133-0-hybrid",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 0,
+      "seed": 834327034,
+      "arm": "hybrid",
+      "base": 503,
+      "sha256": "1c760ff9579f49fe0e30cf6d0aa6622b6ffe5ab261324753aaa7c2c0c7be4695",
+      "stopMs": 5002.6808,
+      "began": "2026-12-20T03:31:03.349Z",
+      "finished": "2026-12-20T03:31:10.546Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 55,
+      "invalid": 0,
+      "gpuAttempts": 1290,
+      "gpuErrors": 0,
+      "raw": 17,
+      "rawMs": 1420.2397,
+      "rawPeak": 1507,
+      "faithful": 13,
+      "faithfulMs": 3006.2105,
+      "refined": 13,
+      "refinedMs": 3006.2105,
+      "peak": 1419,
+      "best": 1,
+      "diverseMs": null,
+      "stats": {
+        "scanned": 13,
+        "duplicates": 0,
+        "repeatPath": 8,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 5,
+        "ms": 106.87289999999939,
+        "inputAndEventEdges": 0,
+        "crossPairs": 0,
+        "substitutions": 0,
+        "queued": 0
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 26,
+        "sameInput": 14,
+        "alsoWin": 12,
+        "oneWay": 12,
+        "similar": 0,
+        "choice": [
+          0
+        ],
+        "wins": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "pairs": [],
+      "picked": [
+        {
+          "id": "5c0dca98bf66fd825fb264840bcaf2c7955e73a6c8ebd78c0240ee6cc84f5fa6",
+          "ms": 766.4423999999999,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 609,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 38,
+          "events": 16
+        }
+      ]
+    },
+    {
+      "name": "133-0-diverse",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 0,
+      "seed": 834327034,
+      "arm": "diverse",
+      "base": 503,
+      "sha256": "5215dc88e1acbc98fda9501f87b615aee530512b420d9c0421b5e039ae05899f",
+      "stopMs": 5001.9612,
+      "began": "2026-12-20T03:31:11.943Z",
+      "finished": "2026-12-20T03:31:19.008Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 75,
+      "invalid": 0,
+      "gpuAttempts": 1258,
+      "gpuErrors": 0,
+      "raw": 17,
+      "rawMs": 1418.0611000000008,
+      "rawPeak": 2982,
+      "faithful": 12,
+      "faithfulMs": 2209.461000000001,
+      "refined": 12,
+      "refinedMs": 2209.461000000001,
+      "peak": 1330,
+      "best": 4,
+      "diverseMs": 3933.1411000000007,
+      "stats": {
+        "scanned": 8,
+        "duplicates": 0,
+        "repeatPath": 0,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 8,
+        "ms": 458.291900000002,
+        "inputAndEventEdges": 19,
+        "crossPairs": 7,
+        "substitutions": 0,
+        "queued": 0
+      },
+      "policy": {
+        "novel": 4,
+        "reused": 4152,
+        "translated": 80,
+        "intercept": 47,
+        "credited": 949,
+        "repeat": 4,
+        "patches": 1,
+        "goalMoves": 65,
+        "slots": 4,
+        "credits": [
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate"
+        ]
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 28,
+        "sameInput": 0,
+        "alsoWin": 0,
+        "oneWay": 0,
+        "similar": 9,
+        "choice": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 12,
+          "events": 11,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 8,
+          "events": 10,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 7,
+          "events": 7,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 20,
+          "events": 14,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 24,
+          "events": 15,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 23,
+          "events": 15,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "21b9d7e8b10c226dd16f9d1a2951cbba5aa92fa95d2f155daad333e871f9233b",
+          "ms": 279.2458000000006,
+          "edits": [
+            "Target"
+          ],
+          "effort": 664,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 44,
+          "events": 20
+        },
+        {
+          "id": "9e73dbf2d31a10336fd18807771f8414a5eb6638fd8e96cd389ba4c4dc4ae7e3",
+          "ms": 2209.5362999999998,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin",
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br"
+          ],
+          "effort": 1330,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 39,
+          "events": 12
+        },
+        {
+          "id": "f780ac651bf6d9140ae74d4df4f739944ace52589ee531ccd8eb565848ea6c5d",
+          "ms": 3296.700500000001,
+          "edits": [
+            "Target"
+          ],
+          "effort": 534,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 38,
+          "events": 18
+        },
+        {
+          "id": "f519bb37c716e5957a65eef2dd610f5a2e6c02e6471462cb9b5216e340f1e491",
+          "ms": 3803.1356000000014,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin",
+            "Target"
+          ],
+          "effort": 997,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 50,
+          "events": 22
+        }
+      ]
+    },
+    {
+      "name": "134-0-diverse",
+      "title": "Put the logs in the water, elephant!",
+      "f": 134,
+      "round": 0,
+      "seed": 2472575568,
+      "arm": "diverse",
+      "base": 129,
+      "sha256": "66d0a0f7a329b2c1d7fe1a86d369c0bdd867002f8349629edc22b14ccf52f77d",
+      "stopMs": 5000.2896,
+      "began": "2026-12-20T03:31:20.480Z",
+      "finished": "2026-12-20T03:31:27.460Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 973,
+      "invalid": 0,
+      "gpuAttempts": 1692,
+      "gpuErrors": 0,
+      "raw": 746,
+      "rawMs": 136.8251999999993,
+      "rawPeak": 13408,
+      "faithful": 685,
+      "faithfulMs": 158.3914999999979,
+      "refined": 329,
+      "refinedMs": 158.3914999999979,
+      "peak": 13408,
+      "best": 4,
+      "diverseMs": 206.54229999999734,
+      "stats": {
+        "scanned": 6,
+        "duplicates": 0,
+        "repeatPath": 0,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 6,
+        "ms": 65.8373999999967,
+        "inputAndEventEdges": 10,
+        "crossPairs": 7,
+        "substitutions": 1,
+        "queued": 0
+      },
+      "policy": {
+        "novel": 5,
+        "reused": 14,
+        "translated": 10,
+        "intercept": 13,
+        "credited": 6,
+        "repeat": 1,
+        "patches": 0,
+        "goalMoves": 0,
+        "slots": 3,
+        "credits": [
+          "remove-2",
+          "add-3",
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate"
+        ]
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 28,
+        "sameInput": 1,
+        "alsoWin": 5,
+        "oneWay": 2,
+        "similar": 4,
+        "choice": [
+          0,
+          2,
+          4,
+          5
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 7,
+          "events": 3,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 5,
+          "events": 3,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 5,
+          "events": 2,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 21,
+          "events": 5,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 20,
+          "events": 3,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 19,
+          "events": 4,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "daf44ed5506bb3141b551dd7ccd054c9112f62edca46eebf1790e0548f4ebdfd",
+          "ms": 126.40309999999954,
+          "edits": [
+            "log"
+          ],
+          "effort": 414,
+          "origin": "add-3",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 26,
+          "events": 9
+        },
+        {
+          "id": "bfdd46bdf773d954d72f26ac730ae7f737fb28b67c22a8abb1d4c7fbd202b8cf",
+          "ms": 149.35080000000016,
+          "edits": [
+            "wall",
+            "elephantA_1",
+            "elephantA_2",
+            "elephantA_3",
+            "elephantA_4",
+            "elephantA_5",
+            "elephantA_6",
+            "elephantA_7",
+            "elephantA_8",
+            "elephantA_9",
+            "elephantA_10",
+            "elephantA_11",
+            "elephantA_12"
+          ],
+          "effort": 579,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 26,
+          "events": 6
+        },
+        {
+          "id": "1f76fef449557638016a1929b3bd1e1afb16e08007b12aef489de660a32f5f39",
+          "ms": 177.33619999999792,
+          "edits": [
+            "elephantA_1",
+            "elephantA_2",
+            "elephantA_3",
+            "elephantA_4",
+            "elephantA_5",
+            "elephantA_6",
+            "elephantA_7",
+            "elephantA_8",
+            "elephantA_9",
+            "elephantA_10",
+            "elephantA_11",
+            "elephantA_12"
+          ],
+          "effort": 148,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 27,
+          "events": 6
+        },
+        {
+          "id": "6dfd6fbce0886c4925c6a932fa222a1e6ee3c7e647f475db84c707139d2aa888",
+          "ms": 191.96579999999813,
+          "edits": [
+            "elephantA_1",
+            "elephantA_2",
+            "elephantA_3",
+            "elephantA_4",
+            "elephantA_5",
+            "elephantA_6",
+            "elephantA_7",
+            "elephantA_8",
+            "elephantA_9",
+            "elephantA_10",
+            "elephantA_11",
+            "elephantA_12"
+          ],
+          "effort": 375,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "gpu",
+          "inputs": 32,
+          "events": 7
+        }
+      ]
+    },
+    {
+      "name": "134-0-hybrid",
+      "title": "Put the logs in the water, elephant!",
+      "f": 134,
+      "round": 0,
+      "seed": 2472575568,
+      "arm": "hybrid",
+      "base": 129,
+      "sha256": "2177b1a82f3dc6cf708a544c1c709f6f22cd02dae20cc9c5b28d346da915c4c2",
+      "stopMs": 5006.520400000001,
+      "began": "2026-12-20T03:31:27.813Z",
+      "finished": "2026-12-20T03:31:34.568Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 831,
+      "invalid": 0,
+      "gpuAttempts": 1509,
+      "gpuErrors": 0,
+      "raw": 623,
+      "rawMs": 139.9715000000033,
+      "rawPeak": 11022,
+      "faithful": 557,
+      "faithfulMs": 203.28840000000127,
+      "refined": 300,
+      "refinedMs": 203.28840000000127,
+      "peak": 11022,
+      "best": 4,
+      "diverseMs": 259.65880000000107,
+      "stats": {
+        "scanned": 7,
+        "duplicates": 0,
+        "repeatPath": 0,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 7,
+        "ms": 57.59190000000308,
+        "inputAndEventEdges": 15,
+        "crossPairs": 7,
+        "substitutions": 1,
+        "queued": 0
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 25,
+        "sameInput": 1,
+        "alsoWin": 7,
+        "oneWay": 7,
+        "similar": 0,
+        "choice": [
+          1,
+          2,
+          3,
+          6
+        ],
+        "wins": [
+          [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 9,
+          "events": 3,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 8,
+          "events": 2,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 11,
+          "events": 2,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 23,
+          "events": 5,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 23,
+          "events": 4,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 21,
+          "events": 4,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "2d5f2497a5ca0015fa77906d9b2eeb70b03135821c5022da2be7e9b4a5315a13",
+          "ms": 123.50680000000284,
+          "edits": [
+            "wall"
+          ],
+          "effort": 278,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 28,
+          "events": 8
+        },
+        {
+          "id": "1e13f6588eb38f9b20669f49a9293fc9f9820585f86daa1e2d4664ae6d2d7a2b",
+          "ms": 170.4204000000027,
+          "edits": [
+            "wall"
+          ],
+          "effort": 391,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 35,
+          "events": 6
+        },
+        {
+          "id": "31f46f6473128da0d02dc01abac59a0448707fdbbf583dff603aef68d8c2d35a",
+          "ms": 186.4887000000017,
+          "edits": [
+            "wall",
+            "log"
+          ],
+          "effort": 648,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 31,
+          "events": 6
+        },
+        {
+          "id": "d9b16505ea81a64a8fd31746ea0620bb93794c9ac49b0dfc538b9d63e6bd3f89",
+          "ms": 245.88839999999982,
+          "edits": [
+            "elephantA_1",
+            "elephantA_2",
+            "elephantA_3",
+            "elephantA_4",
+            "elephantA_5",
+            "elephantA_6",
+            "elephantA_7",
+            "elephantA_8",
+            "elephantA_9",
+            "elephantA_10",
+            "elephantA_11",
+            "elephantA_12"
+          ],
+          "effort": 745,
+          "lane": "guided",
+          "role": "gpu",
+          "inputs": 33,
+          "events": 7
+        }
+      ]
+    },
+    {
+      "name": "1-0-hybrid",
+      "title": "Microban",
+      "f": 1,
+      "round": 0,
+      "seed": 3088601353,
+      "arm": "hybrid",
+      "base": 280,
+      "sha256": "2bf9c870790eb046104a970fd5c7e8e085e96f9a8ef38148cfa5a3945c3f9db7",
+      "stopMs": 4999.550799999997,
+      "began": "2026-12-20T03:31:34.902Z",
+      "finished": "2026-12-20T03:31:42.357Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 7519,
+      "invalid": 0,
+      "gpuAttempts": 6681,
+      "gpuErrors": 0,
+      "raw": 3497,
+      "rawMs": 47.71110000000044,
+      "rawPeak": 2665,
+      "faithful": 3476,
+      "faithfulMs": 62.48449999999866,
+      "refined": 1533,
+      "refinedMs": 62.48449999999866,
+      "peak": 2665,
+      "best": 4,
+      "diverseMs": 133.1345999999976,
+      "stats": {
+        "scanned": 37,
+        "duplicates": 0,
+        "repeatPath": 21,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 11,
+        "ms": 77.41920000000391,
+        "inputAndEventEdges": 39,
+        "crossPairs": 30,
+        "substitutions": 14,
+        "queued": 5
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 28,
+        "sameInput": 5,
+        "alsoWin": 13,
+        "oneWay": 13,
+        "similar": 0,
+        "choice": [
+          0,
+          3,
+          5
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 18,
+          "events": 5,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 20,
+          "events": 6,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 6,
+          "events": 2,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 19,
+          "events": 6,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 16,
+          "events": 4,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 19,
+          "events": 4,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "5b3efe7bd2232db6fdfacb731b1f962c37320c23eea077100e9a6b843451106e",
+          "ms": 36.41549999999552,
+          "edits": [
+            "Target",
+            "Crate"
+          ],
+          "effort": 290,
+          "lane": "auto",
+          "role": "cpu",
+          "inputs": 32,
+          "events": 10
+        },
+        {
+          "id": "d5db6cb4efe3876cb3794475baa22515399f18bb2ea00974c2f378bae3df6f9d",
+          "ms": 74.72249999999622,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 472,
+          "lane": "auto",
+          "role": "cpu",
+          "inputs": 29,
+          "events": 6
+        },
+        {
+          "id": "d2f78b72d048f72a0121283c7dd40a7b8590c56514bd4a4ed55b5843f7f09ad8",
+          "ms": 89.23559999999998,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 290,
+          "lane": "auto",
+          "role": "cpu",
+          "inputs": 33,
+          "events": 6
+        },
+        {
+          "id": "5153884ae46a5fe4fa8bb9ce2c4acaa9451397b82b93b2bb500b98e1eff5f3e3",
+          "ms": 92.47839999999997,
+          "edits": [
+            "Player",
+            "Wall"
+          ],
+          "effort": 559,
+          "origin": null,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 20,
+          "events": 6
+        }
+      ]
+    },
+    {
+      "name": "1-0-diverse",
+      "title": "Microban",
+      "f": 1,
+      "round": 0,
+      "seed": 3088601353,
+      "arm": "diverse",
+      "base": 280,
+      "sha256": "1c851ac324b5eede1a7180b25d720349276cfc680fbf4c495a21527a1f995746",
+      "stopMs": 4999.881800000003,
+      "began": "2026-12-20T03:31:42.564Z",
+      "finished": "2026-12-20T03:31:50.067Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 7677,
+      "invalid": 0,
+      "gpuAttempts": 7219,
+      "gpuErrors": 0,
+      "raw": 3633,
+      "rawMs": 61.74930000000313,
+      "rawPeak": 3795,
+      "faithful": 3606,
+      "faithfulMs": 61.74930000000313,
+      "refined": 1543,
+      "refinedMs": 61.74930000000313,
+      "peak": 3795,
+      "best": 4,
+      "diverseMs": 130.59939999999915,
+      "stats": {
+        "scanned": 27,
+        "duplicates": 0,
+        "repeatPath": 8,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 16,
+        "ms": 57.5107999999891,
+        "inputAndEventEdges": 53,
+        "crossPairs": 12,
+        "substitutions": 2,
+        "queued": 3
+      },
+      "policy": {
+        "novel": 3,
+        "reused": 80,
+        "translated": 0,
+        "intercept": 11,
+        "credited": 5,
+        "repeat": 10,
+        "patches": 0,
+        "goalMoves": 0,
+        "slots": 3,
+        "credits": [
+          "remove-3",
+          "remove-3"
+        ]
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 28,
+        "sameInput": 3,
+        "alsoWin": 2,
+        "oneWay": 2,
+        "similar": 16,
+        "choice": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 17,
+          "events": 6,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 18,
+          "events": 5,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 9,
+          "events": 2,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 22,
+          "events": 6,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 13,
+          "events": 3,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 11,
+          "events": 2,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "5b3efe7bd2232db6fdfacb731b1f962c37320c23eea077100e9a6b843451106e",
+          "ms": 43.666000000004715,
+          "edits": [
+            "Target",
+            "Crate"
+          ],
+          "effort": 290,
+          "lane": "auto",
+          "role": "cpu",
+          "inputs": 32,
+          "events": 10
+        },
+        {
+          "id": "9f6c6f7c745ca2d920d3980953d07b869c9edb2b2e8a1ddd85851346c17bcb9c",
+          "ms": 61.77980000000389,
+          "edits": [
+            "Player",
+            "Wall"
+          ],
+          "effort": 450,
+          "origin": "teleport-player",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 34,
+          "events": 8
+        },
+        {
+          "id": "7d3b5bcb3be57f4f3cc1c0c5aaf095faf5dc3c6100cbf6cfea0d562b308ec676",
+          "ms": 99.41679999999906,
+          "edits": [
+            "Player",
+            "Wall"
+          ],
+          "effort": 698,
+          "origin": "remove-3",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 28,
+          "events": 6
+        },
+        {
+          "id": "05c357d99659e0806f2db127db0663b475d01606bf0d0b9643c5c8be956b9e37",
+          "ms": 116.22750000000087,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 643,
+          "origin": "remove-3",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 37,
+          "events": 6
+        }
+      ]
+    },
+    {
+      "name": "133-1-diverse",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 1,
+      "seed": 2882744135,
+      "arm": "diverse",
+      "base": 503,
+      "sha256": "2fd706ac39b4715d79d04ac78f8b41a914808dc5b855e5e79844dbb89cba133d",
+      "stopMs": 5004.485000000001,
+      "began": "2026-12-20T03:31:50.390Z",
+      "finished": "2026-12-20T03:31:57.671Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 84,
+      "invalid": 0,
+      "gpuAttempts": 1331,
+      "gpuErrors": 0,
+      "raw": 32,
+      "rawMs": 417.51490000000194,
+      "rawPeak": 1476,
+      "faithful": 21,
+      "faithfulMs": 588.5642000000007,
+      "refined": 21,
+      "refinedMs": 588.5642000000007,
+      "peak": 1476,
+      "best": 4,
+      "diverseMs": 1453.3078000000023,
+      "stats": {
+        "scanned": 8,
+        "duplicates": 0,
+        "repeatPath": 0,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 7,
+        "ms": 379.9409000000014,
+        "inputAndEventEdges": 17,
+        "crossPairs": 6,
+        "substitutions": 0,
+        "queued": 1
+      },
+      "policy": {
+        "novel": 4,
+        "reused": 321,
+        "translated": 46,
+        "intercept": 8,
+        "credited": 80,
+        "repeat": 3,
+        "patches": 1,
+        "goalMoves": 52,
+        "slots": 4,
+        "credits": [
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate"
+        ]
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 28,
+        "sameInput": 0,
+        "alsoWin": 2,
+        "oneWay": 2,
+        "similar": 3,
+        "choice": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 9,
+          "events": 8,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 26,
+          "events": 19,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 29,
+          "events": 18,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 21,
+          "events": 14,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 24,
+          "events": 14,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 29,
+          "events": 20,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "21b9d7e8b10c226dd16f9d1a2951cbba5aa92fa95d2f155daad333e871f9233b",
+          "ms": 214.75320000000647,
+          "edits": [
+            "Target"
+          ],
+          "effort": 664,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 44,
+          "events": 20
+        },
+        {
+          "id": "d8747f9464c0288835ff3c11059f333d437957c084e4a81790a7bb89380bcd58",
+          "ms": 299.39130000000296,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin"
+          ],
+          "effort": 523,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 40,
+          "events": 16
+        },
+        {
+          "id": "f49d1ac336db90b26adbd636d73a3368c8e10606a0f7aee857eb9f9c19f18ed6",
+          "ms": 588.6378000000041,
+          "edits": [
+            "Target"
+          ],
+          "effort": 951,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 56,
+          "events": 28
+        },
+        {
+          "id": "c0b0af444bd9d80e0657f8798ea64b71a0e4118e287c8594e83aea7cc0edbf34",
+          "ms": 1326.6116000000038,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin",
+            "Target"
+          ],
+          "effort": 997,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 51,
+          "events": 22
+        }
+      ]
+    },
+    {
+      "name": "133-1-hybrid",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 1,
+      "seed": 2882744135,
+      "arm": "hybrid",
+      "base": 503,
+      "sha256": "c4dd14c043200a1c8fe3a7932e15fa737817e4876884fcd2906de7ef8d4aba86",
+      "stopMs": 4999.268900000003,
+      "began": "2026-12-20T03:31:59.275Z",
+      "finished": "2026-12-20T03:32:06.286Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 57,
+      "invalid": 0,
+      "gpuAttempts": 1353,
+      "gpuErrors": 0,
+      "raw": 19,
+      "rawMs": 794.9830000000002,
+      "rawPeak": 1449,
+      "faithful": 13,
+      "faithfulMs": 1297.3146000000052,
+      "refined": 13,
+      "refinedMs": 1297.3146000000052,
+      "peak": 1341,
+      "best": 3,
+      "diverseMs": null,
+      "stats": {
+        "scanned": 13,
+        "duplicates": 0,
+        "repeatPath": 3,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 10,
+        "ms": 285.7253000000128,
+        "inputAndEventEdges": 27,
+        "crossPairs": 3,
+        "substitutions": 0,
+        "queued": 0
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 28,
+        "sameInput": 3,
+        "alsoWin": 3,
+        "oneWay": 3,
+        "similar": 3,
+        "choice": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 15,
+          "events": 7,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 12,
+          "events": 11,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 19,
+          "events": 15,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "58ec12fb3d0fb1c7694625773f03b0499e6cfb58ae78b7efc65563f3c9a0f4bc",
+          "ms": 383.5972000000038,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin"
+          ],
+          "effort": 523,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 39,
+          "events": 16
+        },
+        {
+          "id": "aee3b1983ece1eddfaff2b29e07ea1563c63b494bb28a86291cb25c76e663ef0",
+          "ms": 988.6330000000016,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin",
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br"
+          ],
+          "effort": 855,
+          "origin": null,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 39,
+          "events": 16
+        },
+        {
+          "id": "be4ed6f228a092b7d5e25b9408f2231900bff90e32cd91cafe2940987b6592fb",
+          "ms": 2577.8463000000047,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 726,
+          "lane": "auto",
+          "role": "cpu",
+          "inputs": 42,
+          "events": 20
+        }
+      ]
+    },
+    {
+      "name": "133-2-hybrid",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 2,
+      "seed": 1123977173,
+      "arm": "hybrid",
+      "base": 503,
+      "sha256": "63ba6f5d4641f29327efaef92f1e6dea06bb68bca877b4ce10fa9ee601e87dd4",
+      "stopMs": 5004.259099999996,
+      "began": "2026-12-20T03:32:07.669Z",
+      "finished": "2026-12-20T03:32:14.857Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 70,
+      "invalid": 0,
+      "gpuAttempts": 1352,
+      "gpuErrors": 0,
+      "raw": 24,
+      "rawMs": 1254.335500000001,
+      "rawPeak": 14269,
+      "faithful": 16,
+      "faithfulMs": 1254.335500000001,
+      "refined": 16,
+      "refinedMs": 1254.335500000001,
+      "peak": 2048,
+      "best": 4,
+      "diverseMs": 3379.3427000000083,
+      "stats": {
+        "scanned": 13,
+        "duplicates": 0,
+        "repeatPath": 4,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 9,
+        "ms": 371.78060000002733,
+        "inputAndEventEdges": 17,
+        "crossPairs": 6,
+        "substitutions": 0,
+        "queued": 0
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 27,
+        "sameInput": 9,
+        "alsoWin": 0,
+        "oneWay": 0,
+        "similar": 11,
+        "choice": [
+          0,
+          1,
+          4,
+          7
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 8,
+          "events": 8,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 31,
+          "events": 15,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 32,
+          "events": 14,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 6,
+          "events": 8,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 6,
+          "events": 6,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 30,
+          "events": 10,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "c34c66413c34029d222bae0d1976ee72230748fa1dfaa41e4a5277c22127a418",
+          "ms": 232.0691000000079,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 605,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 40,
+          "events": 18
+        },
+        {
+          "id": "f1caf61a219efed3eadcc43151deda7e63df324ca343549c1853f48871fdbbc2",
+          "ms": 1825.2881999999954,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 2048,
+          "origin": null,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 34,
+          "events": 13
+        },
+        {
+          "id": "c79399d7ec276434669ff26e766fcf676474074c31581e89081f4533e216a999",
+          "ms": 2149.798299999995,
+          "edits": [
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br"
+          ],
+          "effort": 1939,
+          "origin": null,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 64,
+          "events": 21
+        },
+        {
+          "id": "fe5f9c81822bd842adab18888b94023cf0831c024dc01d8b20a42ff0844ae3dc",
+          "ms": 3281.2177000000083,
+          "edits": [
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br"
+          ],
+          "effort": 786,
+          "origin": null,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 34,
+          "events": 11
+        }
+      ]
+    },
+    {
+      "name": "133-2-diverse",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 2,
+      "seed": 1123977173,
+      "arm": "diverse",
+      "base": 503,
+      "sha256": "2b5e0f355da07643f910ee30158ead0c78d886c8a50c38e7aa43a6539ad5ad0c",
+      "stopMs": 4998.9388000000035,
+      "began": "2026-12-20T03:32:16.362Z",
+      "finished": "2026-12-20T03:32:23.497Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 70,
+      "invalid": 0,
+      "gpuAttempts": 1373,
+      "gpuErrors": 0,
+      "raw": 25,
+      "rawMs": 907.9706000000006,
+      "rawPeak": 14269,
+      "faithful": 16,
+      "faithfulMs": 907.9706000000006,
+      "refined": 16,
+      "refinedMs": 907.9706000000006,
+      "peak": 2387,
+      "best": 4,
+      "diverseMs": 1122.752800000002,
+      "stats": {
+        "scanned": 5,
+        "duplicates": 0,
+        "repeatPath": 0,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 5,
+        "ms": 350.6987999999983,
+        "inputAndEventEdges": 9,
+        "crossPairs": 6,
+        "substitutions": 0,
+        "queued": 0
+      },
+      "policy": {
+        "novel": 4,
+        "reused": 254,
+        "translated": 42,
+        "intercept": 9,
+        "credited": 56,
+        "repeat": 1,
+        "patches": 1,
+        "goalMoves": 30,
+        "slots": 4,
+        "credits": [
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate"
+        ]
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 27,
+        "sameInput": 0,
+        "alsoWin": 1,
+        "oneWay": 1,
+        "similar": 6,
+        "choice": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 10,
+          "events": 11,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 25,
+          "events": 14,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 28,
+          "events": 9,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 13,
+          "events": 11,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 8,
+          "events": 5,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 32,
+          "events": 11,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "21b9d7e8b10c226dd16f9d1a2951cbba5aa92fa95d2f155daad333e871f9233b",
+          "ms": 272.75010000000475,
+          "edits": [
+            "Target"
+          ],
+          "effort": 664,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 44,
+          "events": 20
+        },
+        {
+          "id": "3ba8c977780edf5a0ab1a7869de204e40946a7627b59d26d92e054cdee310b34",
+          "ms": 800.2798999999941,
+          "edits": [
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br"
+          ],
+          "effort": 873,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 36,
+          "events": 12
+        },
+        {
+          "id": "c79399d7ec276434669ff26e766fcf676474074c31581e89081f4533e216a999",
+          "ms": 820.9177999999956,
+          "edits": [
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br"
+          ],
+          "effort": 1939,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 64,
+          "events": 21
+        },
+        {
+          "id": "99e1a172f8e5d0913e48959d3d4b675f13f4b449891ac5e060fa39454066b198",
+          "ms": 985.2167999999947,
+          "edits": [
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br",
+            "Target"
+          ],
+          "effort": 783,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 36,
+          "events": 14
+        }
+      ]
+    },
+    {
+      "name": "133-3-diverse",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 3,
+      "seed": 4279009993,
+      "arm": "diverse",
+      "base": 503,
+      "sha256": "adeffc4757ff48927a82897dd997151871aeaea9cd027ed46cc17227c7746e33",
+      "stopMs": 5000.2035999999935,
+      "began": "2026-12-20T03:32:25.097Z",
+      "finished": "2026-12-20T03:32:32.405Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 70,
+      "invalid": 0,
+      "gpuAttempts": 1330,
+      "gpuErrors": 0,
+      "raw": 29,
+      "rawMs": 958.6777000000002,
+      "rawPeak": 1680,
+      "faithful": 22,
+      "faithfulMs": 958.6777000000002,
+      "refined": 22,
+      "refinedMs": 958.6777000000002,
+      "peak": 1403,
+      "best": 4,
+      "diverseMs": 2206.835500000001,
+      "stats": {
+        "scanned": 11,
+        "duplicates": 0,
+        "repeatPath": 0,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 11,
+        "ms": 806.3177000000142,
+        "inputAndEventEdges": 32,
+        "crossPairs": 11,
+        "substitutions": 1,
+        "queued": 0
+      },
+      "policy": {
+        "novel": 4,
+        "reused": 565,
+        "translated": 70,
+        "intercept": 22,
+        "credited": 136,
+        "repeat": 7,
+        "patches": 1,
+        "goalMoves": 64,
+        "slots": 4,
+        "credits": [
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate",
+          "@hybrid/translate"
+        ]
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 26,
+        "sameInput": 0,
+        "alsoWin": 5,
+        "oneWay": 5,
+        "similar": 9,
+        "choice": [
+          0,
+          1,
+          6,
+          7
+        ],
+        "wins": [
+          [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "pairs": [
+        {
+          "i": 1,
+          "j": 0,
+          "inputs": 25,
+          "events": 19,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "inputs": 24,
+          "events": 14,
+          "apart": true
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "inputs": 24,
+          "events": 9,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "inputs": 15,
+          "events": 14,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "inputs": 15,
+          "events": 9,
+          "apart": true
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "inputs": 11,
+          "events": 5,
+          "apart": true
+        }
+      ],
+      "picked": [
+        {
+          "id": "88349da3a58aa58445c5cfbbaf75ab76d476dc049947cf5dc3ec581b3df6cd0e",
+          "ms": 456.47009999999136,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin",
+            "Target"
+          ],
+          "effort": 601,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 49,
+          "events": 25
+        },
+        {
+          "id": "aee3b1983ece1eddfaff2b29e07ea1563c63b494bb28a86291cb25c76e663ef0",
+          "ms": 1264.283899999995,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin",
+            "Crate_tl",
+            "Crate_tr",
+            "Crate_bl",
+            "Crate_br"
+          ],
+          "effort": 855,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 39,
+          "events": 16
+        },
+        {
+          "id": "b31c2b2fb44b7854047ad8bb761e4f68fce607c6f2cb299d9b64965773ec5a4b",
+          "ms": 1645.0347000000038,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin"
+          ],
+          "effort": 755,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 48,
+          "events": 19
+        },
+        {
+          "id": "3a187d8d88691e297875f938fedda54b65b049c2ae6de3693e8d7a911da5fe3d",
+          "ms": 1745.3148999999976,
+          "edits": [
+            "Player_tl",
+            "Player_tr",
+            "Player_bl",
+            "Player_br",
+            "sponge_thin",
+            "Target"
+          ],
+          "effort": 567,
+          "origin": "@hybrid/translate",
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 38,
+          "events": 18
+        }
+      ]
+    },
+    {
+      "name": "133-3-hybrid",
+      "title": "The sponge what lights up the seafloor",
+      "f": 133,
+      "round": 3,
+      "seed": 4279009993,
+      "arm": "hybrid",
+      "base": 503,
+      "sha256": "1ee521e70e4618dde0b0c8355580a4f69c16a7c9e71e2e150337e8218e7c42f7",
+      "stopMs": 5002.551300000006,
+      "began": "2026-12-20T03:32:33.988Z",
+      "finished": "2026-12-20T03:32:41.016Z",
+      "supervisor": "1797737462076.jsonl",
+      "checked": 51,
+      "invalid": 0,
+      "gpuAttempts": 1332,
+      "gpuErrors": 0,
+      "raw": 16,
+      "rawMs": 2319.733400000012,
+      "rawPeak": 3067,
+      "faithful": 10,
+      "faithfulMs": 2695.9870999999985,
+      "refined": 10,
+      "refinedMs": 2695.9870999999985,
+      "peak": 3067,
+      "best": 1,
+      "diverseMs": null,
+      "stats": {
+        "scanned": 10,
+        "duplicates": 0,
+        "repeatPath": 7,
+        "untracked": 0,
+        "dropped": 0,
+        "profiled": 3,
+        "ms": 65.26559999999881,
+        "inputAndEventEdges": 0,
+        "crossPairs": 0,
+        "substitutions": 0,
+        "queued": 0
+      },
+      "portable": {
+        "n": 8,
+        "pairs": 27,
+        "sameInput": 27,
+        "alsoWin": 0,
+        "oneWay": 0,
+        "similar": 0,
+        "choice": [
+          0
+        ],
+        "wins": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "pairs": [],
+      "picked": [
+        {
+          "id": "46bcf7f28f63f10097def175234fe125246811f6cb12129f8e20b714f445c7d8",
+          "ms": 1251.9977000000072,
+          "edits": [
+            "Wall"
+          ],
+          "effort": 528,
+          "lane": "guided",
+          "role": "cpu",
+          "inputs": 38,
+          "events": 16
+        }
+      ]
+    }
+  ]
+}

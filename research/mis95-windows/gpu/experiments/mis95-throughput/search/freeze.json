@@ -1,0 +1,37 @@
+{
+  "frozen": "2026-12-20T02:04:38.075Z",
+  "variant": "scout",
+  "mode": {
+    "path": true,
+    "ladder": true,
+    "breed": true,
+    "focus": true
+  },
+  "builds": {
+    "before": "ab6febc3532f96f4c919c8990dfd499920726618377523ad84b4f07efeadedea",
+    "after": "a23a722369a6bdbb45d200a835e29392f51cc5e8251dfd54c805a607cd4430bf"
+  },
+  "plan": "5a98dde9e2bdf4eb941253f597253d980e6115bcb3b313c17d5856dabd94d9aa",
+  "worker": "149c5e176307735ced90132116205fb59bee8add5617a1e041d7918d3d14d81f",
+  "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+  "files": {
+    "backend/mis/engine-worker.cjs": "e73e876ac1636a884bd80806ef787006e35f8a0c715e0485237fd5aab3ec027a",
+    "backend/mis/search.cjs": "b5144373af645a874b642042efe2f6d833524e4e2c141c6c32e3be198bf5de13",
+    "backend/mis/cohort.cjs": "8080d50e661af88f965ef92c9c48bd145fb5db31438a96c37afdb0229183b852",
+    "backend/mis/generation-session.cjs": "e82689cf9ea93c5212437bc9ba32560c26ab18942272a59f4c4cfe70c4dd751a",
+    "backend/mis/fair-generation.cjs": "83f13df7c6bbf6928bff59461b0549c926472f280561674e02177f911ce4a457",
+    "backend/tools/async-mis-generator.cjs": "3916a98f30227756800c25a4a5032f0e964a4c62246aa571e322433804ff36e8"
+  },
+  "scripts": {
+    "live.cjs": "4f4f5a4ce31218f19b4e9320ce657befb931ba4e2648dc707eef9b3ac6441473",
+    "starts.cjs": "ee8ca40c4f7cf33ee1f4ea2da9dbc7ac0d9e36b1d647dfb84ba7f3e0032fe510",
+    "common.cjs": "8064cd8912972ec2bdad6b848c28aed06d39d30401ec36143bed1583bac0d6e1",
+    "split.cjs": "33d2f5753e59ab6ae6029c8446665629ae364c30b37d2ab195cfa9aa63db95cc",
+    "stage.cjs": "be8ee7f6c41ebd6160d8418f534536a1f930d036fb87438a84aad671a183f163",
+    "route.inc": "4b37b29c5414d39643133c069045a70309bdfb38a3a218df9026d6106e8f0e35",
+    "search.cjs": "b5144373af645a874b642042efe2f6d833524e4e2c141c6c32e3be198bf5de13",
+    "../../mis95-overnight-dec03/generator-followup.cjs": "ec8f448127985a1b2675a9763ed03120e824a8b75306deac54008df874721dea",
+    "../run.cjs": "ecdb8661b220575dbf76abf9cf3575cd81131cea4c4433711c4dd88736a6d45a",
+    "../presets.cjs": "ec10cc768f3a818f47d62c0796afc001dece0071bc332eab0b901620bc175466"
+  }
+}

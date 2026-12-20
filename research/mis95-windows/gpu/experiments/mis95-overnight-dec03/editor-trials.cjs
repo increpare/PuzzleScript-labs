@@ -108,7 +108,7 @@ function renderer(resources,live,host,source,cfg,events,errors,job,decision,seed
     }
     terminate(){}
   }
-  const C=live.core,presets=C.derivePresets(live.model);assert(presets.length);
+  const C=live.core,presets=C.derivePresets(live.model,cfg.presetFacts);assert(presets.length);
   const state={id:'level-'+decision.index,levelIndex:decision.index,transform:'',cards:[]},board={...job.base,cells:Int32Array.from(job.base.cells)};
   const model={...live.model,levels:{[decision.index]:{board}},canWin:true};
   const app={backendPref:'native',source,workspaces:{[decision.index]:state},board,levelIndex:decision.index,model,presets,locks:{[decision.index]:new Uint8Array(board.w*board.h)},
@@ -123,7 +123,7 @@ function renderer(resources,live,host,source,cfg,events,errors,job,decision,seed
     process:{platform:process.platform,env:{MIS95_EDITOR_ELITE:cfg.elite?'1':'0'}},
     require:name=>{assert.equal(name,'electron');return {ipcRenderer:ipc,contextBridge:{exposeInMainWorld:(k,v)=>{window[k]=v;}}};}
   });
-  const env={window,document:{querySelector:()=>null},Worker:Fallback,queueMicrotask,console,
+  const env={window,document:{querySelector:()=>null,getElementById:()=>null},Worker:Fallback,queueMicrotask,console,
     app,C,focusWorker:null,ruleWorker:null,bgWorker:null,WORKER_URL:'mis_worker.js',SHOWN_CARDS:8,nextGenerationSeed:0,
     MISTransformAnalysis:{sessionCertificate:(...args)=>{const c=live.analysis.sessionCertificate(...args);certs.push(c);return c;}},
     Date:{now:()=>seed},workspace:()=>state,cacheKey:()=>'base',goalLines:()=>({need:[],ban:[]}),
@@ -143,7 +143,9 @@ function renderer(resources,live,host,source,cfg,events,errors,job,decision,seed
   state.transform=presets.length>1?ctx.autoText(presets):presets[0].text;
   const Pool=require(path.join(web,'mis_generation_pool.js'));
   ctx.MISGenerationPool={create:opts=>Pool.create({...opts,onMessage:(id,slot,m)=>{
-      if(m.type==='genError'||m.type==='error')errors.push(m.message);
+      // The DOM-free harness has no toast UI. Keep the underlying backend
+      // error and let the existing post-drain assertion fail the measurement.
+      if(m.type==='genError'||m.type==='error'){errors.push(m.message);return;}
       if(m.type==='candidate')events.push({now:performance.now(),id,slot,revision:m.revision,epoch:m.generationEpoch,role:m.role,board:m.board,r:m.result});
       opts.onMessage(id,slot,m);
   }})};
@@ -157,7 +159,7 @@ function renderer(resources,live,host,source,cfg,events,errors,job,decision,seed
       assert.equal(new Set(assigned.flatMap(a=>a.seeds)).size,cfg.width||8);
       assert(assigned.every(a=>a.parents.every(p=>p===(cfg.elite?'elite':'seed'))));
       assert.equal(certs.length,1);assert.equal(certs[0].repeated,!!cfg.elite);
-      return {owners:assigned.length,seeds:assigned.map(a=>a.seeds[0]),certificateRepeated:certs[0].repeated,rendererInteresting:state.gen.interesting,rendererCards:state.cards.length,
+      return {owners:assigned.length,seeds:assigned.map(a=>a.seeds[0]),certificateRepeated:certs[0].repeated,rendererInteresting:state.gen.interesting,rendererCards:state.cards.length,lastGpuError:live.stats.gpu_errors?live.lastGpuError:undefined,
         preset:state.presetId,transformCount:state.presetId==='auto'?ctx.autoPrograms().length:1};
     }};
 }

@@ -12,9 +12,7 @@ const {replaceFile} = require('./replace-file.cjs');
 const inputs = path.join(work,'authored-holdout');
 const games = read(path.join(inputs,'manifest.json'));
 const output = path.join(work,'abstract-generator-dec05');
-const resources = path.join(root,'build/mis95-first-cards-combined/win-unpacked/resources/app');
-const backend = path.join(resources,'backend');
-const engine = path.join(backend,'engine');
+const defaultResources = path.join(root,'build/mis95-first-cards-combined/win-unpacked/resources/app');
 const budget = 15000;
 const sha = input => createHash('sha256').update(input).digest();
 const cellName = (phase,f,round,arm) => path.join(output,[phase,f,round,arm].join('-')+'.json');
@@ -50,9 +48,13 @@ function analyze(events,start,duration,baseEffort) {
     harderTotal:harder.length,firstHarderByRole:sources,earlyHarder}};
 }
 async function cell(phase,f,round,arm,hardware,until,experiment) {
+  const resources = experiment?.resources ?? defaultResources;
+  const backend = experiment?.backend ?? path.join(resources,'backend');
+  const engine = path.join(resources,'backend/engine');
+  const workers = experiment?.workers ?? 8;
   const {DesktopBackend} = require(path.join(backend,'mis/desktop-backend.cjs'));
   verifyStudyOwner();
-  const receipt = experiment?.receipt??cellName(phase,f,round,arm), game = games[f], atlas = phase==='atlas';
+  const receipt = experiment?.receipt??cellName(phase,f,round,arm), game = experiment?.game??games[f], atlas = phase==='atlas';
   const job = experiment?game.jobs.find(j=>j.id===experiment.level):atlas?game.jobs.find(j=>j.id===6):game.jobs[phase==='confirm'?round%game.jobs.length:0];
   const decision = game.decisions.find(d=>d.index===job.id);
   assert(decision.usable && !job.frozen?.some(Boolean));
@@ -60,7 +62,7 @@ async function cell(phase,f,round,arm,hardware,until,experiment) {
   const seed = experiment?.seed??sha(series+'/'+f+'/'+round).readUInt32LE();
   if(atlas) assert.equal(seed,[1770595547,123735290][round]);
   const duration = experiment?.duration??(atlas?30000:budget);
-  const source = fs.readFileSync(path.join(inputs,'game'+f+'.txt'),'utf8');
+  const source = experiment?.source??fs.readFileSync(path.join(inputs,'game'+f+'.txt'),'utf8');
   assert.equal(sha(source).toString('hex'),game.sha256);
   if(fs.existsSync(receipt)) {
     const old=read(receipt);
@@ -73,14 +75,15 @@ async function cell(phase,f,round,arm,hardware,until,experiment) {
   const gpu = arm!=='cpu', traced = arm==='traced', events=[], errors=[];
   let ui, result;
   const directory=path.join(path.dirname(receipt),'workers',[phase,f,round,arm,Date.now()].join('-'));
-  const host=new DesktopBackend({engine,directory,workers:8,gpu,nativeExe:experiment?.nativeExe,gpuOptions:{reference:path.join(engine,'typescript')},onEvent:e=>ui?.dispatch(e)});
+  const host=new DesktopBackend({engine,directory,workers,gpu,nativeExe:experiment?.nativeExe,gpuOptions:{reference:path.join(engine,'typescript')},onEvent:e=>ui?.dispatch(e)});
   try {
     const opened=await host.open({source});
     assert(opened.available,opened.reason);
     const live=host.views.get(opened.handle).game.live;
     const info=await live.gpuReady;
+    experiment?.stage?.('cuda-ready',info.available);
     assert.equal(info.available,gpu,info.reason);
-    assert.equal(live.pool.slots.length,8);
+    assert.equal(live.pool.slots.length,workers);
     const warm={strategy:'bfs',maxExpanded:32,timeMs:60000,deterministic:true};
     await Promise.all(live.pool.slots.map(()=>live.pool.request('solve',job.base,warm)));
     if(gpu) {
@@ -89,6 +92,7 @@ async function cell(phase,f,round,arm,hardware,until,experiment) {
       await live.assistant.assist(job.base,{timeoutMs:60000,maxExpanded:32,deferValidation:true});
       if(live.exactAvailable) await live.exact.score(job.base,{maxExpanded:32,validate:false});
     }
+    experiment?.stage?.('renderer');
     const bins=[];
     let start;
     function countCompleted(role,method,result,end) {
@@ -101,13 +105,16 @@ async function cell(phase,f,round,arm,hardware,until,experiment) {
       counts[key]=(counts[key]||0)+1;
     }
     const lookup=traced?installTrace({prototype:live},countCompleted):null;
-    const inspection=experiment?.install?.({live,engine,backend,job,decision});
-    ui=renderer(resources,live,host,source,{},events,errors,job,decision,seed);
+    const inspection=experiment?.install?.({live,engine,backend,job,decision,events});
+    ui=renderer(resources,live,host,source,experiment?.rendererOptions??{},events,errors,job,decision,seed);
     const before={...live.stats};
+    experiment?.stage?.('generate');
     start=performance.now();
     ui.start();
-    await sleep(Math.max(0,start+duration-performance.now()));
+    if(experiment?.waitForResult)await experiment.waitForResult({start,duration,events,decision});
+    else await sleep(Math.max(0,start+duration-performance.now()));
     const stopMs=performance.now()-start;
+    inspection?.stop?.();
     const counters=Object.fromEntries(Object.entries(live.stats).filter(([,v])=>typeof v==='number').map(([k,v])=>[k,v-before[k]]));
     ui.pool.stopAll();
     await ui.drain();
@@ -117,7 +124,9 @@ async function cell(phase,f,round,arm,hardware,until,experiment) {
     assert.deepEqual(errors,[]);
     assert.equal(live.entries.size,0);
     assert.equal(live.active.cpu.size+live.active.gpu.size,0);
-    assert(gpu?counters.gpu_attempts>0:counters.gpu_attempts===0);
+    // In a gallery sweep a dead neighbourhood is itself a measurement.
+    // Still require a CUDA receipt, even if no mutations reached the queue.
+    if(!experiment?.allowIdle)assert(gpu?counters.gpu_attempts>0:counters.gpu_attempts===0);
     const stats=(await host.diagnostics()).backends[0].generation;
     if(gpu) assert(stats.gpu?.gpu_receipts>0);
     const {measurement,proofs,harder}=analyze(events,start,duration,decision.effort);
@@ -133,10 +142,11 @@ async function cell(phase,f,round,arm,hardware,until,experiment) {
     }
     result={phase,f,game:game.file,index:job.id,round,arm,seed,baseId:boardId(job.base),sha256:game.sha256,
       baseEffort:decision.effort,duration,began,stopMs,hardware,supervisorReceipt:process.env.MIS95_SUPERVISOR_RECEIPT,
-      gpu,workers:8,gpuReceiptsIncludingWarmup:stats.gpu?.gpu_receipts||0,counters,audit,...measurement,trace,inspection:inspectionResult};
+      gpu,workers,gpuReceiptsIncludingWarmup:stats.gpu?.gpu_receipts||0,counters,audit,...measurement,trace,inspection:inspectionResult};
     ui.pool.destroy();ui=null;
     await host.close();
     assert.equal(host.views.size+host.games.size+host.draining.size,0);
+    experiment?.stage?.('replay');
     result.replay=await replayReleased(source,proofs.values());
   } finally {
     ui?.pool.destroy();

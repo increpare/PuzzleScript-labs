@@ -1,0 +1,26 @@
+[
+  {
+    "log": "check-0.log",
+    "text": "checked 1"
+  },
+  {
+    "log": "check-1.log",
+    "text": "checked 1\r\nchecked 100000"
+  },
+  {
+    "log": "check-2.log",
+    "text": "checked 1\r\nchecked 100000\r\nchecked 200000\r\nchecked 300000\r\nchecked 400000\r\nchecked 500000\r\nchecked 600000\r\nchecked 700000\r\nchecked 800000\r\nchecked 900000"
+  },
+  {
+    "log": "check-3.log",
+    "text": "checked 1\r\nchecked 100000\r\nchecked 200000\r\nchecked 300000"
+  },
+  {
+    "log": "check-4.log",
+    "text": ""
+  },
+  {
+    "log": "check-5.log",
+    "text": ""
+  }
+]

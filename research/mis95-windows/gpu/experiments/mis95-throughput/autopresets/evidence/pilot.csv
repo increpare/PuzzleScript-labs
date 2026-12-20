@@ -1,0 +1,49 @@
+f,game,arm,ms,grids,full,peak
+65,"Rock, Paper, Scissors","before",142.07940000000008,70,70,6
+65,"Rock, Paper, Scissors","rank",145.89480000000003,178,171,6
+65,"Rock, Paper, Scissors","combo",191.0510000000013,458,410,6
+65,"Rock, Paper, Scissors","guided",204.60640000000058,1063,929,6
+53,"Spacekoban","rank",254.77860000000146,77,77,3
+53,"Spacekoban","combo",160.90309999999954,60,60,7
+53,"Spacekoban","guided",115.62110000000393,1769,1033,5
+53,"Spacekoban","before",96.94989999999962,985,717,5
+0,"2D Whale World","combo",92.71820000000298,249,209,1166
+0,"2D Whale World","guided",97.35719999999856,452,275,1295
+0,"2D Whale World","before",132.37419999999838,121,117,1007
+0,"2D Whale World","rank",78.46259999999893,178,169,872
+13,"Cake Monsters","guided",120.31100000000151,2087,990,13
+13,"Cake Monsters","before",95.6700000000128,78,78,10
+13,"Cake Monsters","rank",106.71820000000298,162,158,23
+13,"Cake Monsters","combo",123.87399999999616,374,187,11
+69,"the undertaking","before",51.25220000000263,1062,441,663
+69,"the undertaking","rank",33.899299999990035,850,481,772
+69,"the undertaking","combo",75.9429999999993,754,472,1126
+69,"the undertaking","guided",44.24739999999292,3706,900,1164
+136,"Omniban","rank",161.35540000000037,115,101,2051
+136,"Omniban","combo",166.7682000000059,143,102,4173
+136,"Omniban","guided",191.14590000000317,135,119,3395
+136,"Omniban","before",208.0159999999887,115,83,2052
+45,"Modality","combo",33.32020000000193,123,123,31
+45,"Modality","guided",32.4375,177,177,31
+45,"Modality","before",41.0109999999986,93,93,14
+45,"Modality","rank",51.90580000000773,92,92,14
+32,"Heroes of Sokoban III: The Bard and The Druid","guided",362.46119999999064,113,98,8456
+32,"Heroes of Sokoban III: The Bard and The Druid","before",,3,3,3692
+32,"Heroes of Sokoban III: The Bard and The Druid","rank",264.0210000000079,290,218,973
+32,"Heroes of Sokoban III: The Bard and The Druid","combo",592.3122999999905,135,119,666
+62,"Tidy the Cafe!","before",,3,3,813
+62,"Tidy the Cafe!","rank",,3,3,813
+62,"Tidy the Cafe!","combo",,2,2,474
+62,"Tidy the Cafe!","guided",,2,2,474
+72,"Vines","rank",,0,0,0
+72,"Vines","combo",,0,0,0
+72,"Vines","guided",,0,0,0
+72,"Vines","before",,2,2,241
+93,"Coin Counter","combo",158.19580000001588,313,181,25
+93,"Coin Counter","guided",163.68760000000475,451,245,25
+93,"Coin Counter","before",,6,6,18
+93,"Coin Counter","rank",187.41739999997662,60,56,20
+73,"Unconventional Guns","guided",,0,0,0
+73,"Unconventional Guns","before",,0,0,0
+73,"Unconventional Guns","rank",,0,0,0
+73,"Unconventional Guns","combo",,0,0,0

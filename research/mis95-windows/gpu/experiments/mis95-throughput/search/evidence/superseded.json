@@ -1,0 +1,58 @@
+[
+  {
+    "name": "20-0-after.gpu-errors-1797732299095.json",
+    "mode": "gallery",
+    "arm": "after",
+    "f": 20,
+    "round": 0,
+    "game": "Heroes of Sokoban II: Monsters",
+    "seed": 657558254,
+    "counters": {
+      "cpu_assessments": 3400,
+      "gpu_attempts": 309,
+      "gpu_witnesses": 133,
+      "aux_assessments": 133,
+      "aux_solved": 133,
+      "duplicate_requests": 0,
+      "gpu_errors": 0,
+      "candidates": 2461,
+      "late_candidates": 0,
+      "peak_retained": 56,
+      "gpu_request_ms": 111934.96190000004,
+      "aux_assess_ms": 6485.3027999999995
+    },
+    "firstFourMs": 222.2367000000013,
+    "harderTotal": 1395,
+    "checked": 2438,
+    "refined": 321,
+    "release": "a23a722369a6bdbb45d200a835e29392f51cc5e8251dfd54c805a607cd4430bf"
+  },
+  {
+    "name": "20-0-before.gpu-errors-1797732299095.json",
+    "mode": "gallery",
+    "arm": "before",
+    "f": 20,
+    "round": 0,
+    "game": "Heroes of Sokoban II: Monsters",
+    "seed": 657558254,
+    "counters": {
+      "cpu_assessments": 2637,
+      "gpu_attempts": 12571,
+      "gpu_witnesses": 55,
+      "aux_assessments": 55,
+      "aux_solved": 55,
+      "duplicate_requests": 0,
+      "gpu_errors": 12411,
+      "candidates": 1867,
+      "late_candidates": 0,
+      "peak_retained": 55,
+      "gpu_request_ms": 30843.94619999999,
+      "aux_assess_ms": 1107.535700000004
+    },
+    "firstFourMs": 189.37970000000132,
+    "harderTotal": 942,
+    "checked": 1858,
+    "refined": 282,
+    "release": "ab6febc3532f96f4c919c8990dfd499920726618377523ad84b4f07efeadedea"
+  }
+]

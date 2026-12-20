@@ -1,0 +1,146 @@
+[
+  {
+    "mode": "holdout",
+    "f": 788,
+    "round": 0,
+    "title": "1D Rubik's Cube",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 788,
+    "round": 0,
+    "title": "1D Rubik's Cube",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 788,
+    "round": 1,
+    "title": "1D Rubik's Cube",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 788,
+    "round": 1,
+    "title": "1D Rubik's Cube",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 264,
+    "round": 0,
+    "title": "The Explorer 3.0",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 264,
+    "round": 0,
+    "title": "The Explorer 3.0",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 264,
+    "round": 1,
+    "title": "The Explorer 3.0",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 264,
+    "round": 1,
+    "title": "The Explorer 3.0",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 921,
+    "round": 0,
+    "title": "Instrumenta de Superi",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical audio removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 921,
+    "round": 0,
+    "title": "Instrumenta de Superi",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical audio removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 921,
+    "round": 1,
+    "title": "Instrumenta de Superi",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical audio removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 921,
+    "round": 1,
+    "title": "Instrumenta de Superi",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical audio removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 346,
+    "round": 0,
+    "title": "The Trouble with Toasters",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 346,
+    "round": 0,
+    "title": "The Trouble with Toasters",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 346,
+    "round": 1,
+    "title": "The Trouble with Toasters",
+    "arm": "after",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "mode": "holdout",
+    "f": 346,
+    "round": 1,
+    "title": "The Trouble with Toasters",
+    "arm": "before",
+    "phase": "cuda-ready",
+    "error": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  }
+]

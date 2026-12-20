@@ -1,0 +1,39 @@
+{
+  "build": "mis95-rules",
+  "hardware": {
+    "os": "Windows 11 Pro",
+    "hostname": "DESKTOP-JGRH0EH",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "driver": "617.42"
+  },
+  "pid": 50708,
+  "until": 1797726881870,
+  "passed": true,
+  "result": {
+    "interesting": 22,
+    "base": 280,
+    "controller": {
+      "cpu_assessments": 682,
+      "gpu_attempts": 367,
+      "gpu_witnesses": 54,
+      "aux_assessments": 54,
+      "aux_solved": 50,
+      "duplicate_requests": 0,
+      "gpu_errors": 0,
+      "candidates": 262,
+      "late_candidates": 0,
+      "peak_retained": 59,
+      "gpu_request_ms": 7988.806900000003,
+      "aux_assess_ms": 1015.7063000000026
+    },
+    "receipts": 862080,
+    "errors": [],
+    "stopped": true,
+    "replay": {
+      "checked": 8,
+      "cacheHits": 0,
+      "invalid": 0
+    }
+  }
+}

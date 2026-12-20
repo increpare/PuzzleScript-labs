@@ -1,0 +1,8 @@
+{
+  "variant": "dual",
+  "check": "dualcheck",
+  "before": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+  "after": "149c5e176307735ced90132116205fb59bee8add5617a1e041d7918d3d14d81f",
+  "identity": "b5d5d4e462e6cdafbc7dfe3b8c857ec1a24a134a3a38d071465ef43e5f344683",
+  "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1"
+}

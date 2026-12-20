@@ -1,0 +1,420 @@
+[
+  {
+    "f": 281,
+    "game": "Wizard School!",
+    "sha256": "c4967eea94bc8ef121af2be64bf20c1ccded867c80175b77f468d441b941c433",
+    "family": 15343,
+    "stage": "eligible",
+    "effort": 1,
+    "level": 2,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 788,
+    "game": "1D Rubik's Cube",
+    "sha256": "94ee3a0067cafc12cbd0eebf138bde1aa04354d331190a823299af4631fbd92f",
+    "family": 40,
+    "stage": "eligible",
+    "effort": 100,
+    "level": 2,
+    "paired": false,
+    "failed": "cuda-ready cuda-ready cuda-ready cuda-ready",
+    "problem": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "f": 515,
+    "game": "silver lungs",
+    "sha256": "a724f26edc3877fcb41a314f273942d43da7b52a95750f873fdac2045145faa6",
+    "family": 8385,
+    "stage": "eligible",
+    "effort": 263,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 188,
+    "game": "STUCK IN A HOLE",
+    "sha256": "cb0f958644b186afacf16ba292a0f6006bf7743efcb34a70662a0ab91924bd72",
+    "family": 9655,
+    "stage": "eligible",
+    "effort": 27,
+    "level": 1,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 563,
+    "game": "TipOver",
+    "sha256": "7d9ffd8b1b9b7e04e3f7ba77e36dbe82459cc628a78213048358ed0080ddca5c",
+    "family": 10605,
+    "stage": "eligible",
+    "effort": 14,
+    "level": 2,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 744,
+    "game": "Stand II",
+    "sha256": "856a57633f2fd2e12b234c33cc2e8386b7026a68ef2e8eab9c1756645e699070",
+    "family": 13919,
+    "stage": "eligible",
+    "effort": 16,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 684,
+    "game": "Deadly Cat Maze",
+    "sha256": "64127e46254f27dc97aa491e86a0821e99f579b0b7559e2fe7a2f0b9ba4271ef",
+    "family": 12139,
+    "stage": "eligible",
+    "effort": 372,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 110,
+    "game": "DASH 2",
+    "sha256": "15c1970dffc7b6f7a217a5a0663ff08cc2312daad1a79859d6ca338f9c13cb64",
+    "family": 2268,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 13,
+    "game": "L.A.S.E.R.",
+    "sha256": "650e0327c44800eff854b08bdc30ae220b48ca0ca3e4476ca915358c0e6e00ec",
+    "family": 15562,
+    "stage": "eligible",
+    "effort": 10,
+    "level": 3,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 646,
+    "game": "2020",
+    "sha256": "5ccc1ba042832ee18812560b918f696fcd412e60ec38375df035da71ab78b220",
+    "family": 56,
+    "stage": "eligible",
+    "effort": 2,
+    "level": 1,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 264,
+    "game": "The Explorer 3.0",
+    "sha256": "de0f570c36342636e555b35bd201fb03cc57332a8afd5b68a4e500c4b26cdc2d",
+    "family": 10141,
+    "stage": "eligible",
+    "effort": 11,
+    "level": 2,
+    "paired": false,
+    "failed": "cuda-ready cuda-ready cuda-ready cuda-ready",
+    "problem": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "f": 104,
+    "game": "Gem Socketeer",
+    "sha256": "7d24b6d94d1a903e05454f881ced4cc1815b4a9c8d1777affd57222127c4db17",
+    "family": 3680,
+    "stage": "eligible",
+    "effort": 209,
+    "level": 3,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 126,
+    "game": "Unfinished Arrows Game",
+    "sha256": "7b35244f8f72b6a913a4bf3d7b47914b198a63b4f03bb7fdb954082b8e9e9be9",
+    "family": 16080,
+    "stage": "eligible",
+    "effort": 7,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 72,
+    "game": "It Takes Two Coats",
+    "sha256": "ebeee3861638f36efae4de1d7128a1326a0cff7e19f5d92eac35ccb540bfa8a9",
+    "family": 15942,
+    "stage": "eligible",
+    "effort": 9,
+    "level": 3,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 859,
+    "game": "Everything Antimatters",
+    "sha256": "0f4670d73db95f0416047756bcaa8b5689861d001e3a40d38c58bb06c283b21a",
+    "family": 3087,
+    "stage": "eligible",
+    "effort": 259,
+    "level": 2,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 508,
+    "game": "Pac-Slide V0.3",
+    "sha256": "5d11d5f9b33a28a9db4bfbafcb8f652001522e909a756e14f0d7115ea10024e3",
+    "family": 6845,
+    "stage": "eligible",
+    "effort": 4,
+    "level": 2,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 945,
+    "game": "Skeleton Assembler",
+    "sha256": "7d1b3297e1f85bd6d596f1bbf7395e54a84d7e6ff16f950ab9627aadfe948922",
+    "family": 15131,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 567,
+    "game": "Weird Bug",
+    "sha256": "47da6ffe2c6a892ade0a249ce486d3969090f37c32004160e8adacbdaa2b162c",
+    "family": 14312,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 900,
+    "game": "Attaching Targets",
+    "sha256": "e84e13de2bcfd65831b0ed94933ee16b0f79a0f6a4fbb30c563ce32a5bc96200",
+    "family": 15388,
+    "stage": "eligible",
+    "effort": 36,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 242,
+    "game": "Pocket Gopher: Root-Shoot Nibbler",
+    "sha256": "3cc22e1d34e49ad450b22bdbbd1505c56f8819b22db7f769306a02b3a6b574fe",
+    "family": 15655,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 288,
+    "game": "Upstairs Downstairs",
+    "sha256": "25e02ca5d931fd12dc7aa6bd2a9f5c9c72bb2b789c1e7dd345613471f8b41b10",
+    "family": 11000,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 608,
+    "game": "Snakeskin",
+    "sha256": "58bf6e2903589bab0c988329e0d3280526b49c5f49fd56a879326aecf79c4fbe",
+    "family": 9119,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 866,
+    "game": "Reap",
+    "sha256": "c131ac50d6ff5dfc1bab5ad08b6c04c9a3cd9d81eb28161a55abf84c83a23961",
+    "family": 13517,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 0,
+    "game": "Good Example",
+    "sha256": "0ba51e944ec44dfd5fb588617965b7f5506772f1e894d77990137b2ec397e626",
+    "family": 12525,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 584,
+    "game": "Sokobot",
+    "sha256": "73fee4396ae0c7309eaa15449cb01721eefd40b8bb816248f551e549a84e592c",
+    "family": 15169,
+    "stage": "eligible",
+    "effort": 128,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 180,
+    "game": "Soul me Soul you <Hard>",
+    "sha256": "4ae9b7a84f42c2b6b07b193225382508177165fa2c0352e12205f45efd9e5513",
+    "family": 13870,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 829,
+    "game": "Ice Block Game",
+    "sha256": "856d065f87eefd35b6424adc2e370e672d824481208ff99c9b4992ce3250a482",
+    "family": 12654,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 599,
+    "game": "Flood",
+    "sha256": "8511e69fea33e1aeea90c1093d365e3ca5c36721b7ee889dd45935931e792c9c",
+    "family": 12408,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 302,
+    "game": "Gloves and Boots",
+    "sha256": "405ebb9cf07b92709f513b864500b1061bde465cb74fadf74b2cdd2ebc325082",
+    "family": 14717,
+    "stage": "eligible",
+    "effort": 1,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 907,
+    "game": "Black & White",
+    "sha256": "1e140a2d1c7e6fb92ed76c987e2a987898e8066927c33eb4202f27072bf8a664",
+    "family": 15400,
+    "stage": "eligible",
+    "effort": 6,
+    "level": 1,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 28,
+    "game": "3x3 RBG tilt mazes",
+    "sha256": "c4b22743f8c207b68f28e41353ccc9eea50656c8510483e63b1316a3f2f8f8a2",
+    "family": 15844,
+    "stage": "eligible",
+    "effort": 13,
+    "level": 2,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 921,
+    "game": "Instrumenta de Superi",
+    "sha256": "bb58950769875e90983aa8a0424297bee1f01297ca8ed5184faca79679276125",
+    "family": 4497,
+    "stage": "eligible",
+    "effort": 9,
+    "level": 0,
+    "paired": false,
+    "failed": "cuda-ready cuda-ready cuda-ready cuda-ready",
+    "problem": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical audio removal"
+  },
+  {
+    "f": 200,
+    "game": "Puzzle-Design Homework",
+    "sha256": "cbd77b13c6ece2189f8989e19aa712e738b2aceb39b0c1238a27f49aae163eef",
+    "family": 15041,
+    "stage": "eligible",
+    "effort": 17,
+    "level": 4,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 745,
+    "game": "Cannon Fodder",
+    "sha256": "6c1d4eb54325bc53072dbccb0ca4a0713788425e60fcb79f8d68eff2932ab426",
+    "family": 1539,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  },
+  {
+    "f": 377,
+    "game": "Ball smashs blocks",
+    "sha256": "a791cf068f47fe385cb168cba8c4945366d5fd45639a991deeffed85dcab0522",
+    "family": 679,
+    "stage": "eligible",
+    "effort": 1,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 871,
+    "game": "Nirvana",
+    "sha256": "c1f1aa0855a29f5d5c84a68adc098831c95e46983fa7ee5eb88ed5f175992d1a",
+    "family": 6495,
+    "stage": "eligible",
+    "effort": 17,
+    "level": 0,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 354,
+    "game": "Wrap",
+    "sha256": "6c911d5b9ff051be1d511165bdb5c37c68eb621237853cc81a751b92b10f9cb4",
+    "family": 11385,
+    "stage": "eligible",
+    "effort": 8,
+    "level": 1,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 686,
+    "game": "GDD301 Demo Game",
+    "sha256": "b9dcc752af56edb9fbf7e31c8eefbc52521ca3994280b5059815d419302f65d5",
+    "family": 3648,
+    "stage": "eligible",
+    "effort": 3,
+    "level": 1,
+    "paired": true,
+    "failed": ""
+  },
+  {
+    "f": 346,
+    "game": "The Trouble with Toasters",
+    "sha256": "a00088cca25295cddf4524a26d68749da402b865b0385b5c3ec6607080662eb2",
+    "family": 16238,
+    "stage": "eligible",
+    "effort": 497,
+    "level": 3,
+    "paired": false,
+    "failed": "cuda-ready cuda-ready cuda-ready cuda-ready",
+    "problem": "Error: AssertionError [ERR_ASSERTION]: GPU assistance requires canonical event removal"
+  },
+  {
+    "f": 882,
+    "game": "Rabbit Renovations",
+    "sha256": "fddbb36b6b8679866fff70dd10e503f9c8f0fcb42a939dbed22eed3675f1bc32",
+    "family": 7722,
+    "stage": "no solved start",
+    "paired": false,
+    "failed": ""
+  }
+]

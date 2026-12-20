@@ -1,0 +1,423 @@
+[
+  {
+    "label": "inputs",
+    "log": "1797724525674.jsonl",
+    "time": "2026-12-19T23:55:25.675Z",
+    "pid": 72208,
+    "until": 1797725245674,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-19T23:56:56.395Z",
+    "complete": true
+  },
+  {
+    "label": "index",
+    "log": "1797724797448.jsonl",
+    "time": "2026-12-19T23:59:57.449Z",
+    "pid": 6280,
+    "until": 1797725697448,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:00:36.934Z",
+    "complete": true,
+    "binaries": {
+      "index": "d8128c4b80d68f97c0db1c8d1f960b78a8b6f260d4fe3ffd55c62465ffeb0439"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "widecheck",
+    "log": "1797724965955.jsonl",
+    "time": "2026-12-20T00:02:45.957Z",
+    "pid": 60232,
+    "until": 1797725865955,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:04:02.136Z",
+    "complete": true,
+    "binaries": {
+      "widecheck": "412ea23a2475dd0d059c8254f8c3ec59a201f0a95ffaaabb725794a5c780106b"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "wide",
+    "log": "1797725059362.jsonl",
+    "time": "2026-12-20T00:04:19.363Z",
+    "pid": 42832,
+    "until": 1797725959362,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:04:57.174Z",
+    "complete": true,
+    "binaries": {
+      "wide": "7b000404110b2ccdfae2257a99f0733b87742ddf5c086acc8a12d5d760495c7d"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "verify",
+    "log": "1797725118888.jsonl",
+    "time": "2026-12-20T00:05:18.889Z",
+    "pid": 40952,
+    "until": 1797726018888,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:06:39.015Z",
+    "complete": true,
+    "binaries": {
+      "verify": "94c662d63e661940eacfa7b3bff116b86a10191c5c5907644267286d6e18257f"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "memo",
+    "log": "1797725216331.jsonl",
+    "time": "2026-12-20T00:06:56.332Z",
+    "pid": 20128,
+    "until": 1797726116331,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:07:32.111Z",
+    "complete": true,
+    "binaries": {
+      "memo": "1892253f46ce2d01473a536140c8093a649f614d361f84fac373d2edc162aeb8"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "tunedcheck",
+    "log": "1797725278579.jsonl",
+    "time": "2026-12-20T00:07:58.580Z",
+    "pid": 20092,
+    "until": 1797726178579,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:09:17.351Z",
+    "complete": true,
+    "binaries": {
+      "tunedcheck": "82b47fa7db64441471e1d729162824fe32186f730537b821d81d5237312b4641"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "paired",
+    "log": "1797725372860.jsonl",
+    "time": "2026-12-20T00:09:32.861Z",
+    "pid": 71724,
+    "until": 1797726272860,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:11:50.839Z",
+    "complete": true,
+    "binaries": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "release": "6f69b5bcb3532b8137ff0221b2a0e764bda745fbd644d918b08967e73e9d8af6"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "dual",
+    "log": "1797725537726.jsonl",
+    "time": "2026-12-20T00:12:17.727Z",
+    "pid": 10016,
+    "until": 1797726437726,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:14:12.322Z",
+    "complete": true,
+    "binaries": {
+      "dual": "149c5e176307735ced90132116205fb59bee8add5617a1e041d7918d3d14d81f",
+      "dualcheck": "df219abfa3c971893feffb5ea7fdf69063b5ab7566ecc2c4e78a9693b12cb82d"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  },
+  {
+    "label": "live",
+    "log": "1797725663595.jsonl",
+    "time": "2026-12-20T00:14:23.597Z",
+    "pid": 46304,
+    "until": 1797728063595,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:31:01.581Z",
+    "complete": true,
+    "binaries": {
+      "variant": "dual",
+      "check": "dualcheck",
+      "before": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "after": "149c5e176307735ced90132116205fb59bee8add5617a1e041d7918d3d14d81f",
+      "identity": "b5d5d4e462e6cdafbc7dfe3b8c857ec1a24a134a3a38d071465ef43e5f344683",
+      "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1"
+    }
+  },
+  {
+    "label": "generated",
+    "log": "1797726666970.jsonl",
+    "time": "2026-12-20T00:31:06.972Z",
+    "pid": 10620,
+    "until": 1797727566970,
+    "hardware": {
+      "os": "Windows 11 Pro",
+      "hostname": "DESKTOP-JGRH0EH",
+      "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+      "driver": "617.42",
+      "release": "10.0.26300",
+      "node": "v22.12.0"
+    },
+    "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+    "programs": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "final": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe",
+      "check": "7df9ff525f976d1bc2e414f38349c68c8611d2b2d7cf5470118d595e5b36e9be"
+    },
+    "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+    "identity": {
+      "stock": "c4dde1df7c53714b01d3e2389b6f9f380e218795250cbd3520f69a2c057f879a",
+      "final": "edc2757a60df8ce0d767d88121b460f9de5dc9acfe04b96f17aceef5fa1e6434"
+    },
+    "finish": "2026-12-20T00:32:37.319Z",
+    "complete": true,
+    "binaries": {
+      "stock": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "dualcheck": "df219abfa3c971893feffb5ea7fdf69063b5ab7566ecc2c4e78a9693b12cb82d"
+    },
+    "options": {
+      "deterministic": true,
+      "primaryMaxExpanded": 1024,
+      "timeMs": 60000,
+      "refineTimeMs": 60000,
+      "refineGate": 0
+    }
+  }
+]

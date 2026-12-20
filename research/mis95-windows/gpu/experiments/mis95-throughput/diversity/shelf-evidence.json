@@ -1,0 +1,3920 @@
+{
+  "hardware": {
+    "os": "Windows 11 Pro",
+    "hostname": "DESKTOP-JGRH0EH",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "driver": "617.42",
+    "release": "10.0.26300",
+    "node": "v22.12.0"
+  },
+  "engineHash": "37dbcd989074709d65b0a0f800ca48d83c5021c6595063abdab77aaaa88e8fe2",
+  "script": "cedf373b8c34fd24835c53a5e14c6e367d2eaa3612a1af51f7aab460d193c86a",
+  "results": [
+    {
+      "split": "gallery",
+      "f": 45,
+      "title": "Modality",
+      "seed": 791296528,
+      "ms": 71.5676999999996,
+      "rawHash": "be4edecf327d25264b8573d34c4a58fa8ad5b3d1a3c9ea3803bd7751ac9a7238",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 2,
+      "also": 4,
+      "oneWay": 4,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 20,
+      "title": "Heroes of Sokoban II: Monsters",
+      "seed": 657558254,
+      "ms": 305.50299999999993,
+      "rawHash": "87c89b1461d42418525895e9b620bd4dc5da42f91e1f20239ee0153d62109bcf",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 1,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 101,
+      "title": "Soliquid",
+      "seed": 1671014737,
+      "ms": 41.54030000000057,
+      "rawHash": "7b5c86648fe15094e8f927d6471a065e284ee7948e208b900891972540c347ca",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 1,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 122,
+      "title": "Raking Sokoban",
+      "seed": 3498158798,
+      "ms": 217.8076000000001,
+      "rawHash": "83f0c95ff90df3ccaf177892763880c7c4c4a2d72dfabb335db3661432d02f11",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 5,
+      "oneWay": 3,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 67,
+      "title": "Collapsable Sokoban",
+      "seed": 1907943585,
+      "ms": 299.8816000000079,
+      "rawHash": "8a15d4ec8f4caa5a4136fe102e0157d53c7e9ebdb81dba2dfced6819e0414764",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 89,
+      "title": "The Flames",
+      "seed": 106831472,
+      "ms": 115.18590000001132,
+      "rawHash": "5287075162f837a7de12ecc97ad444bce422f5b97cab3395901647195291d8ae",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        2
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 86,
+      "title": "PrograMaze",
+      "seed": 1389192196,
+      "ms": 109.58250000000407,
+      "rawHash": "bb201be76cc0ac02a4d1eda3b2b23def1306667e9ad29b0f0ee13dcf07ad04ea",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 3,
+      "oneWay": 3,
+      "near": 0,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 11
+    },
+    {
+      "split": "gallery",
+      "f": 0,
+      "title": "2D Whale World",
+      "seed": 2012020154,
+      "ms": 119.89300000001094,
+      "rawHash": "e7e19c7f0494292478a8957d9bad27ab591802154663bc0d154e2ec531066578",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 2,
+      "selected": [
+        0,
+        2,
+        3
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 133,
+      "title": "The sponge what lights up the seafloor",
+      "seed": 834327034,
+      "ms": 621.9830000000075,
+      "rawHash": "24353b937cb5f03c31e2aaec359cdb90992b46fe1540c247ffd21b29bbf1e8fa",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 3,
+      "also": 0,
+      "oneWay": 0,
+      "near": 3,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 2
+    },
+    {
+      "split": "gallery",
+      "f": 125,
+      "title": "Quantum Rails",
+      "seed": 701646737,
+      "ms": 1101.4720000000088,
+      "rawHash": "18d1f7581fa323c97a2f3ded8b9ee5f5da8e006c24186ea384b1779ee657e6ab",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 5,
+      "oneWay": 5,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 9
+    },
+    {
+      "split": "gallery",
+      "f": 32,
+      "title": "Heroes of Sokoban III: The Bard and The Druid",
+      "seed": 1396992900,
+      "ms": 272.40600000001723,
+      "rawHash": "5497632bccfff52d350eeedf194437e4e9b45603bde96257f3d74a73edd955c0",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        2,
+        3
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 124,
+      "title": "IBurnedDownBigBenBecauseRishiSunakF**kingRobbedMyFish",
+      "seed": 3017310663,
+      "ms": 332.51579999999376,
+      "rawHash": "77c5f4f06f24509793efbed745f957c2471212002fc39540e76186e7490ab930",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 3,
+      "also": 3,
+      "oneWay": 3,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 5
+    },
+    {
+      "split": "gallery",
+      "f": 117,
+      "title": "Clearing Space",
+      "seed": 3138916872,
+      "ms": 159.7510000000184,
+      "rawHash": "7f3641aabafe8fd345826a996b5bb413e8cc1e90da1159ae9ce8efa2d7a74f05",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 2,
+      "also": 0,
+      "oneWay": 0,
+      "near": 4,
+      "selected": [
+        0,
+        2
+      ],
+      "lazyReplays": 2
+    },
+    {
+      "split": "gallery",
+      "f": 97,
+      "title": "Path lines",
+      "seed": 1672597797,
+      "ms": 333.60759999998845,
+      "rawHash": "b54107c9cd7e022b74c612d5b5d262960c5da415252cc245687bd965f02eafb4",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 3,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 36,
+      "title": "chaos wizard",
+      "seed": 3002619048,
+      "ms": 310.2783000000054,
+      "rawHash": "78135feeb1872e6bea9556444cb0510fdd4d7b75579418a6e6ae7a17e51e4499",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 44,
+      "title": "MazezaM",
+      "seed": 3243297068,
+      "ms": 77.06990000000224,
+      "rawHash": "4d7b52a1011bbbf4e3318a6b89cf9c72d54ed383cb799968cc441abf2ff2a116",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 18,
+      "title": "Dang I'm Huge",
+      "seed": 2193483442,
+      "ms": 193.5978999999934,
+      "rawHash": "df7243700a3eb04a5143a38c0f94c1a5bfbbf946fae7a6455b159fd550721e69",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 3,
+      "oneWay": 3,
+      "near": 2,
+      "selected": [
+        0,
+        2
+      ],
+      "lazyReplays": 4
+    },
+    {
+      "split": "gallery",
+      "f": 62,
+      "title": "Tidy the Cafe!",
+      "seed": 2952544968,
+      "ms": null,
+      "rawHash": "65c6ba560b81c2b4d28caecf9692adc94ecc0e33ac7b1a7bd28c5a3123a9fae3",
+      "wins": [],
+      "pairs": 0,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 33,
+      "title": "Cratopia",
+      "seed": 1512484287,
+      "ms": 212.83900000003632,
+      "rawHash": "6399a4c03e410a8ce89566f80765365b7278fb32ddeb8f5730335e073c69607b",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 5,
+      "oneWay": 5,
+      "near": 0,
+      "selected": [
+        1,
+        2
+      ],
+      "lazyReplays": 8
+    },
+    {
+      "split": "gallery",
+      "f": 22,
+      "title": "Take Heart Lass",
+      "seed": 1850519473,
+      "ms": 40.5010000000475,
+      "rawHash": "193eb9615586fb13571eb0fa421646325943efdbb3b90cfc411bdd19cc8ee2d4",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 0,
+      "oneWay": 0,
+      "near": 2,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 25,
+      "title": "Memories Of Castlemouse",
+      "seed": 4046855557,
+      "ms": 297.22019999998156,
+      "rawHash": "f2d49ec54ea3fc887bfd4a6bf1f38da5da12b3d202bad2161134e0b16579d889",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2
+      ],
+      "lazyReplays": 11
+    },
+    {
+      "split": "gallery",
+      "f": 79,
+      "title": "Some lines were meant to be crossed",
+      "seed": 1586943830,
+      "ms": 58.98869999998715,
+      "rawHash": "e491401cb55d991686c44fa6f7100cd4f3fbdd5919242e22435953b14fb597c0",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 5,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 5
+    },
+    {
+      "split": "gallery",
+      "f": 106,
+      "title": "Indigestion",
+      "seed": 928729327,
+      "ms": 213.1404999999795,
+      "rawHash": "499861912f152930b038606a75028b1ae684cad5be604c4c2ffc975f2ad241ad",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 4
+    },
+    {
+      "split": "gallery",
+      "f": 72,
+      "title": "Vines",
+      "seed": 3149546879,
+      "ms": 3639.1883999999845,
+      "rawHash": "bfe37cf30dcaff45f1cd8d06d83094c37ebd0082af9931b8640759b114710462",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 2,
+      "also": 0,
+      "oneWay": 0,
+      "near": 4,
+      "selected": [
+        0,
+        2
+      ],
+      "lazyReplays": 2
+    },
+    {
+      "split": "gallery",
+      "f": 65,
+      "title": "Rock, Paper, Scissors",
+      "seed": 574237342,
+      "ms": 118.7832999999955,
+      "rawHash": "bf70c28a408a08573f308bb9198e05407f320f176f0334e4a88bcd936bf6d742",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 6,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 5,
+      "title": "It Dies In The Light",
+      "seed": 1743006967,
+      "ms": 75.93360000000393,
+      "rawHash": "29097184b5558a17e579d43d5237e6b3acf5ab4ac5802e6d8ca561246c411686",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 6,
+      "oneWay": 6,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 10
+    },
+    {
+      "split": "gallery",
+      "f": 41,
+      "title": "The Saga of the Candy Scroll",
+      "seed": 2863419215,
+      "ms": 277.85929999999644,
+      "rawHash": "2f2f54dd90030e24100a06f825a11634bbd8b121b0f28eee9762aff3c6686e2a",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 134,
+      "title": "Put the logs in the water, elephant!",
+      "seed": 2472575568,
+      "ms": 166.48500000000058,
+      "rawHash": "0f54ee6a1b73d58bec7b4bebab030e426b64c3e8e231b57dd028765089d192de",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 5,
+      "oneWay": 5,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 8
+    },
+    {
+      "split": "gallery",
+      "f": 61,
+      "title": "Enqueue",
+      "seed": 3819744673,
+      "ms": 295.82139999998617,
+      "rawHash": "88a30f795b2cf31f6717a95db20abd6f3973dc906df682e1d57af1696082da35",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 3,
+      "oneWay": 3,
+      "near": 0,
+      "selected": [
+        1,
+        2
+      ],
+      "lazyReplays": 8
+    },
+    {
+      "split": "gallery",
+      "f": 46,
+      "title": "PUSH",
+      "seed": 3052674491,
+      "ms": 197.67619999998715,
+      "rawHash": "804564db67636a36bbe60622968cb3c02e4348fdf1aed669c6f8b209107f3a4e",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 69,
+      "title": "the undertaking",
+      "seed": 2666049697,
+      "ms": 47.704200000007404,
+      "rawHash": "8f45a16751fe8b270a19f85c3f2ae5564b44cc38c84cab88957504aca31284b6",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 31,
+      "title": "Manic Ammo",
+      "seed": 167032224,
+      "ms": 214.5181000000448,
+      "rawHash": "6dac56e809bcde3e815a2c7133fcdfda69d325d8b0bffcbcf058958cb7ab4e58",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 4,
+      "oneWay": 4,
+      "near": 0,
+      "selected": [
+        0,
+        3
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 14,
+      "title": "Kettle",
+      "seed": 2447352670,
+      "ms": 100.90500000002794,
+      "rawHash": "ac0f2b16392e66223aaadbe0195d518ce6f1ea6de2a9fd6a2d7f6aa909b2c622",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 3,
+      "also": 0,
+      "oneWay": 0,
+      "near": 3,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 2
+    },
+    {
+      "split": "gallery",
+      "f": 13,
+      "title": "Cake Monsters",
+      "seed": 2533078847,
+      "ms": 78.1533000000054,
+      "rawHash": "4562b286856c537b229ba79f6407bf181bed7caeb1c45487fa422e7ef0617acb",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 93,
+      "title": "Coin Counter",
+      "seed": 3376413880,
+      "ms": 223.41359999997076,
+      "rawHash": "a5c2cf75314965b84720b8004a2111e171d434bebf49e36d4a7289b371fc7a47",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2
+      ],
+      "lazyReplays": 9
+    },
+    {
+      "split": "gallery",
+      "f": 103,
+      "title": "Mini Nomerads",
+      "seed": 1138934558,
+      "ms": 65.43589999998221,
+      "rawHash": "43bdc9624f9ed1d9d8537a7ece7ee058aaa87f5376eb371f93dc1e424ea14e24",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 130,
+      "title": "paint everything everywhere!",
+      "seed": 62580754,
+      "ms": 150.0515000000014,
+      "rawHash": "2c873744597f1acf96cec816c33097794bdac3399dade66b69badb9dff1e7fc2",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 105,
+      "title": "Mad Queens",
+      "seed": 171473663,
+      "ms": 91.32529999996768,
+      "rawHash": "1118d26ef7fd6e0dde5bc5f31c40ceadb563ad320b9ab0f8ee09a72584e686d1",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 4,
+      "oneWay": 4,
+      "near": 0,
+      "selected": [
+        1,
+        3
+      ],
+      "lazyReplays": 9
+    },
+    {
+      "split": "gallery",
+      "f": 115,
+      "title": "Long Haul Space Flight",
+      "seed": 206675910,
+      "ms": 101.32229999999981,
+      "rawHash": "50aa1fd8af32e5db97329fe02168b1027717d6a6338f3ed0843a6041d09b6a9d",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 2,
+      "title": "Lime Rick",
+      "seed": 2193601182,
+      "ms": 152.52399999997579,
+      "rawHash": "0310b35152d3f2e8cd71142481902ac319948bdbd380147da012ebf894b39774",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 9
+    },
+    {
+      "split": "gallery",
+      "f": 128,
+      "title": "Transition",
+      "seed": 2629188148,
+      "ms": 270.89240000001155,
+      "rawHash": "80d498337a5780c8279afa08c4d860ba77e85002b9d2c2a24b9645918d192b56",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 73,
+      "title": "Unconventional Guns",
+      "seed": 2947026246,
+      "ms": null,
+      "rawHash": "ad3610dfb19f68959bd5edf3b24f6e23dc1a08fb0b6e000a624af6596dc192f5",
+      "wins": [],
+      "pairs": 0,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 136,
+      "title": "Omniban",
+      "seed": 1721624674,
+      "ms": 153.14990000007674,
+      "rawHash": "b33913d21363415eeca4d01f558a7f1dc1c6791a3bb0efdffb46f0a0355e58a0",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 113,
+      "title": "Lightdown",
+      "seed": 924241178,
+      "ms": 77.41930000006687,
+      "rawHash": "7efdacfe2e06934e85434b2435338e904096f20afc35645eacc323a04f58a6c8",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 12,
+      "title": "Explod",
+      "seed": 3556482987,
+      "ms": 60.77670000004582,
+      "rawHash": "12435a17b11aed6b8ec5ad6f13307659e68e33b438eee18be48464968e51afb2",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 4,
+      "oneWay": 4,
+      "near": 0,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 78,
+      "title": "ParaLands",
+      "seed": 1395920439,
+      "ms": 1529.625199999893,
+      "rawHash": "667ba7e9f6da832867ae0e842677adee1e419877b0954a41009f9da2952c545c",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 4,
+      "oneWay": 4,
+      "near": 1,
+      "selected": [
+        1,
+        2
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 140,
+      "title": "Being Alan Hazelden",
+      "seed": 3704383679,
+      "ms": 44.29969999997411,
+      "rawHash": "7923e54d419b27099a052c82fd663d06b2722c2ae13710fe70d5dc06fe6a5d55",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        3
+      ],
+      "lazyReplays": 4
+    },
+    {
+      "split": "gallery",
+      "f": 6,
+      "title": "Love and Pieces",
+      "seed": 1626940337,
+      "ms": 20.059899999992922,
+      "rawHash": "b8f43eeaf51e881b40248bd28ee8f3289a4e4f78d091782c0352b073119b5cd6",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 131,
+      "title": "A CLEAR VIEW OF THE SKY",
+      "seed": 672386485,
+      "ms": 1102.7976999999955,
+      "rawHash": "9bebc717a92778a7f79a9a418f4b70019e95bf9235293b0c5497b1df66423faa",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 0,
+      "oneWay": 0,
+      "near": 3,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 4,
+      "title": "Midas",
+      "seed": 2908620223,
+      "ms": 54.75230000005104,
+      "rawHash": "5cea5f915059ce45e46ed7bf6f57e18334fe2397aef6fb1d43bb58b9914dbd01",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 5,
+      "oneWay": 5,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 9
+    },
+    {
+      "split": "gallery",
+      "f": 1,
+      "title": "Microban",
+      "seed": 3088601353,
+      "ms": 42.48380000004545,
+      "rawHash": "0e745cad18aaffa186d7e70228f23d9907ad300ed46aaebcc5f0fcb361b19fbf",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 5,
+      "oneWay": 5,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 5
+    },
+    {
+      "split": "gallery",
+      "f": 132,
+      "title": "WITCH LIFTER",
+      "seed": 1238131617,
+      "ms": 562.0620000000345,
+      "rawHash": "7e038d9e13035c11b1a6091950d6459c9ad8531ed94b6caaba482c62a9db0837",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "gallery",
+      "f": 7,
+      "title": "Heroes of Sokoban",
+      "seed": 2991994911,
+      "ms": 82.98090000008233,
+      "rawHash": "6935bb2df33c07646f8c7a345235786166c9a3a9af6f882d0e7946c1563c546a",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 2,
+      "oneWay": 2,
+      "near": 2,
+      "selected": [
+        0,
+        2,
+        3
+      ],
+      "lazyReplays": 8
+    },
+    {
+      "split": "gallery",
+      "f": 8,
+      "title": "MC Escher's Equestrian Armageddon",
+      "seed": 3960400580,
+      "ms": 50.91539999993984,
+      "rawHash": "88bb486f1ac42edfed2c323ddfc2d80daa09935749be7cdd6f0292198faf9687",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 2,
+      "oneWay": 2,
+      "near": 3,
+      "selected": [
+        0,
+        3
+      ],
+      "lazyReplays": 5
+    },
+    {
+      "split": "gallery",
+      "f": 28,
+      "title": "Sokobond: The Demake",
+      "seed": 501310830,
+      "ms": 116.8342999999877,
+      "rawHash": "89b5b39e583493cfaac5d2c760c8851f8c3a3118bedffcebba1c38c5d592a6bc",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 9
+    },
+    {
+      "split": "gallery",
+      "f": 52,
+      "title": "SwapBot",
+      "seed": 1789902567,
+      "ms": 568.0277999999234,
+      "rawHash": "4de5ca0cdd94f7bf9ad26bc5dc16037ea07033471e49c79959f8975f5f0e1f7d",
+      "wins": [
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 2,
+      "oneWay": 2,
+      "near": 0,
+      "selected": [
+        0,
+        2
+      ],
+      "lazyReplays": 8
+    },
+    {
+      "split": "gallery",
+      "f": 48,
+      "title": "Beam Islands",
+      "seed": 828122758,
+      "ms": 132.79310000000987,
+      "rawHash": "98c5f582617444935c0d86ecb00e7c14084ca6cd5a75da28704c064d1433808f",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2
+      ],
+      "lazyReplays": 7
+    },
+    {
+      "split": "gallery",
+      "f": 23,
+      "title": "Ponies Jumping Synchronously",
+      "seed": 3814771826,
+      "ms": 103.2097000000067,
+      "rawHash": "0a8a1ab5093fa03e371749dcffdc0fec2db2c7ad1bd111082681f230abac4414",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 3,
+      "also": 0,
+      "oneWay": 0,
+      "near": 3,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 2
+    },
+    {
+      "split": "gallery",
+      "f": 37,
+      "title": "Slidings",
+      "seed": 210334891,
+      "ms": 54.7119000001112,
+      "rawHash": "a25b73fc6eb6b22b10ae1adcc09977a8e04b9e0057056c5487666d7ac5dcd1c2",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 2,
+      "also": 4,
+      "oneWay": 4,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 8
+    },
+    {
+      "split": "gallery",
+      "f": 42,
+      "title": "Pants, Shirt, Cap",
+      "seed": 830506769,
+      "ms": 116.97459999995772,
+      "rawHash": "f4e1b8b320fb497a8d87f80f9ee183cd8738dd2b06530cf21dfa53289fc634e9",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "gallery",
+      "f": 49,
+      "title": "Singleton Traffic",
+      "seed": 3960718422,
+      "ms": 379.9812999999849,
+      "rawHash": "d6fd5a48f00edd9c0ad9c61d1e7321e7f50a38003e2ab5dcfb91aabc2baf5e79",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 1,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 40,
+      "title": "Smother",
+      "seed": 4124983571,
+      "ms": 54.65260000003036,
+      "rawHash": "be296712aa6bad23eda7fa37d9d6189739650140079f592b5e578d982c443ef1",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 4,
+      "oneWay": 4,
+      "near": 0,
+      "selected": [
+        0,
+        2
+      ],
+      "lazyReplays": 4
+    },
+    {
+      "split": "gallery",
+      "f": 64,
+      "title": "Stairways",
+      "seed": 4037196405,
+      "ms": 43.97550000005867,
+      "rawHash": "5d4995c762170fbb01e6d324ea8ebfbe6d4760b977c98a133a5dbe99294c103d",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "gallery",
+      "f": 53,
+      "title": "Spacekoban",
+      "seed": 3337742935,
+      "ms": 52.84320000000298,
+      "rawHash": "5bd04319a0cc6880527a1ff14f4b10a5222099fe754a348e467ea950cd46123d",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 3,
+      "also": 3,
+      "oneWay": 3,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 3
+    },
+    {
+      "split": "gallery",
+      "f": 81,
+      "title": "🍡 -ooo- 🍡",
+      "seed": 1020933645,
+      "ms": 101.18819999997504,
+      "rawHash": "870d69350e42dc8ffff0ec2e304986fa1c3b666c418954a32a9ffdaf9bd6c6ae",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "holdout",
+      "f": 281,
+      "title": "Wizard School!",
+      "seed": 233573939,
+      "ms": 58.41389999999956,
+      "rawHash": "025b29ad761f94f8d90d90e7c39289173249da2075cf89026dc2be45e27e8c4e",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 5,
+      "oneWay": 5,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "holdout",
+      "f": 515,
+      "title": "silver lungs",
+      "seed": 754055837,
+      "ms": 85.85139999999956,
+      "rawHash": "a0e24f767980ab3a5e5cddfc4ad9ab7ca2aac1411bc3af563fb75fe9f2a25a37",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 3,
+      "also": 3,
+      "oneWay": 3,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "holdout",
+      "f": 188,
+      "title": "STUCK IN A HOLE",
+      "seed": 2520443358,
+      "ms": 59.5853999999963,
+      "rawHash": "ef18a769cb59c81795d128a6f5a7dc53a46113b0bc67b558c707c7d4ae275c8b",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 4,
+      "oneWay": 4,
+      "near": 0,
+      "selected": [
+        0,
+        3
+      ],
+      "lazyReplays": 4
+    },
+    {
+      "split": "holdout",
+      "f": 563,
+      "title": "TipOver",
+      "seed": 3022024411,
+      "ms": 156.99310000000696,
+      "rawHash": "0f1a01e907460f48efa606a0c3a0150f364087945003ac0ab4dab5e9380b2e0c",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 4,
+      "oneWay": 4,
+      "near": 1,
+      "selected": [
+        0,
+        2
+      ],
+      "lazyReplays": 4
+    },
+    {
+      "split": "holdout",
+      "f": 744,
+      "title": "Stand II",
+      "seed": 926985116,
+      "ms": 48.20249999999942,
+      "rawHash": "d67bb929130d7fb766db90be2d8ead43fa7bc759d4f394db084847400dc87400",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 684,
+      "title": "Deadly Cat Maze",
+      "seed": 1567463535,
+      "ms": 49.69650000000547,
+      "rawHash": "f36f514dea33579b9a6d5304879895153612c4c26b5de62d224e0b9b7c70d6da",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 13,
+      "title": "L.A.S.E.R.",
+      "seed": 1761973033,
+      "ms": 41.61750000000757,
+      "rawHash": "ec62b79afa1f83eeef25ec5a99fe754ed218c617a5ab3d2446bdc6ae5e5604c2",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 8
+    },
+    {
+      "split": "holdout",
+      "f": 646,
+      "title": "2020",
+      "seed": 483711036,
+      "ms": 57.19680000000517,
+      "rawHash": "7dc51deebe499357bc870727cd41b0ec361190a89eb532111796e195090f6a4c",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "holdout",
+      "f": 104,
+      "title": "Gem Socketeer",
+      "seed": 2201930568,
+      "ms": 1067.0078000000212,
+      "rawHash": "c8c2a59d0279b4bac64198a0043f0b08a0dc3667b2900fdcefc333a6fa88d3b2",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "holdout",
+      "f": 126,
+      "title": "Unfinished Arrows Game",
+      "seed": 1894884443,
+      "ms": 44.89650000000256,
+      "rawHash": "ebcf4a01ca070a71906300bdb01818093c9fe3f7682669d253a7f878171f835b",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 1,
+      "also": 0,
+      "oneWay": 0,
+      "near": 1,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 6
+    },
+    {
+      "split": "holdout",
+      "f": 72,
+      "title": "It Takes Two Coats",
+      "seed": 149525240,
+      "ms": 8.981199999980163,
+      "rawHash": "83c8906aa9eb8363f763353ea1b9c8d055c8e3f1b0fff17052c1745abdc29439",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        3
+      ],
+      "lazyReplays": 10
+    },
+    {
+      "split": "holdout",
+      "f": 859,
+      "title": "Everything Antimatters",
+      "seed": 2305229365,
+      "ms": 187.12160000001313,
+      "rawHash": "9667ec902b55a1e18ca21a8c18a26f9b986b51969acea28e9ddb729559a39761",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "holdout",
+      "f": 508,
+      "title": "Pac-Slide V0.3",
+      "seed": 1195589617,
+      "ms": 67.62839999998687,
+      "rawHash": "cc5371bfaa2ef6dfe09d9ecf3febc3abc70b238bdf2e9236b1dc79e165a9af50",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 3,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 9
+    },
+    {
+      "split": "holdout",
+      "f": 900,
+      "title": "Attaching Targets",
+      "seed": 3860699732,
+      "ms": 32.476499999989755,
+      "rawHash": "9f4b191a2bb69701e624a535332a0ec335526f907bda1ccf756b3803b1455b1d",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "holdout",
+      "f": 584,
+      "title": "Sokobot",
+      "seed": 2029041794,
+      "ms": 219.3279999999795,
+      "rawHash": "0a789ace58a1b31939d94b0d06e57945f186153bd72d21a62cf9afc716c1f1f6",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 302,
+      "title": "Gloves and Boots",
+      "seed": 2368416719,
+      "ms": null,
+      "rawHash": "df4c9029ca47aae8bcbb76821f855ac7e10055611468e140cc1c9624f4e49b27",
+      "wins": [],
+      "pairs": 0,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 907,
+      "title": "Black & White",
+      "seed": 4010046928,
+      "ms": 50.34299999999348,
+      "rawHash": "1019f7747ae0ad3d932428fe3067a04e2182dec38ca5ba683db52ba63e69d189",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 28,
+      "title": "3x3 RBG tilt mazes",
+      "seed": 3218819807,
+      "ms": 1039.7808000000077,
+      "rawHash": "5007e05bd356195dcda31a56f39c7316fd106e5f394015905455562d253076f7",
+      "wins": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 2,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0,
+        1
+      ],
+      "lazyReplays": 2
+    },
+    {
+      "split": "holdout",
+      "f": 200,
+      "title": "Puzzle-Design Homework",
+      "seed": 2645632912,
+      "ms": 69.29629999992903,
+      "rawHash": "ea2794cf3eca9f87f086b504482248b84d36e2b437a1cda0b170aa57807a608c",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 377,
+      "title": "Ball smashs blocks",
+      "seed": 2021878139,
+      "ms": null,
+      "rawHash": "6699c1c184ab82be6b9b45e29d61f1c8c52fbe9003070eeac6c8b521bf5234ed",
+      "wins": [],
+      "pairs": 0,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 871,
+      "title": "Nirvana",
+      "seed": 1857880426,
+      "ms": 46.68869999994058,
+      "rawHash": "8b43e30ac97cda7c35713f57c21524a6589421cae57e62dde345fd99e726afef",
+      "wins": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 6,
+      "also": 0,
+      "oneWay": 0,
+      "near": 0,
+      "selected": [
+        0
+      ],
+      "lazyReplays": 0
+    },
+    {
+      "split": "holdout",
+      "f": 354,
+      "title": "Wrap",
+      "seed": 1244186473,
+      "ms": 85.35379999992438,
+      "rawHash": "4e70ef9ec336fe44c59fab8449c460cbae13e44471cf923fd8e0f1239bd3dc79",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 0,
+      "oneWay": 0,
+      "near": 1,
+      "selected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "lazyReplays": 12
+    },
+    {
+      "split": "holdout",
+      "f": 686,
+      "title": "GDD301 Demo Game",
+      "seed": 2699583976,
+      "ms": 30.82750000001397,
+      "rawHash": "5c6bc9f8fb5604b9104d714a8b45e50a55aa61b3e744281e9118e06ec8fba874",
+      "wins": [
+        [
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "pairs": 6,
+      "same": 0,
+      "also": 1,
+      "oneWay": 1,
+      "near": 0,
+      "selected": [
+        0,
+        1,
+        2
+      ],
+      "lazyReplays": 8
+    }
+  ],
+  "shelves": [
+    {
+      "name": "133-0-hybrid",
+      "indices": [
+        0
+      ],
+      "replays": 16,
+      "exhaustive": 56
+    },
+    {
+      "name": "133-0-diverse",
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "replays": 12,
+      "exhaustive": 56
+    },
+    {
+      "name": "134-0-diverse",
+      "indices": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "replays": 13,
+      "exhaustive": 56
+    },
+    {
+      "name": "134-0-hybrid",
+      "indices": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "replays": 19,
+      "exhaustive": 56
+    },
+    {
+      "name": "1-0-hybrid",
+      "indices": [
+        0,
+        3,
+        5
+      ],
+      "replays": 32,
+      "exhaustive": 56
+    },
+    {
+      "name": "1-0-diverse",
+      "indices": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "replays": 12,
+      "exhaustive": 56
+    },
+    {
+      "name": "133-1-diverse",
+      "indices": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "replays": 15,
+      "exhaustive": 56
+    },
+    {
+      "name": "133-1-hybrid",
+      "indices": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "replays": 17,
+      "exhaustive": 56
+    },
+    {
+      "name": "133-2-hybrid",
+      "indices": [
+        0,
+        1,
+        4,
+        7
+      ],
+      "replays": 12,
+      "exhaustive": 56
+    },
+    {
+      "name": "133-2-diverse",
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "replays": 12,
+      "exhaustive": 56
+    },
+    {
+      "name": "133-3-diverse",
+      "indices": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "replays": 15,
+      "exhaustive": 56
+    },
+    {
+      "name": "133-3-hybrid",
+      "indices": [
+        0
+      ],
+      "replays": 0,
+      "exhaustive": 56
+    }
+  ]
+}

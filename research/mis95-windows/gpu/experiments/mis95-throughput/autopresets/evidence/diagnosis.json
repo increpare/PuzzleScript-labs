@@ -1,0 +1,100 @@
+{
+  "runs": [
+    {
+      "label": "diagnose",
+      "log": "1797730354516.jsonl",
+      "hardware": {
+        "os": "Windows 11 Pro",
+        "hostname": "DESKTOP-JGRH0EH",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "driver": "617.42",
+        "release": "10.0.26300",
+        "node": "v22.12.0"
+      },
+      "pid": 16060,
+      "time": "2026-12-20T01:32:34.517Z",
+      "until": 1797730654516,
+      "digest": "14ea19b290217fd6d90ade918daf91b32421e880759e504bb0695bcc29cc5937",
+      "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+      "worker": "149c5e176307735ced90132116205fb59bee8add5617a1e041d7918d3d14d81f",
+      "finish": "2026-12-20T01:32:49.552Z",
+      "complete": true
+    }
+  ],
+  "checks": [
+    {
+      "hardware": {
+        "os": "Windows 11 Pro",
+        "hostname": "DESKTOP-JGRH0EH",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "driver": "617.42",
+        "release": "10.0.26300",
+        "node": "v22.12.0"
+      },
+      "sha256": "1a75cc3a771de6b0cbeedb2503f507ed0baf678455c4386b4213ac789cbdc090",
+      "f": 451,
+      "arm": "after",
+      "failure": true,
+      "proofs": 16650,
+      "invalid": 221,
+      "harderInvalid": 0,
+      "roles": {
+        "cpu": 97,
+        "gpu": 124
+      },
+      "first": {
+        "role": "cpu",
+        "effort": 1,
+        "solution": [
+          2
+        ],
+        "validation_engine": "native-original-ordinary-runtime",
+        "native": true,
+        "js": false,
+        "alternatives": [
+          1,
+          4
+        ],
+        "boardId": "0321f4e61d79301c7bf875ac5ca1dc1347150263cb43cd85b758371c973f3568"
+      }
+    },
+    {
+      "hardware": {
+        "os": "Windows 11 Pro",
+        "hostname": "DESKTOP-JGRH0EH",
+        "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+        "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+        "driver": "617.42",
+        "release": "10.0.26300",
+        "node": "v22.12.0"
+      },
+      "sha256": "1a75cc3a771de6b0cbeedb2503f507ed0baf678455c4386b4213ac789cbdc090",
+      "f": 451,
+      "arm": "before",
+      "failure": true,
+      "proofs": 12463,
+      "invalid": 475,
+      "harderInvalid": 0,
+      "roles": {
+        "cpu": 464,
+        "gpu": 11
+      },
+      "first": {
+        "role": "cpu",
+        "effort": 1,
+        "solution": [
+          1
+        ],
+        "validation_engine": "native-original-ordinary-runtime",
+        "native": true,
+        "js": false,
+        "alternatives": [
+          4
+        ],
+        "boardId": "9e179ab3cfa8a904ceea17b5334d64a2580373db22c9e60558496d30200a8c64"
+      }
+    }
+  ]
+}

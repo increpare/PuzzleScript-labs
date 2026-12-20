@@ -1,5 +1,22 @@
 # Standalone MIS95 generator experiments on Windows
 
+## December 19–20, 2026
+
+The [throughput study](gpu/experiments/mis95-throughput/RESULTS.md) covers native turn evaluation, duplicate avoidance and scheduling. Later passes measure [gallery coverage](gpu/experiments/mis95-throughput/gallery/RESULTS.md), [individual rule acceleration](gpu/experiments/mis95-throughput/rules/RESULTS.md), [automatic presets](gpu/experiments/mis95-throughput/autopresets/RESULTS.md), [solution-informed search](gpu/experiments/mis95-throughput/search/RESULTS.md), [structural constraints](gpu/experiments/mis95-throughput/hybrid/RESULTS.md) and [solution diversity](gpu/experiments/mis95-throughput/diversity/RESULTS.md).
+
+The [stronger replay comparison](gpu/experiments/mis95-throughput/diversity/ROUTES.md) found four qualifying suggestions for 42 of 83 games, up from 9 after applying the same checks to the previous selections. The workbench exposes this as **Rank by → Different solutions**. The preview generator variants remain experiments.
+
+To check the saved comparisons from this directory with Node 22.12 or newer, run
+
+```powershell
+node gpu/experiments/mis95-throughput/diversity/route-report.cjs
+node --test gpu/experiments/mis95-throughput/evidence.test.cjs gpu/experiments/mis95-throughput/gallery/audit.test.cjs gpu/experiments/mis95-throughput/rules/audit.test.cjs gpu/experiments/mis95-throughput/autopresets/audit.test.cjs gpu/experiments/mis95-throughput/search/audit.test.cjs
+```
+
+These commands read archived results without starting generation. Live trials and package tests depend on the original Windows study workspace, matching builds and local game corpora. The [launcher](gpu/mis/launch.ps1) expects those preview builds to exist. Build outputs, user profiles and external game collections stay local.
+
+## December 3–5, 2026
+
 The December 3–5, 2026 study ran on `DESKTOP-JGRH0EH` with a Ryzen 7 7800X3D and RTX 4080 SUPER. This directory contains the benchmark harness, experimental implementations and patches, original inputs, and measurements. The application builds its shipping generator from the regular product source tree.
 
 | Study | Results |

@@ -1,0 +1,1440 @@
+{
+  "hardware": {
+    "os": "Windows 11 Pro",
+    "hostname": "DESKTOP-JGRH0EH",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+    "driver": "617.42",
+    "release": "10.0.26300",
+    "node": "v22.12.0"
+  },
+  "builds": {
+    "search": "a23a722369a6bdbb45d200a835e29392f51cc5e8251dfd54c805a607cd4430bf",
+    "hybrid": "4314aec19f888b5cd621a336f0fd0db34730b320736d84c8eb725b3dafe57a2b"
+  },
+  "scripts": {
+    "audit": "426f74f11f8cc10e5fbeda864297c8aa1de9a8aa4fd317121609b4d2facef9cf",
+    "fixtures": "4d792bcbaf72020fffd92dc66f2c6a0398be167feb4de6047d8b915d9fa55b5e",
+    "live": "935e3bba1c2e75ddef853d02849d1e268614a819f939fc69ec6ba038b83ece09",
+    "stage": "0beef24bcb73628aae286499c93bc27e7368e179a57c59a3feb93b3fcd1cac02",
+    "hybrid": "e2c1ffe9e978e966ddc24f6a1a9d8a7e5ccc10c9f4f9a5195c96209e70d6ab02",
+    "structure": "641d77e1fffde235ab34cad36a6189f8915f19bef74382d8a2655b614ef071ba"
+  },
+  "trials": [
+    {
+      "f": 133,
+      "level": 1,
+      "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+      "effort": 503,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Player_tl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Player_tr",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Player_bl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Player_br",
+                  "sponge_thin"
+                ]
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Crate_tl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Crate_tr"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Crate_bl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Crate_br"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "sponge_thick",
+                "coefficient": 2
+              },
+              {
+                "object": "sponge_thin",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 834327034,
+      "round": 0,
+      "duration": 5000,
+      "arms": [
+        "search",
+        "hybrid"
+      ]
+    },
+    {
+      "f": 134,
+      "level": 4,
+      "sha256": "c4e5d94a3f915f5360775cb72d0ab9c1766d1a2d625da5f3395589d3dde9a85c",
+      "effort": 129,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "elephantA_1"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 0,
+                "objects": [
+                  "elephantA_1"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "elephantA_2"
+                ]
+              },
+              {
+                "dx": 3,
+                "dy": 0,
+                "objects": [
+                  "elephantA_2"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 0,
+                "objects": [
+                  "elephantA_3"
+                ]
+              },
+              {
+                "dx": 3,
+                "dy": 1,
+                "objects": [
+                  "elephantA_4"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 1,
+                "objects": [
+                  "elephantA_5"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 2,
+                "objects": [
+                  "elephantA_6"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 2,
+                "objects": [
+                  "elephantA_7"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 2,
+                "objects": [
+                  "elephantA_8"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 2,
+                "objects": [
+                  "elephantA_9"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 3,
+                "objects": [
+                  "elephantA_10"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 3,
+                "objects": [
+                  "elephantA_10"
+                ]
+              },
+              {
+                "dx": 4,
+                "dy": 3,
+                "objects": [
+                  "elephantA_11"
+                ]
+              },
+              {
+                "dx": 2,
+                "dy": 1,
+                "objects": [
+                  "elephantA_12"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": []
+      },
+      "seed": 2472575568,
+      "round": 0,
+      "duration": 5000,
+      "arms": [
+        "hybrid",
+        "search"
+      ]
+    },
+    {
+      "f": 1,
+      "level": 1,
+      "sha256": "f3b2815e76d4192a325f069e50dc5bd1d5aa336e72b79b606320cf30a0b0cc13",
+      "effort": 280,
+      "spec": {
+        "shapes": [],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "Crate",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 3088601353,
+      "round": 0,
+      "duration": 5000,
+      "arms": [
+        "search",
+        "hybrid"
+      ]
+    },
+    {
+      "f": 133,
+      "level": 1,
+      "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+      "effort": 503,
+      "spec": {
+        "shapes": [
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Player_tl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Player_tr",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Player_bl",
+                  "sponge_thin"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Player_br",
+                  "sponge_thin"
+                ]
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "dx": 0,
+                "dy": 0,
+                "objects": [
+                  "Crate_tl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 0,
+                "objects": [
+                  "Crate_tr"
+                ]
+              },
+              {
+                "dx": 0,
+                "dy": 1,
+                "objects": [
+                  "Crate_bl"
+                ]
+              },
+              {
+                "dx": 1,
+                "dy": 1,
+                "objects": [
+                  "Crate_br"
+                ]
+              }
+            ]
+          }
+        ],
+        "sums": [
+          {
+            "terms": [
+              {
+                "object": "sponge_thick",
+                "coefficient": 2
+              },
+              {
+                "object": "sponge_thin",
+                "coefficient": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seed": 2882744135,
+      "round": 1,
+      "duration": 5000,
+      "arms": [
+        "hybrid",
+        "search"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "name": "133-0-search.json",
+      "sha256": "c0d08b9b5e77ba3707e0e7609f5c14b28e8d8fcfcaad58961249c4664e207387",
+      "title": "The sponge what lights up the seafloor",
+      "seed": 834327034,
+      "arm": "search",
+      "base": 503,
+      "stopMs": 5000.933000000001,
+      "began": "2026-12-20T03:19:18.987Z",
+      "finished": "2026-12-20T03:19:26.258Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 60,
+      "invalid": 0,
+      "gpuAttempts": 1208,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 40,
+        "ms": 732.1071999999999,
+        "peak": 6434,
+        "faithful": 0,
+        "faithfulMs": null,
+        "faithfulPeak": null,
+        "inFirstFour": 0,
+        "failedShapes": [
+          18,
+          33
+        ],
+        "failedSums": [
+          18
+        ],
+        "quartet": []
+      },
+      "refined": {
+        "hard": 40,
+        "ms": 732.1071999999999,
+        "peak": 6434,
+        "faithful": 0,
+        "faithfulMs": null,
+        "faithfulPeak": null,
+        "inFirstFour": 0,
+        "failedShapes": [
+          18,
+          33
+        ],
+        "failedSums": [
+          18
+        ],
+        "quartet": []
+      },
+      "lanes": {
+        "search": {
+          "solved": 60,
+          "passes": 5,
+          "hard": 40,
+          "faithfulHard": 0
+        }
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 1595,
+        "selected": 971,
+        "composed": 0,
+        "children": 744,
+        "childWins": 26,
+        "childHard": 20,
+        "baseHard": 16,
+        "scouts": 200,
+        "stalls": 133,
+        "promotions": 51,
+        "promotedHard": 17,
+        "replays": 11,
+        "keptRoute": 1,
+        "protected": 461,
+        "steps": 38,
+        "lines": 54,
+        "active": 53
+      }
+    },
+    {
+      "name": "133-0-hybrid.json",
+      "sha256": "a5197dd84752973b2780992ab1ac19c8fc3ae38c97fb70fa20dc337443ede814",
+      "title": "The sponge what lights up the seafloor",
+      "seed": 834327034,
+      "arm": "hybrid",
+      "base": 503,
+      "stopMs": 4998.860700000001,
+      "began": "2026-12-20T03:19:26.467Z",
+      "finished": "2026-12-20T03:19:33.618Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 56,
+      "invalid": 0,
+      "gpuAttempts": 1329,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 16,
+        "ms": 2168.9424,
+        "peak": 1611,
+        "faithful": 10,
+        "faithfulMs": 3266.8742999999995,
+        "faithfulPeak": 1611,
+        "inFirstFour": 2,
+        "failedShapes": [
+          2,
+          4
+        ],
+        "failedSums": [
+          2
+        ],
+        "quartet": [
+          {
+            "id": "8bec30a9a86ea3886dc8318230a6a2ac9b14cab2c5a644ae761544d7b9bdba0b",
+            "effort": 1301,
+            "ms": 1810.4081999999999,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "ad34bb338b049e5a35b66cd223f243cee09c36235c7901cce63eeee6e0ed3f39",
+            "effort": 513,
+            "ms": 1930.7650000000012,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "9a41c36c19cb0c59f5f76ad8f5066eb9c3d08fb56f9c06e3b5d68dee4bb933b0",
+            "effort": 537,
+            "ms": 2682.5840000000007,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "0d5ccc3a26d86a6b488ff743a381f5d2b18821d5cb1558e5e27cdee7c505580d",
+            "effort": 532,
+            "ms": 3266.8742999999995,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "refined": {
+        "hard": 16,
+        "ms": 2168.9424,
+        "peak": 1611,
+        "faithful": 10,
+        "faithfulMs": 3266.8742999999995,
+        "faithfulPeak": 1611,
+        "inFirstFour": 2,
+        "failedShapes": [
+          2,
+          4
+        ],
+        "failedSums": [
+          2
+        ],
+        "quartet": [
+          {
+            "id": "8bec30a9a86ea3886dc8318230a6a2ac9b14cab2c5a644ae761544d7b9bdba0b",
+            "effort": 1301,
+            "ms": 1810.4081999999999,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "ad34bb338b049e5a35b66cd223f243cee09c36235c7901cce63eeee6e0ed3f39",
+            "effort": 513,
+            "ms": 1930.7650000000012,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "9a41c36c19cb0c59f5f76ad8f5066eb9c3d08fb56f9c06e3b5d68dee4bb933b0",
+            "effort": 537,
+            "ms": 2682.5840000000007,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "0d5ccc3a26d86a6b488ff743a381f5d2b18821d5cb1558e5e27cdee7c505580d",
+            "effort": 532,
+            "ms": 3266.8742999999995,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "lanes": {
+        "guided": {
+          "solved": 43,
+          "passes": 43,
+          "hard": 10,
+          "faithfulHard": 10
+        },
+        "auto": {
+          "solved": 13,
+          "passes": 1,
+          "hard": 6,
+          "faithfulHard": 0
+        }
+      },
+      "counts": {
+        "rejected": 7375,
+        "translated": 98,
+        "translationMiss": 17,
+        "translatedHard": 2
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 8338,
+        "selected": 4417,
+        "composed": 0,
+        "children": 3661,
+        "childWins": 21,
+        "childHard": 6,
+        "baseHard": 4,
+        "scouts": 50,
+        "stalls": 24,
+        "promotions": 12,
+        "promotedHard": 1,
+        "replays": 6,
+        "keptRoute": 0,
+        "protected": 1418,
+        "steps": 38,
+        "lines": 54,
+        "active": 53
+      }
+    },
+    {
+      "name": "134-0-hybrid.json",
+      "sha256": "68910e67b441c30ea6878709cffa2aed5192b3bceb5bbab50422aad49e1aa767",
+      "title": "Put the logs in the water, elephant!",
+      "seed": 2472575568,
+      "arm": "hybrid",
+      "base": 129,
+      "stopMs": 4998.3850999999995,
+      "began": "2026-12-20T03:19:33.685Z",
+      "finished": "2026-12-20T03:19:40.514Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 796,
+      "invalid": 0,
+      "gpuAttempts": 2279,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 521,
+        "ms": 144.30879999999888,
+        "peak": 25643,
+        "faithful": 380,
+        "faithfulMs": 189.4975000000013,
+        "faithfulPeak": 25643,
+        "inFirstFour": 2,
+        "failedShapes": [
+          141
+        ],
+        "failedSums": [],
+        "quartet": [
+          {
+            "id": "e88109b6eb7b9714ead4f6f1e878d653829f3411c556fcce038a0058b92b4eea",
+            "effort": 566,
+            "ms": 113.3125,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "2d5f2497a5ca0015fa77906d9b2eeb70b03135821c5022da2be7e9b4a5315a13",
+            "effort": 278,
+            "ms": 127.17429999999877,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "9427e276365154962cde43fe0d2b67376915913821924c018047a2b6aeaae324",
+            "effort": 809,
+            "ms": 167.869200000001,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "4f9b2fa605dc442fb100275662c34fe6f556312eca9e853c1c473354cf90404b",
+            "effort": 414,
+            "ms": 189.4975000000013,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "refined": {
+        "hard": 310,
+        "ms": 144.30879999999888,
+        "peak": 25643,
+        "faithful": 234,
+        "faithfulMs": 189.4975000000013,
+        "faithfulPeak": 25643,
+        "inFirstFour": 2,
+        "failedShapes": [
+          76
+        ],
+        "failedSums": [],
+        "quartet": [
+          {
+            "id": "e88109b6eb7b9714ead4f6f1e878d653829f3411c556fcce038a0058b92b4eea",
+            "effort": 566,
+            "ms": 113.3125,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "2d5f2497a5ca0015fa77906d9b2eeb70b03135821c5022da2be7e9b4a5315a13",
+            "effort": 278,
+            "ms": 127.17429999999877,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "9427e276365154962cde43fe0d2b67376915913821924c018047a2b6aeaae324",
+            "effort": 809,
+            "ms": 167.869200000001,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "4f9b2fa605dc442fb100275662c34fe6f556312eca9e853c1c473354cf90404b",
+            "effort": 414,
+            "ms": 189.4975000000013,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "lanes": {
+        "auto": {
+          "solved": 571,
+          "passes": 242,
+          "hard": 336,
+          "faithfulHard": 195
+        },
+        "guided": {
+          "solved": 240,
+          "passes": 240,
+          "hard": 185,
+          "faithfulHard": 185
+        }
+      },
+      "counts": {
+        "rejected": 3053,
+        "translated": 95,
+        "translationMiss": 0,
+        "translatedHard": 8
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 5084,
+        "selected": 2369,
+        "composed": 0,
+        "children": 2141,
+        "childWins": 106,
+        "childHard": 80,
+        "baseHard": 98,
+        "scouts": 278,
+        "stalls": 123,
+        "promotions": 70,
+        "promotedHard": 35,
+        "replays": 29,
+        "keptRoute": 5,
+        "protected": 397,
+        "steps": 26,
+        "lines": 5,
+        "active": 63
+      }
+    },
+    {
+      "name": "134-0-search.json",
+      "sha256": "04be6545e58fec349012ea83080a808142fb1c41db1432fdb4611f7012240500",
+      "title": "Put the logs in the water, elephant!",
+      "seed": 2472575568,
+      "arm": "search",
+      "base": 129,
+      "stopMs": 5003.873299999999,
+      "began": "2026-12-20T03:19:40.582Z",
+      "finished": "2026-12-20T03:19:47.073Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 522,
+      "invalid": 0,
+      "gpuAttempts": 1069,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 391,
+        "ms": 112.6964999999982,
+        "peak": 8506,
+        "faithful": 162,
+        "faithfulMs": 112.6964999999982,
+        "faithfulPeak": 8506,
+        "inFirstFour": 4,
+        "failedShapes": [
+          229
+        ],
+        "failedSums": [],
+        "quartet": [
+          {
+            "id": "f9fce30c591cb220f2e591447e5a9dd19a3415f70994d2530b875e83934a336d",
+            "effort": 344,
+            "ms": 96.27599999999802,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "e88109b6eb7b9714ead4f6f1e878d653829f3411c556fcce038a0058b92b4eea",
+            "effort": 566,
+            "ms": 107.23249999999825,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "ec24ca84ee5365a2c55045c1dc8c0ed837d01e14422fae61f7994c703efdfbb8",
+            "effort": 386,
+            "ms": 110.37279999999737,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "2d5f2497a5ca0015fa77906d9b2eeb70b03135821c5022da2be7e9b4a5315a13",
+            "effort": 278,
+            "ms": 112.6964999999982,
+            "lane": "search",
+            "role": "cpu"
+          }
+        ]
+      },
+      "refined": {
+        "hard": 250,
+        "ms": 112.6964999999982,
+        "peak": 8506,
+        "faithful": 115,
+        "faithfulMs": 112.6964999999982,
+        "faithfulPeak": 8506,
+        "inFirstFour": 4,
+        "failedShapes": [
+          135
+        ],
+        "failedSums": [],
+        "quartet": [
+          {
+            "id": "f9fce30c591cb220f2e591447e5a9dd19a3415f70994d2530b875e83934a336d",
+            "effort": 344,
+            "ms": 96.27599999999802,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "e88109b6eb7b9714ead4f6f1e878d653829f3411c556fcce038a0058b92b4eea",
+            "effort": 566,
+            "ms": 107.23249999999825,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "ec24ca84ee5365a2c55045c1dc8c0ed837d01e14422fae61f7994c703efdfbb8",
+            "effort": 386,
+            "ms": 110.37279999999737,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "2d5f2497a5ca0015fa77906d9b2eeb70b03135821c5022da2be7e9b4a5315a13",
+            "effort": 278,
+            "ms": 112.6964999999982,
+            "lane": "search",
+            "role": "cpu"
+          }
+        ]
+      },
+      "lanes": {
+        "search": {
+          "solved": 544,
+          "passes": 195,
+          "hard": 395,
+          "faithfulHard": 163
+        }
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 2066,
+        "selected": 1102,
+        "composed": 0,
+        "children": 855,
+        "childWins": 287,
+        "childHard": 224,
+        "baseHard": 161,
+        "scouts": 484,
+        "stalls": 213,
+        "promotions": 122,
+        "promotedHard": 46,
+        "replays": 32,
+        "keptRoute": 5,
+        "protected": 287,
+        "steps": 26,
+        "lines": 5,
+        "active": 63
+      }
+    },
+    {
+      "name": "1-0-search.json",
+      "sha256": "155da3ae859ff6f796cf5986badb8d19058be842dde5326d449ca9d055197539",
+      "title": "Microban",
+      "seed": 3088601353,
+      "arm": "search",
+      "base": 280,
+      "stopMs": 4998.896199999999,
+      "began": "2026-12-20T03:19:47.110Z",
+      "finished": "2026-12-20T03:19:54.267Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 6528,
+      "invalid": 0,
+      "gpuAttempts": 5127,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 3261,
+        "ms": 49.54030000000057,
+        "peak": 27206,
+        "faithful": 1931,
+        "faithfulMs": 49.54030000000057,
+        "faithfulPeak": 2135,
+        "inFirstFour": 4,
+        "failedShapes": [],
+        "failedSums": [
+          1330
+        ],
+        "quartet": [
+          {
+            "id": "7e91ebce968e50a2029ce23b665e8abd1f1c98b64be99dcec143302bbd70e965",
+            "effort": 428,
+            "ms": 28.363900000000285,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "f20c272b710b83f663d6f998f869658bd60e7693e10df5098c9991ea001a589a",
+            "effort": 450,
+            "ms": 41.72060000000056,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "9f9977be295be846538cbd4826f6880e234f2a09e698aa5ef959dea5d158f7e6",
+            "effort": 281,
+            "ms": 47.05130000000281,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "156a39ebe2c52cacfd6f032ee6dc05b16977e49c0bd3831dda89aeafa561ed0a",
+            "effort": 475,
+            "ms": 49.54030000000057,
+            "lane": "search",
+            "role": "cpu"
+          }
+        ]
+      },
+      "refined": {
+        "hard": 701,
+        "ms": 49.54030000000057,
+        "peak": 27206,
+        "faithful": 344,
+        "faithfulMs": 49.54030000000057,
+        "faithfulPeak": 2135,
+        "inFirstFour": 4,
+        "failedShapes": [],
+        "failedSums": [
+          357
+        ],
+        "quartet": [
+          {
+            "id": "7e91ebce968e50a2029ce23b665e8abd1f1c98b64be99dcec143302bbd70e965",
+            "effort": 428,
+            "ms": 28.363900000000285,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "f20c272b710b83f663d6f998f869658bd60e7693e10df5098c9991ea001a589a",
+            "effort": 450,
+            "ms": 41.72060000000056,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "9f9977be295be846538cbd4826f6880e234f2a09e698aa5ef959dea5d158f7e6",
+            "effort": 281,
+            "ms": 47.05130000000281,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "156a39ebe2c52cacfd6f032ee6dc05b16977e49c0bd3831dda89aeafa561ed0a",
+            "effort": 475,
+            "ms": 49.54030000000057,
+            "lane": "search",
+            "role": "cpu"
+          }
+        ]
+      },
+      "lanes": {
+        "search": {
+          "solved": 6692,
+          "passes": 3822,
+          "hard": 3273,
+          "faithfulHard": 1931
+        }
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 11710,
+        "selected": 9027,
+        "composed": 0,
+        "children": 6684,
+        "childWins": 3489,
+        "childHard": 1526,
+        "baseHard": 1746,
+        "scouts": 4817,
+        "stalls": 1198,
+        "promotions": 1196,
+        "promotedHard": 906,
+        "replays": 32,
+        "keptRoute": 24,
+        "protected": 3885,
+        "steps": 33,
+        "lines": 1,
+        "active": 14
+      }
+    },
+    {
+      "name": "1-0-hybrid.json",
+      "sha256": "56ead17447522053c1818c9de49f162eca004cfb3133715e3c547465379864b8",
+      "title": "Microban",
+      "seed": 3088601353,
+      "arm": "hybrid",
+      "base": 280,
+      "stopMs": 4999.523100000006,
+      "began": "2026-12-20T03:19:54.344Z",
+      "finished": "2026-12-20T03:20:01.829Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 7475,
+      "invalid": 0,
+      "gpuAttempts": 6961,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 3520,
+        "ms": 49.16510000000562,
+        "peak": 4548,
+        "faithful": 3501,
+        "faithfulMs": 49.16510000000562,
+        "faithfulPeak": 4548,
+        "inFirstFour": 4,
+        "failedShapes": [],
+        "failedSums": [
+          19
+        ],
+        "quartet": [
+          {
+            "id": "14cb1a143fd67c6a99688b306246624a01b752bea2f6a01f2904267c3e173917",
+            "effort": 373,
+            "ms": 45.605100000000675,
+            "lane": "auto",
+            "role": "cpu"
+          },
+          {
+            "id": "a5c8c29e810c5eef8ddc9b0b70acbab1726b9db858c103dfc770eacd01845578",
+            "effort": 417,
+            "ms": 48.51400000000285,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "56c933b292bb860e83c8d5139ba876cdf3ebd13f0598da9e736a0626cd6a2cd1",
+            "effort": 584,
+            "ms": 49.07800000000134,
+            "lane": "auto",
+            "role": "cpu"
+          },
+          {
+            "id": "10618eb97f1e4a342293fc50a34f6aa9a4195cc488c7da59c72ada4a23e1d84e",
+            "effort": 360,
+            "ms": 49.16510000000562,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "refined": {
+        "hard": 1440,
+        "ms": 49.16510000000562,
+        "peak": 4548,
+        "faithful": 1435,
+        "faithfulMs": 49.16510000000562,
+        "faithfulPeak": 4548,
+        "inFirstFour": 4,
+        "failedShapes": [],
+        "failedSums": [
+          5
+        ],
+        "quartet": [
+          {
+            "id": "14cb1a143fd67c6a99688b306246624a01b752bea2f6a01f2904267c3e173917",
+            "effort": 373,
+            "ms": 45.605100000000675,
+            "lane": "auto",
+            "role": "cpu"
+          },
+          {
+            "id": "a5c8c29e810c5eef8ddc9b0b70acbab1726b9db858c103dfc770eacd01845578",
+            "effort": 417,
+            "ms": 48.51400000000285,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "56c933b292bb860e83c8d5139ba876cdf3ebd13f0598da9e736a0626cd6a2cd1",
+            "effort": 584,
+            "ms": 49.07800000000134,
+            "lane": "auto",
+            "role": "cpu"
+          },
+          {
+            "id": "10618eb97f1e4a342293fc50a34f6aa9a4195cc488c7da59c72ada4a23e1d84e",
+            "effort": 360,
+            "ms": 49.16510000000562,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "lanes": {
+        "auto": {
+          "solved": 3414,
+          "passes": 3144,
+          "hard": 1756,
+          "faithfulHard": 1737
+        },
+        "guided": {
+          "solved": 4238,
+          "passes": 4238,
+          "hard": 1768,
+          "faithfulHard": 1768
+        }
+      },
+      "counts": {
+        "rejected": 2312,
+        "translated": 0,
+        "translationMiss": 0,
+        "translatedHard": 0
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 7378,
+        "selected": 6257,
+        "composed": 0,
+        "children": 4429,
+        "childWins": 2261,
+        "childHard": 602,
+        "baseHard": 1166,
+        "scouts": 2909,
+        "stalls": 520,
+        "promotions": 516,
+        "promotedHard": 448,
+        "replays": 32,
+        "keptRoute": 23,
+        "protected": 3140,
+        "steps": 33,
+        "lines": 1,
+        "active": 14
+      }
+    },
+    {
+      "name": "133-1-hybrid.json",
+      "sha256": "1fbf6e806face4205f9b8577705add91c2aa7c50cb90e4591adb1698ac5369d5",
+      "title": "The sponge what lights up the seafloor",
+      "seed": 2882744135,
+      "arm": "hybrid",
+      "base": 503,
+      "stopMs": 5003.3606,
+      "began": "2026-12-20T03:20:02.048Z",
+      "finished": "2026-12-20T03:20:09.151Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 69,
+      "invalid": 0,
+      "gpuAttempts": 1410,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 24,
+        "ms": 785.8339999999953,
+        "peak": 1673,
+        "faithful": 17,
+        "faithfulMs": 982.8020999999935,
+        "faithfulPeak": 1673,
+        "inFirstFour": 2,
+        "failedShapes": [
+          3,
+          4
+        ],
+        "failedSums": [
+          2
+        ],
+        "quartet": [
+          {
+            "id": "58ec12fb3d0fb1c7694625773f03b0499e6cfb58ae78b7efc65563f3c9a0f4bc",
+            "effort": 523,
+            "ms": 353.0253999999986,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "6487bf8344a0261638eab91ed3c43a38c60ecebac9f98b0381a6bf8f76dfd66b",
+            "effort": 557,
+            "ms": 581.8587999999945,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "20acdcc95925135fc70e0c37c1c4756cfac61085fc77c8beb3878e1b9cd4921f",
+            "effort": 558,
+            "ms": 805.4865999999965,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "40289372082d77e38987b29030bbc5e1fe65350265b58a83ae4bf15511e1b371",
+            "effort": 636,
+            "ms": 982.8020999999935,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "refined": {
+        "hard": 24,
+        "ms": 785.8339999999953,
+        "peak": 1673,
+        "faithful": 17,
+        "faithfulMs": 982.8020999999935,
+        "faithfulPeak": 1673,
+        "inFirstFour": 2,
+        "failedShapes": [
+          3,
+          4
+        ],
+        "failedSums": [
+          2
+        ],
+        "quartet": [
+          {
+            "id": "58ec12fb3d0fb1c7694625773f03b0499e6cfb58ae78b7efc65563f3c9a0f4bc",
+            "effort": 523,
+            "ms": 353.0253999999986,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "6487bf8344a0261638eab91ed3c43a38c60ecebac9f98b0381a6bf8f76dfd66b",
+            "effort": 557,
+            "ms": 581.8587999999945,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "20acdcc95925135fc70e0c37c1c4756cfac61085fc77c8beb3878e1b9cd4921f",
+            "effort": 558,
+            "ms": 805.4865999999965,
+            "lane": "guided",
+            "role": "cpu"
+          },
+          {
+            "id": "40289372082d77e38987b29030bbc5e1fe65350265b58a83ae4bf15511e1b371",
+            "effort": 636,
+            "ms": 982.8020999999935,
+            "lane": "guided",
+            "role": "cpu"
+          }
+        ]
+      },
+      "lanes": {
+        "guided": {
+          "solved": 56,
+          "passes": 56,
+          "hard": 16,
+          "faithfulHard": 16
+        },
+        "auto": {
+          "solved": 13,
+          "passes": 1,
+          "hard": 8,
+          "faithfulHard": 1
+        }
+      },
+      "counts": {
+        "rejected": 5596,
+        "translated": 113,
+        "translationMiss": 43,
+        "translatedHard": 2
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 6278,
+        "selected": 3468,
+        "composed": 0,
+        "children": 2846,
+        "childWins": 27,
+        "childHard": 8,
+        "baseHard": 8,
+        "scouts": 65,
+        "stalls": 33,
+        "promotions": 17,
+        "promotedHard": 2,
+        "replays": 3,
+        "keptRoute": 0,
+        "protected": 1146,
+        "steps": 38,
+        "lines": 54,
+        "active": 53
+      }
+    },
+    {
+      "name": "133-1-search.json",
+      "sha256": "31ae71a87789dad22d9eac4a60aa9a7d8380f0e90249dbeb4f2eb8caef23e41c",
+      "title": "The sponge what lights up the seafloor",
+      "seed": 2882744135,
+      "arm": "search",
+      "base": 503,
+      "stopMs": 4999.2143,
+      "began": "2026-12-20T03:20:09.305Z",
+      "finished": "2026-12-20T03:20:16.566Z",
+      "supervisor": "1797736757748.jsonl",
+      "checked": 71,
+      "invalid": 0,
+      "gpuAttempts": 1208,
+      "gpuErrors": 0,
+      "raw": {
+        "hard": 51,
+        "ms": 574.728200000005,
+        "peak": 7432,
+        "faithful": 7,
+        "faithfulMs": 2097.765299999999,
+        "faithfulPeak": 852,
+        "inFirstFour": 1,
+        "failedShapes": [
+          16,
+          37
+        ],
+        "failedSums": [
+          16
+        ],
+        "quartet": [
+          {
+            "id": "15e787383f4b05e65e5ef46408c070caa5802ec2948559692fe0d016f4de1be1",
+            "effort": 520,
+            "ms": 574.728200000005,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "3bd859c8cded656c1c156aa579aed0e6428c3e36755c7e560e18b5d6a94f90fd",
+            "effort": 852,
+            "ms": 1505.8126000000047,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "485f5ff275e314b6054429846e553bb7832b3b5ccef2f0f782fdbdbcced1a477",
+            "effort": 518,
+            "ms": 2029.0966000000044,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "b1cc81327ffde0f52a3e0f6cdd37a7a1e122b8f3fc7b828c096624c93cb7c0b2",
+            "effort": 781,
+            "ms": 2097.765299999999,
+            "lane": "search",
+            "role": "cpu"
+          }
+        ]
+      },
+      "refined": {
+        "hard": 51,
+        "ms": 574.728200000005,
+        "peak": 7432,
+        "faithful": 7,
+        "faithfulMs": 2097.765299999999,
+        "faithfulPeak": 852,
+        "inFirstFour": 1,
+        "failedShapes": [
+          16,
+          37
+        ],
+        "failedSums": [
+          16
+        ],
+        "quartet": [
+          {
+            "id": "15e787383f4b05e65e5ef46408c070caa5802ec2948559692fe0d016f4de1be1",
+            "effort": 520,
+            "ms": 574.728200000005,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "3bd859c8cded656c1c156aa579aed0e6428c3e36755c7e560e18b5d6a94f90fd",
+            "effort": 852,
+            "ms": 1505.8126000000047,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "485f5ff275e314b6054429846e553bb7832b3b5ccef2f0f782fdbdbcced1a477",
+            "effort": 518,
+            "ms": 2029.0966000000044,
+            "lane": "search",
+            "role": "cpu"
+          },
+          {
+            "id": "b1cc81327ffde0f52a3e0f6cdd37a7a1e122b8f3fc7b828c096624c93cb7c0b2",
+            "effort": 781,
+            "ms": 2097.765299999999,
+            "lane": "search",
+            "role": "cpu"
+          }
+        ]
+      },
+      "lanes": {
+        "search": {
+          "solved": 71,
+          "passes": 12,
+          "hard": 51,
+          "faithfulHard": 7
+        }
+      },
+      "stats": {
+        "trace": 1,
+        "traceError": 0,
+        "samples": 1401,
+        "selected": 957,
+        "composed": 0,
+        "children": 709,
+        "childWins": 36,
+        "childHard": 25,
+        "baseHard": 26,
+        "scouts": 189,
+        "stalls": 121,
+        "promotions": 47,
+        "promotedHard": 11,
+        "replays": 16,
+        "keptRoute": 1,
+        "protected": 514,
+        "steps": 38,
+        "lines": 54,
+        "active": 53
+      }
+    }
+  ]
+}

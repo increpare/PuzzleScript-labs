@@ -1,0 +1,126 @@
+f,game,source,actualFast,nominal,paired,objects,layers,rules,maxPattern,maxRows,sizes,blockers,categories,stockMs,finalMs
+0,"2D Whale World","prepared",false,false,true,7,5,23,3,1,"240 221","coupled ellipsis","bindings + ellipsis",236.82389999999998,219.91200000000003
+1,"Microban","original",true,true,true,5,3,4,2,1,"42 72","","",28.024200000000064,6.779599999999846
+2,"Lime Rick","prepared",false,false,true,11,4,16,3,2,"285 285","area","area",35.81140000000005,30.66469999999981
+3,"Multi-word Dictionary Game","prepared",true,true,false,7,3,10,3,1,"63","","",16.227800000000116,4.593699999999899
+4,"Midas","prepared",true,true,true,13,5,29,2,2,"84 210","","",81.78540000000021,15.413500000000113
+5,"It Dies In The Light","prepared",false,false,true,16,3,32,2,1,"99 100","restart","state commands",284.6699000000003,285.3882000000003
+6,"Love and Pieces","prepared",true,true,true,5,2,8,2,1,"120 120","","",4.960999999999785,2.186800000000403
+7,"Heroes of Sokoban","prepared",false,false,true,18,4,55,2,3,"65 66","rows","pattern size",37.60129999999981,35.39399999999978
+8,"MC Escher's Equestrian Armageddon","prepared",true,true,true,13,3,37,2,1,"102 56","","",4.1580000000003565,2.090000000001055
+11,"Collapse","prepared",false,false,false,21,4,51,3,2,"480","area random sound","area + random + sound",2008.7397,1967.8510999999999
+12,"Explod","prepared",true,true,true,16,5,57,2,2,"49 65 24","","",200.53019999999742,22.29229999999916
+13,"Cake Monsters","prepared",true,true,true,18,3,132,2,1,"56 121","","",38.70920000000115,9.663699999999153
+14,"Kettle","original",true,true,true,8,3,20,2,1,"195 195","","",10.116100000001097,3.8222999999998137
+15,"Ebony & Ivory","prepared",true,true,false,6,3,33,2,1,"56","","",22.584600000000137,5.414099999999962
+16,"Bouncers","prepared",true,true,false,21,5,38,2,2,"108 108 108","","",78.39279999999962,22.15309999999954
+17,"The Legend of Zokoban","prepared",false,false,false,12,4,42,3,1,"504","area ellipsis random sound","area + ellipsis + random + sound",105.22179999999935,120.59429999999884
+18,"Dang I'm Huge","prepared",false,false,true,23,3,76,4,5,"120 120","length rigid rows","pattern size + rigid",115.15550000000076,108.91350000000057
+19,"tiny treasure hunt","prepared",false,false,false,26,6,57,2,1,"108 99 121","layers message multiAny random sound","bindings + mask width + random + sound + state commands",226.0721999999987,221.0088999999989
+20,"Heroes of Sokoban II: Monsters","prepared",false,false,true,31,6,105,2,4,"130 91 117","layers restart rows","mask width + pattern size + state commands",147.09440000000177,151.04310000000078
+21,"Sok7","prepared",false,false,false,17,5,132,9,1,"126","length random sound","pattern size + random + sound",208.82090000000062,192.82790000000023
+22,"Take Heart Lass","prepared",false,false,true,14,3,50,2,1,"36 99","multiAny","bindings",148.55819999999767,145.8793999999998
+23,"Ponies Jumping Synchronously","prepared",true,true,true,28,4,209,3,2,"66 96","","",8.678200000002107,7.449100000001636
+24,"Closure Demake","prepared",true,true,false,27,5,52,2,2,"168 322 330","","",1070.3955000000024,841.1143999999949
+25,"Memories Of Castlemouse","prepared",false,false,true,28,4,188,4,2,"273 416","area length loop","area + loops + pattern size",335.1115000000027,318.0637000000024
+27,"Colour Chained","prepared",false,false,false,28,5,155,3,3,"100 100","loop multiAny random rows sound","bindings + loops + pattern size + random + sound",567.5038999999997,561.0179000000026
+28,"Sokobond: The Demake","original",false,false,true,31,6,78,2,1,"72 45","coupled layers multiAny sound","bindings + mask width + sound",20.368600000001607,19.433199999999488
+29,"Tunnel Rat","prepared",false,false,false,20,6,129,5,2,"456","area binding coupled layers length loop random sound","area + bindings + loops + mask width + pattern size + random + sound",821.7816999999995,816.6808999999994
+31,"Manic Ammo","prepared",false,false,true,23,3,77,3,2,"56 63","restart","state commands",22.484199999998964,21.894100000001345
+32,"Heroes of Sokoban III: The Bard and The Druid","prepared",false,false,true,31,6,209,3,2,"228 91 65","layers restart","mask width + state commands",254.06080000000293,231.49109999999928
+33,"Cratopia","prepared",false,false,true,30,4,85,3,2,"99 96","ellipsis","ellipsis",95.79100000000108,103.30109999999695
+34,"Flying Kick","prepared",false,false,false,32,5,56,2,2,"88 90","multiAny random restart sound","bindings + random + sound + state commands",136.98279999999795,120.54149999999572
+35,"Drop Swap","prepared",false,false,false,32,5,142,4,2,"56 108","length random sound","pattern size + random + sound",339.13480000000345,312.8922999999995
+36,"chaos wizard","prepared",false,false,true,21,6,95,3,2,"195 225","layers multiAny","bindings + mask width",316.667300000001,299.7387999999992
+37,"Slidings","prepared",false,false,true,12,4,22,3,4,"24 81","restart rows","pattern size + state commands",48.358000000000175,38.13270000000193
+38,"Threes: The Demake","prepared",false,false,false,32,6,497,21,2,"264","area ellipsis layers length loop random sound","area + ellipsis + loops + mask width + pattern size + random + sound",661.6791000000012,637.9784
+39,"Gobble Rush!","prepared",false,false,false,21,5,51,4,2,"77 77","ellipsis length loop random sound","ellipsis + loops + pattern size + random + sound",66.25540000000183,58.340900000002875
+40,"Smother","prepared",false,false,true,15,5,28,3,1,"77 220","ellipsis","ellipsis",77.09209999999439,62.3836999999985
+41,"The Saga of the Candy Scroll","prepared",false,false,true,27,5,76,3,2,"135 187","ellipsis","ellipsis",63.193499999993946,55.237499999995634
+42,"Pants, Shirt, Cap","prepared",false,false,true,28,2,56,3,1,"35 77","ellipsis","ellipsis",38.42749999999069,34.18269999999757
+43,"Sticky Candy Puzzle Saga","prepared",true,true,false,10,4,36,2,2,"49 99 63","","",55.062599999997474,17.97660000000178
+44,"MazezaM","original",false,false,true,17,3,13,5,1,"44 96","ellipsis length","ellipsis + pattern size",95.08459999999468,77.20639999999548
+45,"Modality","original",true,true,true,7,4,16,2,1,"15 36","","",18.24829999999929,3.7920000000012806
+46,"PUSH","original",false,false,true,32,6,62,3,3,"121 121","ellipsis layers multiAny rows sound","bindings + ellipsis + mask width + pattern size + sound",53.311399999998685,51.91489999999612
+47,"You're Pulleying My Leg","prepared",false,false,false,35,13,162,4,2,"391","area binding checkpoint coupled ellipsis layers length message multiAny objects random","area + bindings + ellipsis + mask width + pattern size + random + state commands",291.16040000000066,285.6264999999985
+48,"Beam Islands","prepared",false,false,true,48,19,138,2,2,"88 165","coupled layers objects","bindings + mask width",244.92489999999816,252.62160000000586
+49,"Singleton Traffic","prepared",true,true,true,2,2,15,3,2,"99 64","","",1338.2742999999973,88.12110000001121
+50,"Aaaah! I'm Being Attacked by a Giant Tentacle!","prepared",false,false,false,27,10,92,2,2,"144 270","binding layers random sound","bindings + mask width + random + sound",251.80400000000373,256.0445999999938
+51,"Pornography for Beginners","prepared",false,false,false,128,6,3497,7,2,"153 180","coupled ellipsis layers length message objects random","bindings + ellipsis + mask width + pattern size + random + state commands",708.7528000000002,761.1079000000009
+52,"SwapBot","prepared",false,false,true,59,13,174,2,3,"36 108 36","layers multiAny objects rows","bindings + mask width + pattern size",482.59530000000086,452.879399999998
+53,"Spacekoban","prepared",false,false,true,13,6,32,2,2,"99 70","layers multiAny","bindings + mask width",12.539600000003702,12.682899999992514
+54,"pretender to the crown","prepared",false,false,false,21,4,32,5,1,"121 121 121","length loop random sound","loops + pattern size + random + sound",216.5092999999979,218.54720000000816
+55,"Boxes & Balloons","prepared",false,false,false,25,8,58,2,2,"90 84 81","layers multiAny","bindings + mask width",4.253199999999197,4.4504999999990105
+56,"Pushcat Jr","prepared",false,false,false,19,3,47,3,1,"132 182 196","restart","state commands",132.06490000000485,122.66149999998743
+58,"Marble Shoot","prepared",false,false,false,50,3,126,3,1,"238 234","objects random restart sound","mask width + random + sound + state commands",52.172599999998056,49.19690000000264
+60,"Train Braining","prepared",false,false,false,43,6,129,2,2,"130 168 143","layers multiAny objects","bindings + mask width",125.73450000000594,119.66790000000037
+61,"Enqueue","prepared",false,false,true,33,19,63,3,4,"56 110","coupled ellipsis layers objects rows","bindings + ellipsis + mask width + pattern size",94.43670000000566,82.75259999999253
+62,"Tidy the Cafe!","prepared",false,false,true,18,4,26,2,1,"16 35 25","random","random",152.93839999999182,143.7381000000023
+64,"Stairways","original",false,false,true,5,3,24,4,1,"36 49","ellipsis length","ellipsis + pattern size",29.661400000004505,24.270700000000943
+65,"Rock, Paper, Scissors","prepared",false,false,true,29,6,91,2,3,"108 117","layers loop rigid rows","loops + mask width + pattern size + rigid",4.934900000000198,5.175499999997555
+67,"Collapsable Sokoban","prepared",false,false,true,5,3,8,3,1,"100 100","ellipsis","ellipsis",94.0219999999972,88.97479999999632
+69,"the undertaking","original",true,true,true,5,3,1,1,1,"121 121","","",1.895700000000943,1.4429999999993015
+70,"JAM3 Game","prepared",false,false,false,42,7,105,4,3,"192 192 192","coupled layers length loop objects random rows","bindings + loops + mask width + pattern size + random",1328.2107999999935,1350.1676000000007
+71,"Dharma Dojo demake","prepared",false,false,false,35,12,92,2,3,"84 90","layers loop multiAny objects random rows sound","bindings + loops + mask width + pattern size + random + sound",645.2877000000008,631.574299999993
+72,"Vines","prepared",false,false,true,23,12,42,2,1,"418","area layers","area + mask width",473.66939999999886,480.5029000000068
+73,"Unconventional Guns","prepared",false,false,true,75,13,213,4,3,"56 117 144","ellipsis layers length multiAny objects rows","bindings + ellipsis + mask width + pattern size",24.999200000005658,23.69240000001446
+74,"Newton's Crates","prepared",false,false,false,104,15,172,4,3,"357 357","area ellipsis layers length message objects random rows sound","area + ellipsis + mask width + pattern size + random + sound + state commands",181.65510000000359,165.6542999999947
+75,"Count Mover","prepared",false,false,false,36,6,51,5,3,"108","layers length loop objects rows","loops + mask width + pattern size",76.99049999999988,67.35469999999623
+76,"Boxes Love Boxing Gloves","prepared",false,false,false,56,9,711,4,2,"60 126","binding layers length loop multiAny objects random sound","bindings + loops + mask width + pattern size + random + sound",788.1156000000046,793.0910000000003
+78,"ParaLands","prepared",false,false,true,77,31,259,3,2,"156 195 117","ellipsis layers multiAny objects","bindings + ellipsis + mask width",1648.5163999999932,1606.8546999999962
+79,"Some lines were meant to be crossed","prepared",false,false,true,8,6,15,2,1,"49 121","layers","mask width",41.96680000000924,40.02029999998922
+80,"Stand Off","prepared",false,false,false,16,3,76,4,2,"110 169 169","ellipsis length random","ellipsis + pattern size + random",327.288899999985,339.44439999999304
+81,"🍡 -ooo- 🍡","prepared",false,false,true,20,3,42,4,2,"240 240","coupled length","bindings + pattern size",151.80079999999725,148.66300000000047
+82,"Rose","prepared",false,false,false,358,20,1459,8,2,"121","checkpoint ellipsis layers length loop message multiAny objects random sound","bindings + ellipsis + loops + mask width + pattern size + random + sound + state commands",672.2574000000022,791.5685999999987
+83,"Season Finale","prepared",false,false,false,106,35,826,4,3,"30 56 35","binding coupled ellipsis layers length loop multiAny objects random restart rows sound","bindings + ellipsis + loops + mask width + pattern size + random + sound + state commands",1016.2046000000119,1012.2727000000014
+84,"Spider's Hollow","prepared",false,false,false,31,8,87,2,2,"99 99","layers loop random sound","loops + mask width + random + sound",547.001299999989,557.4093000000139
+85,"i herd u liek water templs","prepared",false,false,false,26,16,54,3,4,"162 162 162","binding ellipsis layers random rows sound","bindings + ellipsis + mask width + pattern size + random + sound",1617.0301000000036,1677.7551000000094
+86,"PrograMaze","prepared",false,false,true,33,9,29,5,3,"130 130","ellipsis layers length objects rows","ellipsis + mask width + pattern size",37.10579999999027,32.78699999998207
+87,"Symbolism","prepared",false,false,false,86,19,291,4,3,"70 216 77","layers length multiAny objects rows","bindings + mask width + pattern size",218.65120000000752,217.44439999999304
+88,"Vertebrae","prepared",false,false,false,123,80,4557,4,2,"486 368 437","area checkpoint coupled layers length loop message multiAny objects random sound","area + bindings + loops + mask width + pattern size + random + sound + state commands",3625.8199000000022,3547.580799999996
+89,"The Flames","prepared",false,false,true,45,9,149,2,2,"90 90","layers objects","mask width",8.240499999999884,8.231099999989965
+90,"Watch Your Step","prepared",true,true,false,13,3,26,2,1,"81","","",29.010999999998603,9.367399999988265
+92,"XL-Plan","prepared",false,false,false,21,3,115,11,4,"275 275 275","area ellipsis length loop random rows","area + ellipsis + loops + pattern size + random",1820.362500000003,1881.1165000000037
+93,"Coin Counter","prepared",false,false,true,32,15,100,2,2,"110 77","layers","mask width",172.3741999999911,235.47449999998207
+95,"the art of cloning","original",true,true,false,9,4,18,2,1,"81","","",18.446600000024773,5.920400000002701
+96,"interconnection","prepared",false,true,false,17,5,58,2,1,"104 104","","",120.60740000000806,132.56360000002314
+97,"Path lines","prepared",false,false,true,16,9,42,2,1,"88 88","layers","mask width",863.2853999999934,869.4066000000166
+98,"Maera Public Works","prepared",false,false,false,185,16,160,7,2,"140 169","layers length loop objects","loops + mask width + pattern size",418.1959999999963,430.8835000000254
+100,"VEXT EDIT","prepared",false,false,false,126,76,3450,2,3,"49 160","binding coupled layers objects random rows sound","bindings + mask width + pattern size + random + sound",1077.1090000000113,1059.4916999999987
+101,"Soliquid","original",false,false,true,18,8,56,4,2,"81 81","layers length sound","mask width + pattern size + sound",9.257099999987986,8.692499999975553
+102,"Broken Abacus","prepared",false,false,false,31,15,199,2,3,"88 80 72","coupled layers random rows sound","bindings + mask width + pattern size + random + sound",626.4750000000058,633.5333000000101
+103,"Mini Nomerads","prepared",false,false,true,27,5,54,3,1,"55 104","loop","loops",58.99220000000787,52.501799999998184
+104,"Fall Leaves","prepared",false,false,false,15,5,36,4,1,"64 117 100","ellipsis length loop multiAny","bindings + ellipsis + loops + pattern size",204.70800000004238,195.65150000003632
+105,"Mad Queens","prepared",false,false,true,25,11,47,8,1,"64 64","layers length","mask width + pattern size",583.9904999999853,583.4543000000122
+106,"Indigestion","prepared",false,false,true,31,19,250,2,2,"72 99","binding coupled layers loop","bindings + loops + mask width",195.44049999999697,171.51319999998668
+107,"Pushing It","prepared",true,true,false,4,2,5,2,1,"110","","",0.308500000013737,0.3053000000072643
+108,"Shall We Golf?","prepared",false,false,false,81,13,231,10,4,"154 154 154","coupled layers length multiAny objects rows","bindings + mask width + pattern size",252.0639000000083,258.5881000000227
+110,"Sokodig","prepared",false,false,false,14,4,35,2,2,"63 81","random sound","random + sound",9.150200000003679,8.949199999973644
+112,"I Need To Stop My Teleport Gun","prepared",false,false,false,32,12,74,2,2,"440","area layers","area + mask width",86.08340000000317,81.49629999999888
+113,"Lightdown","prepared",false,false,true,14,9,46,2,2,"77 35","layers","mask width",164.88860000000568,159.6532999999763
+114,"Every Star Needs a Tree","prepared",false,false,false,17,9,24,2,2,"285","area layers","area + mask width",66.39910000000964,68.18270000000484
+115,"Long Haul Space Flight","prepared",true,true,true,9,4,6,2,1,"49 49","","",31.316600000020117,8.198600000003353
+116,"Caramelban","prepared",false,false,false,20,15,92,2,2,"189","binding layers","bindings + mask width",141.04850000000442,144.24520000000484
+117,"Clearing Space","prepared",false,false,true,22,6,21,2,3,"84 108","layers rows","mask width + pattern size",62.197099999990314,53.66650000002119
+118,"Crate Assembler","prepared",false,false,false,20,11,928,2,1,"36 25 42","coupled layers","bindings + mask width",6.226900000037858,6.580000000016298
+120,"Sokoban... in 3D!","prepared",false,false,false,52,37,98,2,2,"108 108","coupled layers multiAny objects","bindings + mask width",153.628699999972,145.6468000000459
+121,"Pipe Bend","prepared",false,false,false,53,11,104,2,2,"208","layers objects random sound","mask width + random + sound",290.0634999999893,248.78150000001187
+122,"Raking Sokoban","prepared",false,false,true,14,4,40,4,2,"126 126","length rigid","pattern size + rigid",74.38879999998608,50.50689999997849
+123,"The observer's paradox","prepared",false,false,false,19,13,28,2,2,"208 117","layers random sound","mask width + random + sound",448.06459999998333,444.29709999999614
+124,"IBurnedDownBigBenBecauseRishiSunakF**kingRobbedMyFish","prepared",false,false,true,27,11,114,2,2,"121 121","layers","mask width",200.98649999999907,188.97399999998743
+125,"Quantum Rails","prepared",false,false,true,33,16,123,3,3,"50 49","coupled ellipsis layers loop multiAny objects rows","bindings + ellipsis + loops + mask width + pattern size",208.00539999999455,209.32069999998203
+126,"Billy Bob's Uphill Climb","prepared",false,false,false,39,20,589,5,2,"70 90 70","binding coupled ellipsis layers length loop multiAny objects random sound","bindings + ellipsis + loops + mask width + pattern size + random + sound",607.1921999999904,601.1419999999634
+127,"I am two","prepared",false,false,false,34,8,102,2,2,"130 130 130","layers objects","mask width",125.18190000002505,117.03489999999874
+128,"Transition","prepared",false,false,true,48,9,95,3,3,"338 338","area ellipsis layers objects rows","area + ellipsis + mask width + pattern size",343.57990000001155,338.5039000000106
+129,"YukiAsobi","prepared",false,false,false,261,34,327,7,3,"361","area layers length message multiAny objects random rows sound","area + bindings + mask width + pattern size + random + sound + state commands",1411.2403999999806,1320.7121000000043
+130,"paint everything everywhere!","prepared",false,false,true,23,13,105,2,2,"42 72","coupled layers","bindings + mask width",335.13240000000224,320.78230000002077
+131,"A CLEAR VIEW OF THE SKY","prepared",false,false,true,24,18,54,2,2,"195 120","coupled layers","bindings + mask width",538.2520000000077,540.6167999999889
+132,"WITCH LIFTER","original",false,false,true,21,10,105,3,2,"104 132 104","binding layers multiAny","bindings + mask width",997.9605000000156,933.7164000000048
+133,"The sponge what lights up the seafloor","prepared",false,false,true,17,7,77,3,2,"104 72","binding layers multiAny","bindings + mask width",467.3246999999974,444.3434999999881
+134,"Put the logs in the water, elephant!","prepared",true,true,true,19,4,24,3,2,"252 228 195","","",223.38249999997788,41.57279999999446
+135,"Karamell","prepared",false,false,false,37,30,98,3,2,"210 361","binding coupled layers multiAny objects","bindings + mask width",742.4860000000044,714.1609999999928
+136,"Omniban","prepared",true,true,true,11,5,73,2,2,"99 99","","",94.82930000001215,20.175400000007357
+137,"Bring the ice cube to the goal without exposing it to heat.","prepared",false,true,false,10,5,13,2,1,"133","","",311.8879999999772,331.1399000000092
+139,"Seven-Layer Dip","prepared",false,false,false,23,6,61,2,3,"343","area layers rows","area + mask width + pattern size",65.45730000000913,59.43409999998403
+140,"Being Alan Hazelden","prepared",true,true,true,7,3,8,1,2,"42 42","","",11.006300000008196,2.8368999999947846
+141,"Lock & Pin","prepared",false,false,false,15,5,62,2,2,"64 72 64","coupled","bindings",77.75660000005155,76.19820000001346

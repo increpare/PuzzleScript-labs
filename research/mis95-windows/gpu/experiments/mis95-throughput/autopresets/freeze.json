@@ -1,0 +1,27 @@
+{
+  "frozen": "2026-12-20T00:56:40.478Z",
+  "variant": "guided",
+  "builds": {
+    "before": "b5d5d4e462e6cdafbc7dfe3b8c857ec1a24a134a3a38d071465ef43e5f344683",
+    "after": "ab6febc3532f96f4c919c8990dfd499920726618377523ad84b4f07efeadedea"
+  },
+  "split": "f28c65997297e0a0f31bf5a4d8ff5851b3eaeb5134a26c83a35c395bffc40dcb",
+  "worker": "149c5e176307735ced90132116205fb59bee8add5617a1e041d7918d3d14d81f",
+  "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+  "files": {
+    "backend/engine/src/js/mis/mis_core.js": "0d13936c9b0d2274e9f30e1df3cb1d242af3ab6b95cc9b8d2f600237e33b648e",
+    "backend/engine/src/js/mis/mis_app.js": "281f563abfe4ce11785021222fb1f71f1fbff32b4d92f0032cd2dbc776b31cab",
+    "web/js/mis/mis_core.js": "0d13936c9b0d2274e9f30e1df3cb1d242af3ab6b95cc9b8d2f600237e33b648e",
+    "web/js/mis/mis_app.js": "281f563abfe4ce11785021222fb1f71f1fbff32b4d92f0032cd2dbc776b31cab",
+    "backend/mis/cohort.cjs": "55b24b26af525098272e9d3b9805a9a4d63ccad217a6570a41b5b6110f16f334",
+    "backend/mis/generation-session.cjs": "56cb26f2947f2fd00122e5db000dee040c8ff64c3876a734d82ae2c53844ffcc",
+    "backend/mis/fair-generation.cjs": "afbd1af089a6c897eace1ad387941509474a3f44a541881994a2823e62a64183",
+    "backend/tools/async-mis-generator.cjs": "a463960443440b6759eaba05b2aed274f363ed24f0c41c6eb253e92666fe2ea9"
+  },
+  "scripts": {
+    "live.cjs": "f18dfd897f7b532bcf641ad610faaf4ac6012a76ab821d7c21f80d7508274f87",
+    "starts.cjs": "305dea5622994c7fe4103fbdb468f02f34dea97f46d0780b82519d5569ec19e2",
+    "common.cjs": "3f1e299055ae31b647a801d408698d0ed7d6214128e89909756e3a14179bc3c5",
+    "split.cjs": "1eb69410dbfecefea3caba404fd5d8b383217660bb9e7ee74930b63d68d5ef93"
+  }
+}

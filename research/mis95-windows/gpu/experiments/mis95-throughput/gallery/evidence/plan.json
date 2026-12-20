@@ -1,0 +1,1068 @@
+[
+  {
+    "f": 45,
+    "title": "Modality",
+    "sha256": "924a27515c6169a07800e79b1c32872773bbe17db60bc40a8794bc59a0d1aad8",
+    "level": 0,
+    "effort": 13,
+    "duration": 5000,
+    "seed": 791296528,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 20,
+    "title": "Heroes of Sokoban II: Monsters",
+    "sha256": "1cfdaca0f27c8a3cb7c8168a497ba88833077d0820420c91100a8087486fa890",
+    "level": 5,
+    "effort": 35,
+    "duration": 5000,
+    "seed": 657558254,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 101,
+    "title": "Soliquid",
+    "sha256": "12494c4bdc0cedd6583f5b3ad48cf3c9125f0981c6eeeedada5d7818eb7d6242",
+    "level": 0,
+    "effort": 6,
+    "duration": 5000,
+    "seed": 1671014737,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 122,
+    "title": "Raking Sokoban",
+    "sha256": "a624235f1d2e1c32fc466bca738a1b4ad07f05bce0161bb76083dd10d50997eb",
+    "level": 0,
+    "effort": 200,
+    "duration": 5000,
+    "seed": 3498158798,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 67,
+    "title": "Collapsable Sokoban",
+    "sha256": "e8810a7845ce13d62d3c7418e592eb29437a12ea91bcc561c688567a7021468e",
+    "level": 1,
+    "effort": 346,
+    "duration": 5000,
+    "seed": 1907943585,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 89,
+    "title": "The Flames",
+    "sha256": "3ee52401b21107506dc270a279189e1b692b2fff3cfd7813e17921791748dbd6",
+    "level": 4,
+    "effort": 7,
+    "duration": 5000,
+    "seed": 106831472,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 86,
+    "title": "PrograMaze",
+    "sha256": "dab4f0ef1eddee6671679525e1b9844c64bc90db1495c742393f6af11aebe1b7",
+    "level": 1,
+    "effort": 10,
+    "duration": 5000,
+    "seed": 1389192196,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 0,
+    "title": "2D Whale World",
+    "sha256": "d341f7c681d41677f9f85d9cc5196db0b7a3f29408c7d8c8f7bb48f563d1d297",
+    "level": 1,
+    "effort": 120,
+    "duration": 5000,
+    "seed": 2012020154,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 133,
+    "title": "The sponge what lights up the seafloor",
+    "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+    "level": 1,
+    "effort": 503,
+    "duration": 5000,
+    "seed": 834327034,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 125,
+    "title": "Quantum Rails",
+    "sha256": "0db549259cb3e5c06491b99552c7de2acdac05542b8b95e9f152cf0ff6018f92",
+    "level": 2,
+    "effort": 70,
+    "duration": 5000,
+    "seed": 701646737,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 32,
+    "title": "Heroes of Sokoban III: The Bard and The Druid",
+    "sha256": "f66ceb8f8a2c23a3cb270bad62cdf194e47479772cab94f154ed26f0ff7c20e0",
+    "level": 5,
+    "effort": 303,
+    "duration": 5000,
+    "seed": 1396992900,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 124,
+    "title": "IBurnedDownBigBenBecauseRishiSunakF**kingRobbedMyFish",
+    "sha256": "7e9bbaf76d098be3d78309fd2b80a574b977b21962ce232fad7e784c8f2d8cb1",
+    "level": 1,
+    "effort": 778,
+    "duration": 5000,
+    "seed": 3017310663,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 117,
+    "title": "Clearing Space",
+    "sha256": "0d8064ceb15740879586620e0d6eab47dc4ee50b67f9075de94e1e8a9dc15201",
+    "level": 1,
+    "effort": 260,
+    "duration": 5000,
+    "seed": 3138916872,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 97,
+    "title": "Path lines",
+    "sha256": "3be16629f7d7c14e8b0d52837cec3949ec735048b59a755eae070fc051a07a5a",
+    "level": 2,
+    "effort": 213,
+    "duration": 5000,
+    "seed": 1672597797,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 36,
+    "title": "chaos wizard",
+    "sha256": "3877d40a3f626e35008dc94e56e380f7aba4faaca262e065890b146f69609bd5",
+    "level": 2,
+    "effort": 960,
+    "duration": 5000,
+    "seed": 3002619048,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 44,
+    "title": "MazezaM",
+    "sha256": "8cd2879b16a865b37049b46b15e100d8e44e659e39f0daf6d0e67a3a100f69f8",
+    "level": 1,
+    "effort": 40,
+    "duration": 5000,
+    "seed": 3243297068,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 18,
+    "title": "Dang I'm Huge",
+    "sha256": "03a3c3058316d5d88433b6f8cf0f2211ce07da9c49ccfcf95f662875f6155386",
+    "level": 9,
+    "effort": 176,
+    "duration": 5000,
+    "seed": 2193483442,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 62,
+    "title": "Tidy the Cafe!",
+    "sha256": "d3ebc929f6a858295d75e2de1f157d9b9aae30a9843bfc73c1e83682e6ece9fe",
+    "level": 1,
+    "effort": 186,
+    "duration": 5000,
+    "seed": 2952544968,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 71,
+    "title": "Dharma Dojo demake",
+    "sha256": "e146eee0fc1fdc4d78aece9a704b73d630d310bf07b04006fe1f8f2e7bc3e767",
+    "level": 3,
+    "effort": 100,
+    "duration": 5000,
+    "seed": 300726877,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 123,
+    "title": "The observer's paradox",
+    "sha256": "45bca76d6df5a45b4cc2d304e45e5da23672033c7aa4207559cde0b8937e89b1",
+    "level": 0,
+    "effort": 369,
+    "duration": 5000,
+    "seed": 1294296562,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 33,
+    "title": "Cratopia",
+    "sha256": "93c0d50befa084b5a5c6e0c569a53d7a0b99414e76512b5627c1a0720c72dfee",
+    "level": 2,
+    "effort": 70,
+    "duration": 5000,
+    "seed": 1512484287,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 22,
+    "title": "Take Heart Lass",
+    "sha256": "acfdc7fde4c15511b8a2e82cc65a8c368c0dffb96423b93b8391ad6a88991032",
+    "level": 1,
+    "effort": 3,
+    "duration": 5000,
+    "seed": 1850519473,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 25,
+    "title": "Memories Of Castlemouse",
+    "sha256": "6c355c0a116cbb400aafcff82a9aa6a72f921e70c9a2bc569efe779043b3e83e",
+    "level": 1,
+    "effort": 48,
+    "duration": 5000,
+    "seed": 4046855557,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 79,
+    "title": "Some lines were meant to be crossed",
+    "sha256": "580cfebcc04d33788be9311adf2b5b207df5d6ccf0382caccc4d738d89ac0b12",
+    "level": 1,
+    "effort": 172,
+    "duration": 5000,
+    "seed": 1586943830,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 110,
+    "title": "Sokodig",
+    "sha256": "c48a585920ffbebebc812df607e5c73513f7db71933e72f2e3366ba038f37875",
+    "level": 1,
+    "effort": 7,
+    "duration": 5000,
+    "seed": 215899549,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 106,
+    "title": "Indigestion",
+    "sha256": "e783e1a53486754515d66582f5b55e41943a2606fafbafe1deb9d9637fe66f99",
+    "level": 1,
+    "effort": 41,
+    "duration": 5000,
+    "seed": 928729327,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 72,
+    "title": "Vines",
+    "sha256": "5b74dc4e77ec8c0331a347aa322f942d44aa387dcd442720102b9648eebd665c",
+    "level": 0,
+    "effort": 180,
+    "duration": 5000,
+    "seed": 3149546879,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 100,
+    "title": "VEXT EDIT",
+    "sha256": "36109ed05ffcd1c1006bcf9a1c9d143583e629b0fea32be169db0f82206281a3",
+    "level": 2,
+    "effort": 145,
+    "duration": 5000,
+    "seed": 2159883042,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 76,
+    "title": "Boxes Love Boxing Gloves",
+    "sha256": "45d02bc351ec8a17b510b0103b82aab99f662270641cedf5cadf5f7199c9e72f",
+    "level": 0,
+    "effort": 361,
+    "duration": 5000,
+    "seed": 2989781376,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 65,
+    "title": "Rock, Paper, Scissors",
+    "sha256": "a461fae9400038e5c2ed574a87cb89d6e13cd97e7cf72436ac66c813e4e18cce",
+    "level": 1,
+    "effort": 3,
+    "duration": 5000,
+    "seed": 574237342,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 5,
+    "title": "It Dies In The Light",
+    "sha256": "d0360b9db069d1dcf1772a60d896be3fb81ada0961f24a9fc5a584924eeeaa87",
+    "level": 0,
+    "effort": 69,
+    "duration": 5000,
+    "seed": 1743006967,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 84,
+    "title": "Spider's Hollow",
+    "sha256": "9a69734bbfa77a8716fb628df9fa27038b82a7b44c306e359d9088da0c1faaf0",
+    "level": 1,
+    "effort": 31,
+    "duration": 5000,
+    "seed": 3926148022,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 41,
+    "title": "The Saga of the Candy Scroll",
+    "sha256": "63bc46493b7ea834c5d4b5c8ae3ca709bd16f0c7a3bac28fc713f73212ea8190",
+    "level": 6,
+    "effort": 106,
+    "duration": 5000,
+    "seed": 2863419215,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 134,
+    "title": "Put the logs in the water, elephant!",
+    "sha256": "c4e5d94a3f915f5360775cb72d0ab9c1766d1a2d625da5f3395589d3dde9a85c",
+    "level": 4,
+    "effort": 129,
+    "duration": 5000,
+    "seed": 2472575568,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 61,
+    "title": "Enqueue",
+    "sha256": "ca7ddfb348b3930fae14a44134b5e3f16f4c2e331f04f70a4168c2aa8147ca2a",
+    "level": 0,
+    "effort": 7,
+    "duration": 5000,
+    "seed": 3819744673,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 35,
+    "title": "Drop Swap",
+    "sha256": "5eba25c603674f2b9889a5939bd1c538d41f384a46e483cad406dba3e9593ca9",
+    "level": 3,
+    "effort": 188,
+    "duration": 5000,
+    "seed": 279700890,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 46,
+    "title": "PUSH",
+    "sha256": "c90f61e41cef4ba5abfefd1a759eaa690d8dafcbc12e8d01857eb7c9f7ecf0e3",
+    "level": 1,
+    "effort": 6,
+    "duration": 5000,
+    "seed": 3052674491,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 69,
+    "title": "the undertaking",
+    "sha256": "d476e4170de2ab1fccb1cbb0a58ef095735f74b6ac941c829bc5f561d04c45f5",
+    "level": 1,
+    "effort": 5,
+    "duration": 5000,
+    "seed": 2666049697,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 31,
+    "title": "Manic Ammo",
+    "sha256": "66a18f3c19d27587faa98bbaa7bce6dab7fce81751bd26ba21bb6b3b5deda79b",
+    "level": 1,
+    "effort": 9,
+    "duration": 5000,
+    "seed": 167032224,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 14,
+    "title": "Kettle",
+    "sha256": "df99ad2980afbe2e8b71c11272b54a43cbf7e7f2c9907a7e706e8b9c85ae18ef",
+    "level": 1,
+    "effort": 4,
+    "duration": 5000,
+    "seed": 2447352670,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 13,
+    "title": "Cake Monsters",
+    "sha256": "2dc20187b2be5d387f36dc9ff25bacbc1a87f8c98acd55e2b3c4ea90470803d2",
+    "level": 2,
+    "effort": 3,
+    "duration": 5000,
+    "seed": 2533078847,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 93,
+    "title": "Coin Counter",
+    "sha256": "3e2af047f77420ea56a298c880b58dac59df9ea7199c00bdca1a43a3f5ac678f",
+    "level": 0,
+    "effort": 9,
+    "duration": 5000,
+    "seed": 3376413880,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 103,
+    "title": "Mini Nomerads",
+    "sha256": "16669620f14e4fcc5692cd4bc584cbeecb0d7a607e94b5d08de7a0b5b0ad631b",
+    "level": 3,
+    "effort": 2,
+    "duration": 5000,
+    "seed": 1138934558,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 34,
+    "title": "Flying Kick",
+    "sha256": "baee22210423022607c176d15c78e25d807c603c24c31d3fca01dace58282ac2",
+    "level": 1,
+    "effort": 42,
+    "duration": 5000,
+    "seed": 950751081,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 130,
+    "title": "paint everything everywhere!",
+    "sha256": "5c224df2c7c8495b11e9962a757827698685039d0977fa6163f33f9044d7972a",
+    "level": 1,
+    "effort": 28,
+    "duration": 5000,
+    "seed": 62580754,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 11,
+    "title": "Collapse",
+    "sha256": "07d0cb245ff1822ed0be6a8e9cc5ee4415222182171c44a4f79062afc7df53d2",
+    "level": 2,
+    "effort": 186,
+    "duration": 5000,
+    "seed": 358276656,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 105,
+    "title": "Mad Queens",
+    "sha256": "4a0d46d004f949c172b5378be6767d65640ff95df1f0605e24f247c0a1a8aedd",
+    "level": 0,
+    "effort": 37,
+    "duration": 5000,
+    "seed": 171473663,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 115,
+    "title": "Long Haul Space Flight",
+    "sha256": "410e2786d68ecd65604bc6e86d62d2fcf800f6fcdfd12997ba32d6d7537b3d22",
+    "level": 2,
+    "effort": 305,
+    "duration": 5000,
+    "seed": 206675910,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 2,
+    "title": "Lime Rick",
+    "sha256": "e8625400924fe39cbe93687fcc3427059c819980fb707b8afc8899ab5ed22901",
+    "level": 1,
+    "effort": 34,
+    "duration": 5000,
+    "seed": 2193601182,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 50,
+    "title": "Aaaah! I'm Being Attacked by a Giant Tentacle!",
+    "sha256": "dccab7c105bf1165b86e961c7cd61e4559593b4339e3ed2c5be98fa395b257ec",
+    "level": 1,
+    "effort": 339,
+    "duration": 5000,
+    "seed": 4265767075,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 128,
+    "title": "Transition",
+    "sha256": "26fc96112258f81eddeb10837ccc3573f6a91e415af51eb39987bb705629fcc4",
+    "level": 1,
+    "effort": 128,
+    "duration": 5000,
+    "seed": 2629188148,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 58,
+    "title": "Marble Shoot",
+    "sha256": "7be2d55fbfd63846954dfdc57cbf61d4a9c5c8bb55a788c54ac81bc247fd1bf8",
+    "level": 1,
+    "effort": 4,
+    "duration": 5000,
+    "seed": 393784311,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 73,
+    "title": "Unconventional Guns",
+    "sha256": "5d90d44a538709e24661258193c25b80772b5a0825ad1e8b800aee726ddbf5e5",
+    "level": 3,
+    "effort": 1,
+    "duration": 5000,
+    "seed": 2947026246,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 136,
+    "title": "Omniban",
+    "sha256": "130d49aa2b62fd02f31eabc53067ffcfd1a3c8fbb0976a3abc2053640f8c475f",
+    "level": 0,
+    "effort": 706,
+    "duration": 5000,
+    "seed": 1721624674,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 54,
+    "title": "pretender to the crown",
+    "sha256": "11839f324547c89d1d28766998094a47af4a761c90fefe9f53520e8fd9b7ad4c",
+    "level": 5,
+    "effort": 53,
+    "duration": 5000,
+    "seed": 3642556520,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 113,
+    "title": "Lightdown",
+    "sha256": "a2b15c20f19905309c8dead0d363e6c1606bf0e0db534ebe30cd37dbe83bc124",
+    "level": 3,
+    "effort": 220,
+    "duration": 5000,
+    "seed": 924241178,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 12,
+    "title": "Explod",
+    "sha256": "d8dc7ad911d91accc9e6543cd6b8a8081218b3a0316219ee8d1f7e989f88b74a",
+    "level": 2,
+    "effort": 317,
+    "duration": 5000,
+    "seed": 3556482987,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 78,
+    "title": "ParaLands",
+    "sha256": "2bc9707c755f34879250432847afb747e5071039d7fead73ff853679f7b25ee6",
+    "level": 6,
+    "effort": 364,
+    "duration": 5000,
+    "seed": 1395920439,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 140,
+    "title": "Being Alan Hazelden",
+    "sha256": "0aeb26ed27180128d3a5472c81daf50f3365d43ac54628b1e85581610fab2e2a",
+    "level": 1,
+    "effort": 5,
+    "duration": 5000,
+    "seed": 3704383679,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 6,
+    "title": "Love and Pieces",
+    "sha256": "f4a145c90a6867521c0923ab379b53fa282c88127902773f2a0ca91e2e44331b",
+    "level": 0,
+    "effort": 4,
+    "duration": 5000,
+    "seed": 1626940337,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 131,
+    "title": "A CLEAR VIEW OF THE SKY",
+    "sha256": "cff3f7958f4a51d93ce108a990dc41dc60b3fb14d8aa26ef710996f8458f2918",
+    "level": 3,
+    "effort": 58,
+    "duration": 5000,
+    "seed": 672386485,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 39,
+    "title": "Gobble Rush!",
+    "sha256": "2cbe7b21cd9211a8f9c56f477506f53def086d9227b3f2e2aa2fe2c645166555",
+    "level": 0,
+    "effort": 9,
+    "duration": 5000,
+    "seed": 625171267,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 51,
+    "title": "Pornography for Beginners",
+    "sha256": "0f500461551a9df3286fc0ce526a519e6e876d299398a91f2440f5567cde6e50",
+    "level": 1,
+    "effort": 115,
+    "duration": 5000,
+    "seed": 1076016717,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 4,
+    "title": "Midas",
+    "sha256": "1375abffab652e1cacfefa2f151d3d57bb028bca3c0eb3bac522519d9f2ee091",
+    "level": 0,
+    "effort": 105,
+    "duration": 5000,
+    "seed": 2908620223,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 1,
+    "title": "Microban",
+    "sha256": "f3b2815e76d4192a325f069e50dc5bd1d5aa336e72b79b606320cf30a0b0cc13",
+    "level": 1,
+    "effort": 280,
+    "duration": 5000,
+    "seed": 3088601353,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 132,
+    "title": "WITCH LIFTER",
+    "sha256": "69792c13f27ac42414c711ac39eae4ac9aee8dbbd3a00c56d3e12f858bd9733e",
+    "level": 3,
+    "effort": 564,
+    "duration": 5000,
+    "seed": 1238131617,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 7,
+    "title": "Heroes of Sokoban",
+    "sha256": "81a1d27115fc40c04f27bb39d0ef12ebffbea513e3fe9f550b5173bb683728a3",
+    "level": 1,
+    "effort": 8,
+    "duration": 5000,
+    "seed": 2991994911,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 8,
+    "title": "MC Escher's Equestrian Armageddon",
+    "sha256": "4b78e1872e8b25b5986fc3a59d899e64c3c05be6ece0cfe1fb1f5c7653d54dc1",
+    "level": 0,
+    "effort": 11,
+    "duration": 5000,
+    "seed": 3960400580,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 28,
+    "title": "Sokobond: The Demake",
+    "sha256": "901503220447f50c22af82126ca1aa26ddfc6017c886af342a80ebb828df9845",
+    "level": 2,
+    "effort": 38,
+    "duration": 5000,
+    "seed": 501310830,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 52,
+    "title": "SwapBot",
+    "sha256": "45524c02bbf9e2343f90eee45a73c9ceb68ed0ee316b27b12f2c5bf6f327ea59",
+    "level": 4,
+    "effort": 674,
+    "duration": 5000,
+    "seed": 1789902567,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 27,
+    "title": "Colour Chained",
+    "sha256": "82c30587f3ea98e9e082868d81c54a421fd3dbea0c3e8cb573ea9a62cd61132a",
+    "level": 0,
+    "effort": 31,
+    "duration": 5000,
+    "seed": 3184065988,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 48,
+    "title": "Beam Islands",
+    "sha256": "eaf927aec9579f830e704e69370dda786b675d730e0c0b26a9443fc5c465f940",
+    "level": 1,
+    "effort": 6,
+    "duration": 5000,
+    "seed": 828122758,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 98,
+    "title": "Maera Public Works",
+    "sha256": "6414901cc0e4906989e6e60ad1a25bf7a640f7bd09742cdf916107336e0bccdb",
+    "level": 13,
+    "effort": 69,
+    "duration": 5000,
+    "seed": 1169936994,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 23,
+    "title": "Ponies Jumping Synchronously",
+    "sha256": "8b82f3605c73dcb1fac05746777d052c3b2f8a0aefdd6f258d90d4963bcfcff5",
+    "level": 0,
+    "effort": 8,
+    "duration": 5000,
+    "seed": 3814771826,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 37,
+    "title": "Slidings",
+    "sha256": "d0f5ea631f1b45d122b1dde700a23e2db1c40ee18b1c9c5ee8b4c0cecb069267",
+    "level": 1,
+    "effort": 35,
+    "duration": 5000,
+    "seed": 210334891,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 42,
+    "title": "Pants, Shirt, Cap",
+    "sha256": "3fc32d9084b98f4bc796015cf99672d7a0f0df7a179213f026412b2020db66f4",
+    "level": 2,
+    "effort": 369,
+    "duration": 5000,
+    "seed": 830506769,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 49,
+    "title": "Singleton Traffic",
+    "sha256": "0eb5a411bd0d16e36d6a8532485eda33398183d48401ed6ad108cdc1b73a8438",
+    "level": 4,
+    "effort": 98,
+    "duration": 5000,
+    "seed": 3960718422,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 40,
+    "title": "Smother",
+    "sha256": "1cb8ab1caf6a507640fa5c739c4c7d0a073479a176aeb1c056a78d8935dae89b",
+    "level": 2,
+    "effort": 161,
+    "duration": 5000,
+    "seed": 4124983571,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 64,
+    "title": "Stairways",
+    "sha256": "9a196c4cd07bc778b27bf6975bb3a267b6cc07a7f05724cf04acdd0f4fe266d7",
+    "level": 2,
+    "effort": 122,
+    "duration": 5000,
+    "seed": 4037196405,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 74,
+    "title": "Newton's Crates",
+    "sha256": "301e419c953778b586869f59ddf6542f710854a4577a802185e44288685188ef",
+    "level": 0,
+    "effort": 178,
+    "duration": 5000,
+    "seed": 2581028054,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  },
+  {
+    "f": 53,
+    "title": "Spacekoban",
+    "sha256": "9fbf6435443823f6d384448871c56ad2cc05368bdbc284a9af334477bce3e419",
+    "level": 0,
+    "effort": 1,
+    "duration": 5000,
+    "seed": 3337742935,
+    "arms": [
+      "stock",
+      "final"
+    ]
+  },
+  {
+    "f": 81,
+    "title": "🍡 -ooo- 🍡",
+    "sha256": "2d7de1a298c73e78bc7088f72187f8826d8ebd88c1b9afe451964aa35d652532",
+    "level": 0,
+    "effort": 8,
+    "duration": 5000,
+    "seed": 1020933645,
+    "arms": [
+      "final",
+      "stock"
+    ]
+  }
+]

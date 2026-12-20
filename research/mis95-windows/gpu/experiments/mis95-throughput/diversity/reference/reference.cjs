@@ -1,0 +1,152 @@
+'use strict';
+
+// Compare the saved routes under the original rules. This is a ranking
+// preference, never an assertion about other solutions or human difficulty.
+const MISSolutionRank = (function () {
+	const MAX_CARDS = 24;
+	// Search the still-possible sets in rank order, up to four picks.
+	function bestSet(conflicts, limit) {
+		let best = [];
+		function visit(chosen, start) {
+			if (chosen.length > best.length) best = chosen;
+			for (let i = start; i < conflicts.length; i++) {
+				if (best.length === limit || chosen.length + conflicts.length - i <= best.length) return;
+				if (chosen.every(j => !conflicts[i][j])) visit(chosen.concat(i), i + 1);
+			}
+		}
+		visit([], 0);
+		return best;
+	}
+
+	function choose(rows, validate, different) {
+		if (rows.length > MAX_CARDS) throw new RangeError('Too many finalists');
+		const conflicts = rows.map((row, i) => rows.slice(0, i).map(other =>
+			row.path === other.path || !different(row.board, other.board)));
+		// Defer expensive cross-replays until a pair could reach the front.
+		// A conflict removes an edge permanently. Reconsider earlier choices
+		// so a high-ranked outlier cannot prevent a larger compatible set.
+		const checked = new Set();
+		for (;;) {
+			const indices = bestSet(conflicts, 4);
+			let retry = false;
+			outer: for (let i = 1; i < indices.length; i++) for (let j = 0; j < i; j++) {
+				const a = indices[i], b = indices[j], key = MAX_CARDS * a + b;
+				if (checked.has(key)) continue;
+				if (validate(rows[a], rows[b]) !== false || validate(rows[b], rows[a]) !== false) {
+					conflicts[a][b] = true;
+					retry = true;
+					break outer;
+				}
+				checked.add(key);
+			}
+			if (!retry) return indices;
+		}
+	}
+
+	// An exact sequence of changes can survive a change of scenery. Compare
+	// the words removed and added at each location, not input directions.
+	// Any run covering at least 3/4 of the shorter route includes its middle
+	// step. Only try alignments at that step, and stop at the threshold.
+	function overlaps(a, b) {
+		if (a.length > b.length) return overlaps(b, a);
+		const need = Math.max(4, Math.ceil(3 * a.length / 4));
+		if (a.length < need) return false;
+		const mid = a.length >> 1;
+		for (let j = 0; j < b.length; j++) {
+			if (a[mid] !== b[j]) continue;
+			let left = 0, right = 1;
+			while (left < mid && left < j && a[mid - left - 1] === b[j - left - 1]) left++;
+			while (left + right < need && mid + right < a.length && j + right < b.length &&
+				a[mid + right] === b[j + right]) right++;
+			if (left + right >= need) return true;
+		}
+		return false;
+	}
+
+	// Validate and observe in one pass. Only the previous board is needed.
+	// Count changes after AGAIN settles. Waiting cannot inflate the overlap.
+	function trace(model, core, board, solution, start) {
+		const changes = [];
+		let previous, visit = null, length = 0, words = 0;
+		const won = core.validateSolution(model, board, solution, (cells, step) => {
+			length = step;
+			if (visit === null && start && cells.every((word, i) => word === start[i])) visit = step;
+			if (!previous) { previous = cells.slice(); return; }
+			const delta = [];
+			for (let k = 0; k < cells.length; k++) {
+				if (cells[k] === previous[k]) continue;
+				// Bound retained traces even for global animation rules. The
+				// caller can still show the ordinary list without route marks.
+				if (++words > 32768) throw new RangeError('Solution trace too large');
+				delta.push(k, previous[k] & ~cells[k], cells[k] & ~previous[k]);
+				previous[k] = cells[k];
+			}
+			if (delta.length) changes.push(delta.join(','));
+		});
+		// A winning command may itself leave the grid looking like the seed.
+		// Only a pre-win match is a return to the original puzzle.
+		return won && length ? { changes, visit: visit === length ? null : visit, length } : null;
+	}
+
+	// Owned by one dedicated worker with a fixed, unoptimized game. Keep
+	// only the preceding request's traces and answers. A new proof can
+	// change the inputs without changing the board.
+	function create(model, core) {
+		let cache = new Map(), traces = new Map(), seedKey, start;
+		function identity(board) {
+			return board.w + 'x' + board.h + '|' + core.cellsKey(board.cells);
+		}
+		return function rank(cards, seed) {
+			if (cards.length > MAX_CARDS) throw new RangeError('Too many finalists');
+			const next = new Map(), nextTraces = new Map();
+			const key = seed && identity(seed.board);
+			if (key !== seedKey) {
+				traces.clear();
+				start = null;
+				// Loading a level may run rules before the first input.
+				if (seed) core.validateSolution(model, seed.board, [], cells => { start = cells.slice(); });
+				seedKey = key;
+			}
+			function replay(target, source) {
+				const k = target.key + '\0' + source.path;
+				if (!next.has(k)) next.set(k, cache.has(k) ? cache.get(k) :
+					core.validateSolution(model, target.board, source.solution));
+				return next.get(k);
+			}
+			function inspect({ board, solution }, index) {
+				if (!Array.isArray(solution) || !solution.length ||
+					!solution.every(n => Number.isInteger(n) && n >= 0 && n <= 4)) return;
+				if (board.cells.length !== board.w * board.h * model.stride) return;
+				if (seed && (board.w !== seed.board.w || board.h !== seed.board.h)) return;
+				const key = identity(board), k = key + '\0' + solution.join('');
+				const route = traces.has(k) ? traces.get(k) : trace(model, core, board, solution, start);
+				nextTraces.set(k, route);
+				if (!route) return;
+				const inputs = solution.slice(0, route.length);
+				return { board, solution: inputs, index, key, path: inputs.join(''), ...route };
+			}
+			// We can try a candidate's moves on the seed even while the
+			// original solver is still searching or its witness is invalid.
+			const target = seed && { board: seed.board, key };
+			const original = seed && inspect(seed, -1);
+			const rows = cards.map(inspect).filter(Boolean);
+			const visits = [], similar = [], eligible = [];
+			for (const row of rows) {
+				if (row.visit !== null) visits.push({ index: row.index, step: row.visit });
+				else if ((original && (overlaps(original.changes, row.changes) || replay(row, original) !== false)) ||
+					(target && replay(target, row) !== false)) similar.push(row.index);
+				else eligible.push(row);
+			}
+			const picks = choose(eligible, (a, b) => overlaps(a.changes, b.changes) || replay(a, b),
+				(a, b) => a.w === b.w && a.h === b.h &&
+					core.boardDiffCount(a, b, model.stride) >= Math.max(2, Math.ceil(a.w * a.h * 0.02)));
+			cache = next;
+			traces = nextTraces;
+			const indices = picks.map(i => eligible[i].index);
+			const order = [...new Set([...indices, ...eligible.map(r => r.index), ...similar, ...visits.map(v => v.index)])];
+			return { indices, order, checked: rows.length, visits, similar };
+		};
+	}
+	return { create, choose, overlaps };
+})();
+if (typeof module !== 'undefined') module.exports = MISSolutionRank;

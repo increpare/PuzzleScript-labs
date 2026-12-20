@@ -1,0 +1,32 @@
+{
+  "variant": "final",
+  "app": "C:\\Users\\Anwender\\Documents\\puzzlescript-labs\\build\\mis95-throughput\\win-unpacked",
+  "original": "C:\\Users\\Anwender\\Documents\\GitHub\\PuzzleScript-labs\\release\\mis\\win-unpacked",
+  "cuda": "75456c484a53c35e14da859d6effd34603663d14d0e7265b66384bedc2ef22a1",
+  "changes": {
+    "mis/cohort.cjs": {
+      "before": null,
+      "after": "b3c64433d5a060584ef0ed6dfdab94c360fad82567299ad49989303fb0ef5a18"
+    },
+    "mis/live-generation.cjs": {
+      "before": "15804e6d9b7ca129c940a5cf95f2a7b4bd03a6270577370e5ee9927860450ca3",
+      "after": "9d92472755c86cffd180752f8bcc0e75488e890920bc32ddecf338133dd6dc07"
+    },
+    "mis/generation-session.cjs": {
+      "before": "8e9c2abe24e663c71f20d1f8ce6a4387fb0674d2bf8eaf0a2c294255f565852c",
+      "after": "1bc160f887ba2cf37ede3f3d46e7d3dc731ddd7ed6fa541fa5fdd986f1a5dd43"
+    },
+    "mis/fair-generation.cjs": {
+      "before": "bbda9dabb097ab86f04ef3351233e8aabd76887011c828fe80d6b49b41b82606",
+      "after": "d38e7a841cb64a239c5b7aa9e98fc2c234dc9f428ae8d9a4132178e516237a30"
+    },
+    "tools/async-mis-generator.cjs": {
+      "before": "eadeabac6684772098100719487a492f82faa339023a214934171e5114637486",
+      "after": "cc18e9dd14974fce4a24f9e6e2a865921252b4290207ae4eb59cfaa2b97365ab"
+    },
+    "bin/win32-x64/mis-native-worker.exe": {
+      "before": "91ed9c5d61d7a85a422a9f2fa97de84a3b69213a0fc053d764ea043fc2f3dfcc",
+      "after": "782b59127a0cc2155aab954f2e0957beef090fc1ab4d9338d2d6916d887d6bfe"
+    }
+  }
+}

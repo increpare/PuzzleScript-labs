@@ -1,0 +1,732 @@
+{
+  "gallery": [
+    {
+      "f": 45,
+      "sha256": "924a27515c6169a07800e79b1c32872773bbe17db60bc40a8794bc59a0d1aad8",
+      "level": 0,
+      "seed": 791296528
+    },
+    {
+      "f": 20,
+      "sha256": "1cfdaca0f27c8a3cb7c8168a497ba88833077d0820420c91100a8087486fa890",
+      "level": 5,
+      "seed": 657558254
+    },
+    {
+      "f": 101,
+      "sha256": "12494c4bdc0cedd6583f5b3ad48cf3c9125f0981c6eeeedada5d7818eb7d6242",
+      "level": 0,
+      "seed": 1671014737
+    },
+    {
+      "f": 122,
+      "sha256": "a624235f1d2e1c32fc466bca738a1b4ad07f05bce0161bb76083dd10d50997eb",
+      "level": 0,
+      "seed": 3498158798
+    },
+    {
+      "f": 67,
+      "sha256": "e8810a7845ce13d62d3c7418e592eb29437a12ea91bcc561c688567a7021468e",
+      "level": 1,
+      "seed": 1907943585
+    },
+    {
+      "f": 89,
+      "sha256": "3ee52401b21107506dc270a279189e1b692b2fff3cfd7813e17921791748dbd6",
+      "level": 4,
+      "seed": 106831472
+    },
+    {
+      "f": 86,
+      "sha256": "dab4f0ef1eddee6671679525e1b9844c64bc90db1495c742393f6af11aebe1b7",
+      "level": 1,
+      "seed": 1389192196
+    },
+    {
+      "f": 0,
+      "sha256": "d341f7c681d41677f9f85d9cc5196db0b7a3f29408c7d8c8f7bb48f563d1d297",
+      "level": 1,
+      "seed": 2012020154
+    },
+    {
+      "f": 133,
+      "sha256": "b47ac6e31aa5d1ccdb488e95a47f1c41c76b1ba4bed0569d54bb437a2f0eb4f9",
+      "level": 1,
+      "seed": 834327034
+    },
+    {
+      "f": 125,
+      "sha256": "0db549259cb3e5c06491b99552c7de2acdac05542b8b95e9f152cf0ff6018f92",
+      "level": 2,
+      "seed": 701646737
+    },
+    {
+      "f": 32,
+      "sha256": "f66ceb8f8a2c23a3cb270bad62cdf194e47479772cab94f154ed26f0ff7c20e0",
+      "level": 5,
+      "seed": 1396992900
+    },
+    {
+      "f": 124,
+      "sha256": "7e9bbaf76d098be3d78309fd2b80a574b977b21962ce232fad7e784c8f2d8cb1",
+      "level": 1,
+      "seed": 3017310663
+    },
+    {
+      "f": 117,
+      "sha256": "0d8064ceb15740879586620e0d6eab47dc4ee50b67f9075de94e1e8a9dc15201",
+      "level": 1,
+      "seed": 3138916872
+    },
+    {
+      "f": 97,
+      "sha256": "3be16629f7d7c14e8b0d52837cec3949ec735048b59a755eae070fc051a07a5a",
+      "level": 2,
+      "seed": 1672597797
+    },
+    {
+      "f": 36,
+      "sha256": "3877d40a3f626e35008dc94e56e380f7aba4faaca262e065890b146f69609bd5",
+      "level": 2,
+      "seed": 3002619048
+    },
+    {
+      "f": 44,
+      "sha256": "8cd2879b16a865b37049b46b15e100d8e44e659e39f0daf6d0e67a3a100f69f8",
+      "level": 1,
+      "seed": 3243297068
+    },
+    {
+      "f": 18,
+      "sha256": "03a3c3058316d5d88433b6f8cf0f2211ce07da9c49ccfcf95f662875f6155386",
+      "level": 9,
+      "seed": 2193483442
+    },
+    {
+      "f": 62,
+      "sha256": "d3ebc929f6a858295d75e2de1f157d9b9aae30a9843bfc73c1e83682e6ece9fe",
+      "level": 1,
+      "seed": 2952544968
+    },
+    {
+      "f": 33,
+      "sha256": "93c0d50befa084b5a5c6e0c569a53d7a0b99414e76512b5627c1a0720c72dfee",
+      "level": 2,
+      "seed": 1512484287
+    },
+    {
+      "f": 22,
+      "sha256": "acfdc7fde4c15511b8a2e82cc65a8c368c0dffb96423b93b8391ad6a88991032",
+      "level": 1,
+      "seed": 1850519473
+    },
+    {
+      "f": 25,
+      "sha256": "6c355c0a116cbb400aafcff82a9aa6a72f921e70c9a2bc569efe779043b3e83e",
+      "level": 1,
+      "seed": 4046855557
+    },
+    {
+      "f": 79,
+      "sha256": "580cfebcc04d33788be9311adf2b5b207df5d6ccf0382caccc4d738d89ac0b12",
+      "level": 1,
+      "seed": 1586943830
+    },
+    {
+      "f": 106,
+      "sha256": "e783e1a53486754515d66582f5b55e41943a2606fafbafe1deb9d9637fe66f99",
+      "level": 1,
+      "seed": 928729327
+    },
+    {
+      "f": 72,
+      "sha256": "5b74dc4e77ec8c0331a347aa322f942d44aa387dcd442720102b9648eebd665c",
+      "level": 0,
+      "seed": 3149546879
+    },
+    {
+      "f": 65,
+      "sha256": "a461fae9400038e5c2ed574a87cb89d6e13cd97e7cf72436ac66c813e4e18cce",
+      "level": 1,
+      "seed": 574237342
+    },
+    {
+      "f": 5,
+      "sha256": "d0360b9db069d1dcf1772a60d896be3fb81ada0961f24a9fc5a584924eeeaa87",
+      "level": 0,
+      "seed": 1743006967
+    },
+    {
+      "f": 41,
+      "sha256": "63bc46493b7ea834c5d4b5c8ae3ca709bd16f0c7a3bac28fc713f73212ea8190",
+      "level": 6,
+      "seed": 2863419215
+    },
+    {
+      "f": 134,
+      "sha256": "c4e5d94a3f915f5360775cb72d0ab9c1766d1a2d625da5f3395589d3dde9a85c",
+      "level": 4,
+      "seed": 2472575568
+    },
+    {
+      "f": 61,
+      "sha256": "ca7ddfb348b3930fae14a44134b5e3f16f4c2e331f04f70a4168c2aa8147ca2a",
+      "level": 0,
+      "seed": 3819744673
+    },
+    {
+      "f": 46,
+      "sha256": "c90f61e41cef4ba5abfefd1a759eaa690d8dafcbc12e8d01857eb7c9f7ecf0e3",
+      "level": 1,
+      "seed": 3052674491
+    },
+    {
+      "f": 69,
+      "sha256": "d476e4170de2ab1fccb1cbb0a58ef095735f74b6ac941c829bc5f561d04c45f5",
+      "level": 1,
+      "seed": 2666049697
+    },
+    {
+      "f": 31,
+      "sha256": "66a18f3c19d27587faa98bbaa7bce6dab7fce81751bd26ba21bb6b3b5deda79b",
+      "level": 1,
+      "seed": 167032224
+    },
+    {
+      "f": 14,
+      "sha256": "df99ad2980afbe2e8b71c11272b54a43cbf7e7f2c9907a7e706e8b9c85ae18ef",
+      "level": 1,
+      "seed": 2447352670
+    },
+    {
+      "f": 13,
+      "sha256": "2dc20187b2be5d387f36dc9ff25bacbc1a87f8c98acd55e2b3c4ea90470803d2",
+      "level": 2,
+      "seed": 2533078847
+    },
+    {
+      "f": 93,
+      "sha256": "3e2af047f77420ea56a298c880b58dac59df9ea7199c00bdca1a43a3f5ac678f",
+      "level": 0,
+      "seed": 3376413880
+    },
+    {
+      "f": 103,
+      "sha256": "16669620f14e4fcc5692cd4bc584cbeecb0d7a607e94b5d08de7a0b5b0ad631b",
+      "level": 3,
+      "seed": 1138934558
+    },
+    {
+      "f": 130,
+      "sha256": "5c224df2c7c8495b11e9962a757827698685039d0977fa6163f33f9044d7972a",
+      "level": 1,
+      "seed": 62580754
+    },
+    {
+      "f": 105,
+      "sha256": "4a0d46d004f949c172b5378be6767d65640ff95df1f0605e24f247c0a1a8aedd",
+      "level": 0,
+      "seed": 171473663
+    },
+    {
+      "f": 115,
+      "sha256": "410e2786d68ecd65604bc6e86d62d2fcf800f6fcdfd12997ba32d6d7537b3d22",
+      "level": 2,
+      "seed": 206675910
+    },
+    {
+      "f": 2,
+      "sha256": "e8625400924fe39cbe93687fcc3427059c819980fb707b8afc8899ab5ed22901",
+      "level": 1,
+      "seed": 2193601182
+    },
+    {
+      "f": 128,
+      "sha256": "26fc96112258f81eddeb10837ccc3573f6a91e415af51eb39987bb705629fcc4",
+      "level": 1,
+      "seed": 2629188148
+    },
+    {
+      "f": 73,
+      "sha256": "5d90d44a538709e24661258193c25b80772b5a0825ad1e8b800aee726ddbf5e5",
+      "level": 3,
+      "seed": 2947026246
+    },
+    {
+      "f": 136,
+      "sha256": "130d49aa2b62fd02f31eabc53067ffcfd1a3c8fbb0976a3abc2053640f8c475f",
+      "level": 0,
+      "seed": 1721624674
+    },
+    {
+      "f": 113,
+      "sha256": "a2b15c20f19905309c8dead0d363e6c1606bf0e0db534ebe30cd37dbe83bc124",
+      "level": 3,
+      "seed": 924241178
+    },
+    {
+      "f": 12,
+      "sha256": "d8dc7ad911d91accc9e6543cd6b8a8081218b3a0316219ee8d1f7e989f88b74a",
+      "level": 2,
+      "seed": 3556482987
+    },
+    {
+      "f": 78,
+      "sha256": "2bc9707c755f34879250432847afb747e5071039d7fead73ff853679f7b25ee6",
+      "level": 6,
+      "seed": 1395920439
+    },
+    {
+      "f": 140,
+      "sha256": "0aeb26ed27180128d3a5472c81daf50f3365d43ac54628b1e85581610fab2e2a",
+      "level": 1,
+      "seed": 3704383679
+    },
+    {
+      "f": 6,
+      "sha256": "f4a145c90a6867521c0923ab379b53fa282c88127902773f2a0ca91e2e44331b",
+      "level": 0,
+      "seed": 1626940337
+    },
+    {
+      "f": 131,
+      "sha256": "cff3f7958f4a51d93ce108a990dc41dc60b3fb14d8aa26ef710996f8458f2918",
+      "level": 3,
+      "seed": 672386485
+    },
+    {
+      "f": 4,
+      "sha256": "1375abffab652e1cacfefa2f151d3d57bb028bca3c0eb3bac522519d9f2ee091",
+      "level": 0,
+      "seed": 2908620223
+    },
+    {
+      "f": 1,
+      "sha256": "f3b2815e76d4192a325f069e50dc5bd1d5aa336e72b79b606320cf30a0b0cc13",
+      "level": 1,
+      "seed": 3088601353
+    },
+    {
+      "f": 132,
+      "sha256": "69792c13f27ac42414c711ac39eae4ac9aee8dbbd3a00c56d3e12f858bd9733e",
+      "level": 3,
+      "seed": 1238131617
+    },
+    {
+      "f": 7,
+      "sha256": "81a1d27115fc40c04f27bb39d0ef12ebffbea513e3fe9f550b5173bb683728a3",
+      "level": 1,
+      "seed": 2991994911
+    },
+    {
+      "f": 8,
+      "sha256": "4b78e1872e8b25b5986fc3a59d899e64c3c05be6ece0cfe1fb1f5c7653d54dc1",
+      "level": 0,
+      "seed": 3960400580
+    },
+    {
+      "f": 28,
+      "sha256": "901503220447f50c22af82126ca1aa26ddfc6017c886af342a80ebb828df9845",
+      "level": 2,
+      "seed": 501310830
+    },
+    {
+      "f": 52,
+      "sha256": "45524c02bbf9e2343f90eee45a73c9ceb68ed0ee316b27b12f2c5bf6f327ea59",
+      "level": 4,
+      "seed": 1789902567
+    },
+    {
+      "f": 48,
+      "sha256": "eaf927aec9579f830e704e69370dda786b675d730e0c0b26a9443fc5c465f940",
+      "level": 1,
+      "seed": 828122758
+    },
+    {
+      "f": 23,
+      "sha256": "8b82f3605c73dcb1fac05746777d052c3b2f8a0aefdd6f258d90d4963bcfcff5",
+      "level": 0,
+      "seed": 3814771826
+    },
+    {
+      "f": 37,
+      "sha256": "d0f5ea631f1b45d122b1dde700a23e2db1c40ee18b1c9c5ee8b4c0cecb069267",
+      "level": 1,
+      "seed": 210334891
+    },
+    {
+      "f": 42,
+      "sha256": "3fc32d9084b98f4bc796015cf99672d7a0f0df7a179213f026412b2020db66f4",
+      "level": 2,
+      "seed": 830506769
+    },
+    {
+      "f": 49,
+      "sha256": "0eb5a411bd0d16e36d6a8532485eda33398183d48401ed6ad108cdc1b73a8438",
+      "level": 4,
+      "seed": 3960718422
+    },
+    {
+      "f": 40,
+      "sha256": "1cb8ab1caf6a507640fa5c739c4c7d0a073479a176aeb1c056a78d8935dae89b",
+      "level": 2,
+      "seed": 4124983571
+    },
+    {
+      "f": 64,
+      "sha256": "9a196c4cd07bc778b27bf6975bb3a267b6cc07a7f05724cf04acdd0f4fe266d7",
+      "level": 2,
+      "seed": 4037196405
+    },
+    {
+      "f": 53,
+      "sha256": "9fbf6435443823f6d384448871c56ad2cc05368bdbc284a9af334477bce3e419",
+      "level": 0,
+      "seed": 3337742935
+    },
+    {
+      "f": 81,
+      "sha256": "2d7de1a298c73e78bc7088f72187f8826d8ebd88c1b9afe451964aa35d652532",
+      "level": 0,
+      "seed": 1020933645
+    }
+  ],
+  "sample": [
+    {
+      "f": 281,
+      "file": "PEDROPSI_DATABASE_5fe655566d6c2bdb5ec6.txt",
+      "sha256": "c4967eea94bc8ef121af2be64bf20c1ccded867c80175b77f468d441b941c433",
+      "source": "dec5a951543b3f5d812ec522f42e28364728a54913d78be942ba6b88d22332a4",
+      "family": 15343,
+      "rank": "1e64fec3040b6c70c6692ba3404ed445fda6aec8809d2522094ab0fad60dd825"
+    },
+    {
+      "f": 788,
+      "file": "PEDROPSI_DATABASE_c4e35f7b2ac10e61510be220da81da0e.txt",
+      "sha256": "94ee3a0067cafc12cbd0eebf138bde1aa04354d331190a823299af4631fbd92f",
+      "source": "72d7b2c6ab84ae137c5f3724c765c22492b0269d317fe80dd0999aa59c3244e9",
+      "family": 40,
+      "rank": "1f1d88e151d507334f1e6da42f7ab3bd1b94222d3af27668bffc3412a162238a"
+    },
+    {
+      "f": 515,
+      "file": "PEDROPSI_DATABASE_80a48ae8bd2c8a73ab797c54188b5674.txt",
+      "sha256": "a724f26edc3877fcb41a314f273942d43da7b52a95750f873fdac2045145faa6",
+      "source": "32c319079cd8ae81c5b70ca735b65134b38d51e07a1ef4e95d069a58cecad168",
+      "family": 8385,
+      "rank": "1f3cf931383cd1464f2bda40289e2cdd3fe4ab21dc48e4839d65df3752cff80a"
+    },
+    {
+      "f": 188,
+      "file": "PEDROPSI_DATABASE_3d185bf1dc3765742064.txt",
+      "sha256": "cb0f958644b186afacf16ba292a0f6006bf7743efcb34a70662a0ab91924bd72",
+      "source": "cb0f958644b186afacf16ba292a0f6006bf7743efcb34a70662a0ab91924bd72",
+      "family": 9655,
+      "rank": "1f498b780d59ec4bc09ac3d816b4045b079e26d56157e47508b82008846a0717"
+    },
+    {
+      "f": 563,
+      "file": "PEDROPSI_DATABASE_8947085.txt",
+      "sha256": "7d9ffd8b1b9b7e04e3f7ba77e36dbe82459cc628a78213048358ed0080ddca5c",
+      "source": "0bf02d5ba3113e2209c96bf4ee286b31ed998a4417a195eb06596df59714070f",
+      "family": 10605,
+      "rank": "1f6922713e2bbbac0466980975f8de3c04e178c579ea8edee7a117062500d233"
+    },
+    {
+      "f": 744,
+      "file": "PEDROPSI_DATABASE_b48b73a89b8c99fff7f2.txt",
+      "sha256": "856a57633f2fd2e12b234c33cc2e8386b7026a68ef2e8eab9c1756645e699070",
+      "source": "856a57633f2fd2e12b234c33cc2e8386b7026a68ef2e8eab9c1756645e699070",
+      "family": 13919,
+      "rank": "2006612ae66d0a06a0255bc1b9d4cb437113311694ae090670ade63af50b2e39"
+    },
+    {
+      "f": 684,
+      "file": "PEDROPSI_DATABASE_a1e70c6f65ce73659813963af160957a.txt",
+      "sha256": "64127e46254f27dc97aa491e86a0821e99f579b0b7559e2fe7a2f0b9ba4271ef",
+      "source": "64127e46254f27dc97aa491e86a0821e99f579b0b7559e2fe7a2f0b9ba4271ef",
+      "family": 12139,
+      "rank": "20c26fc489cd5bb81b666e282a632db7a01de5513b4a04ed3867aa3233645955"
+    },
+    {
+      "f": 110,
+      "file": "PEDROPSI_DATABASE_2248317558cb1924076ba133775646ab.txt",
+      "sha256": "15c1970dffc7b6f7a217a5a0663ff08cc2312daad1a79859d6ca338f9c13cb64",
+      "source": "15c1970dffc7b6f7a217a5a0663ff08cc2312daad1a79859d6ca338f9c13cb64",
+      "family": 2268,
+      "rank": "2169c21d61f01bf5591c312dcd0e0808b9494b4dbfada10549b4a60cbd0a5ebd"
+    },
+    {
+      "f": 13,
+      "file": "PEDROPSI_DATABASE_065a62ed41bc38c7ff83.txt",
+      "sha256": "650e0327c44800eff854b08bdc30ae220b48ca0ca3e4476ca915358c0e6e00ec",
+      "source": "502562dff9534d6c27fcad3742d1a8b784c954850bb32cf79013a0f8517c6529",
+      "family": 15562,
+      "rank": "2317734c287f41ca7f300cff426ed291e7c06695044159a93d4b3ddb6cec289f"
+    },
+    {
+      "f": 646,
+      "file": "PEDROPSI_DATABASE_97f6dfd778e8dd1ae597a8acbdb5c5c9.txt",
+      "sha256": "5ccc1ba042832ee18812560b918f696fcd412e60ec38375df035da71ab78b220",
+      "source": "4d026e3f5e3a117780f6c4b80e2163b0dc41b1e7aeb2d953c1e6fa82de7ab9f9",
+      "family": 56,
+      "rank": "237bf7808a6fba55889df7f39cfdc7b66d8abc8f443542f9f0ae1b9dff3daffe"
+    },
+    {
+      "f": 264,
+      "file": "PEDROPSI_DATABASE_57ed375472fee0c7d42f.txt",
+      "sha256": "de0f570c36342636e555b35bd201fb03cc57332a8afd5b68a4e500c4b26cdc2d",
+      "source": "de0f570c36342636e555b35bd201fb03cc57332a8afd5b68a4e500c4b26cdc2d",
+      "family": 10141,
+      "rank": "23a077d29b1519237634a8b7373a29cc2709271dde80a9b7a7c571e4f6fb3e5b"
+    },
+    {
+      "f": 104,
+      "file": "PEDROPSI_DATABASE_1ff423f753999334991e2f39b29efff1.txt",
+      "sha256": "7d24b6d94d1a903e05454f881ced4cc1815b4a9c8d1777affd57222127c4db17",
+      "source": "882e0f5ce88cda0507893a7573e9dcf591466654aa3cd19ea71648ce4cf7b876",
+      "family": 3680,
+      "rank": "24bf9d09c6c7ff2cc9d0f24e8c2714661bb1f312b55086e07bec8f6b6d992d68"
+    },
+    {
+      "f": 126,
+      "file": "PEDROPSI_DATABASE_2845675806efd5b0635e.txt",
+      "sha256": "7b35244f8f72b6a913a4bf3d7b47914b198a63b4f03bb7fdb954082b8e9e9be9",
+      "source": "7d38eb79cb7719567b48c0d877bb97bdbf853193c0f31105c4147f5c615dbc7c",
+      "family": 16080,
+      "rank": "26dbfc2dc9448001c68fbb713ced24343612fe4a0be657d29190173231f98006"
+    },
+    {
+      "f": 72,
+      "file": "PEDROPSI_DATABASE_11d524a86725329ba319444a32e3967f.txt",
+      "sha256": "ebeee3861638f36efae4de1d7128a1326a0cff7e19f5d92eac35ccb540bfa8a9",
+      "source": "914e646aaaf6b74c2234b604818f86933ef134823af4d406321f115bcabec156",
+      "family": 15942,
+      "rank": "281ef848db330083d50a85feab5a95b210eb8989d82465e384fa7131a5f0df0a"
+    },
+    {
+      "f": 859,
+      "file": "PEDROPSI_DATABASE_de95bd7c5cf635c03962aeafaabbb6fe.txt",
+      "sha256": "0f4670d73db95f0416047756bcaa8b5689861d001e3a40d38c58bb06c283b21a",
+      "source": "14f47cb76783f69255d3ae4b66a4b0087796f02b1d79f7e26eebb08886a350bc",
+      "family": 3087,
+      "rank": "28231b991df224bc1232b986e6584e944cd23a987d049c261b006806654e1af1"
+    },
+    {
+      "f": 508,
+      "file": "PEDROPSI_DATABASE_7c151e2e3d642513a6ba.txt",
+      "sha256": "5d11d5f9b33a28a9db4bfbafcb8f652001522e909a756e14f0d7115ea10024e3",
+      "source": "5d11d5f9b33a28a9db4bfbafcb8f652001522e909a756e14f0d7115ea10024e3",
+      "family": 6845,
+      "rank": "28f12d190a092c6cf45cb1c2af2a6c9ff15e6b15b929bfac3703a4b57fe5a993"
+    },
+    {
+      "f": 945,
+      "file": "PEDROPSI_DATABASE_fb4dda54e2bec28b0e247a564840a519.txt",
+      "sha256": "7d1b3297e1f85bd6d596f1bbf7395e54a84d7e6ff16f950ab9627aadfe948922",
+      "source": "4c6559919c9acb8791c6ec1afce970d446e48fd83e40841b34be4317cf77abc9",
+      "family": 15131,
+      "rank": "290b4e22b756dc48d2dc7cfe8bc0565302f63bae48da53e67d26905c7fbb5550"
+    },
+    {
+      "f": 567,
+      "file": "PEDROPSI_DATABASE_8a619fd0ae022e2e0f1b48e1295a9541.txt",
+      "sha256": "47da6ffe2c6a892ade0a249ce486d3969090f37c32004160e8adacbdaa2b162c",
+      "source": "47da6ffe2c6a892ade0a249ce486d3969090f37c32004160e8adacbdaa2b162c",
+      "family": 14312,
+      "rank": "29378e71f58fb7ea42881f80a0a08d245fec62a70d193e9673a4f8288a78e8e8"
+    },
+    {
+      "f": 900,
+      "file": "PEDROPSI_DATABASE_ec7ac4029e6a2adb6c14651ac7c04f57.txt",
+      "sha256": "e84e13de2bcfd65831b0ed94933ee16b0f79a0f6a4fbb30c563ce32a5bc96200",
+      "source": "b1d50293fc3c16968aec9859f9c0947670425d6761ed6a5d73c8b69259290132",
+      "family": 15388,
+      "rank": "2a7978d3ef6824cae801481d7bee86c1663fd6f3db4bb5c28bb4f5c8a47edc6d"
+    },
+    {
+      "f": 242,
+      "file": "PEDROPSI_DATABASE_4f9fa271f2de143c040ae9aaeb964726.txt",
+      "sha256": "3cc22e1d34e49ad450b22bdbbd1505c56f8819b22db7f769306a02b3a6b574fe",
+      "source": "3cc22e1d34e49ad450b22bdbbd1505c56f8819b22db7f769306a02b3a6b574fe",
+      "family": 15655,
+      "rank": "2af71b4f8e5ac46f469333c2f9cf4313bafbd2b85cb253d034ba6797e8c7cced"
+    },
+    {
+      "f": 288,
+      "file": "PEDROPSI_DATABASE_6173807af547db4f7d748eb3e0fa0c07.txt",
+      "sha256": "25e02ca5d931fd12dc7aa6bd2a9f5c9c72bb2b789c1e7dd345613471f8b41b10",
+      "source": "25e02ca5d931fd12dc7aa6bd2a9f5c9c72bb2b789c1e7dd345613471f8b41b10",
+      "family": 11000,
+      "rank": "2b46e62e33a253f716bcc0a8abfc018b2e86714666f0ed9b7f43cec8fe1d4c4b"
+    },
+    {
+      "f": 608,
+      "file": "PEDROPSI_DATABASE_92e4f4af231c7b72fdcceafa3fc7f6e8.txt",
+      "sha256": "58bf6e2903589bab0c988329e0d3280526b49c5f49fd56a879326aecf79c4fbe",
+      "source": "95798818988b1d966bbca0c92ded19808713295cb6ccc5fb8f4a7a5f5c4f7523",
+      "family": 9119,
+      "rank": "2b624f8643cc2fd3643d17310f25d236430aa3eab62c79c63f46ff673f32f2ae"
+    },
+    {
+      "f": 866,
+      "file": "PEDROPSI_DATABASE_e247d572e5c8dcc35f65b68d3029ef2a.txt",
+      "sha256": "c131ac50d6ff5dfc1bab5ad08b6c04c9a3cd9d81eb28161a55abf84c83a23961",
+      "source": "57fd10b429a8b78794418204e238a86e82b8cddf8d5bedcda0c97b8fdf82bdf2",
+      "family": 13517,
+      "rank": "2bd739aee95231d0a0f4b132fd275d6280ef40ff86f8e0eb06f69bbfa14a5598"
+    },
+    {
+      "f": 0,
+      "file": "PEDROPSI_DATABASE_003ed9b2fa51057de50af8a92e2cb331.txt",
+      "sha256": "0ba51e944ec44dfd5fb588617965b7f5506772f1e894d77990137b2ec397e626",
+      "source": "0ba51e944ec44dfd5fb588617965b7f5506772f1e894d77990137b2ec397e626",
+      "family": 12525,
+      "rank": "2be69511af7f32c3cdf3cd958251631a623fc71d9173d46ab4284469f86ba03d"
+    },
+    {
+      "f": 584,
+      "file": "PEDROPSI_DATABASE_9065838.txt",
+      "sha256": "73fee4396ae0c7309eaa15449cb01721eefd40b8bb816248f551e549a84e592c",
+      "source": "73fee4396ae0c7309eaa15449cb01721eefd40b8bb816248f551e549a84e592c",
+      "family": 15169,
+      "rank": "2c5ab4ba7ec8a889e44fcafc0d5b7aac67e94c20a031c9f30b13aee4441cd178"
+    },
+    {
+      "f": 180,
+      "file": "PEDROPSI_DATABASE_39919f467aca9a851d65aa1d44b9ee83.txt",
+      "sha256": "4ae9b7a84f42c2b6b07b193225382508177165fa2c0352e12205f45efd9e5513",
+      "source": "1545f0af4ebdcf1182e688a058f7e098830610d0e7ed9ff11da16bb0956db1af",
+      "family": 13870,
+      "rank": "2c6abcc224fdf55101b69e56e502a564731e853db7a0f932d74d2c9d33025bb9"
+    },
+    {
+      "f": 829,
+      "file": "PEDROPSI_DATABASE_d1afe1f45a568fbd0fa34bea66d8fd15.txt",
+      "sha256": "856d065f87eefd35b6424adc2e370e672d824481208ff99c9b4992ce3250a482",
+      "source": "53bf26b17ec11d83034f534209238201e2afab544e1549a0d01d63e296ceb07a",
+      "family": 12654,
+      "rank": "2cbb4f43618572b707396de5557ca622ae7c2557102ac81bcbbcae9b0d635b32"
+    },
+    {
+      "f": 599,
+      "file": "PEDROPSI_DATABASE_9198430.txt",
+      "sha256": "8511e69fea33e1aeea90c1093d365e3ca5c36721b7ee889dd45935931e792c9c",
+      "source": "8511e69fea33e1aeea90c1093d365e3ca5c36721b7ee889dd45935931e792c9c",
+      "family": 12408,
+      "rank": "2ccfe86ed3780ee0e10fb8686ad9e7d1702ed4576299dab3d350768c035c7c6f"
+    },
+    {
+      "f": 302,
+      "file": "PEDROPSI_DATABASE_649b9583d77f06405a0efc36ac2b6d38.txt",
+      "sha256": "405ebb9cf07b92709f513b864500b1061bde465cb74fadf74b2cdd2ebc325082",
+      "source": "350d74dfe5e9be27fe96d90897fdd17ffbf84bd3d1872b5c1e621862ba5675d4",
+      "family": 14717,
+      "rank": "2cf0b99a8d7354a9208f2b13e9caf85cea66d34e62684548d99d5a7477bfde4a"
+    },
+    {
+      "f": 907,
+      "file": "PEDROPSI_DATABASE_eec9c40ce302c6648bac.txt",
+      "sha256": "1e140a2d1c7e6fb92ed76c987e2a987898e8066927c33eb4202f27072bf8a664",
+      "source": "df4ac6f70520932b0c9db7297491448410b53f367e80d53412415d1eed9843af",
+      "family": 15400,
+      "rank": "2d7738fdbc40a3646bfa476445e33c551ffdf6ae1541a99612c2c967e029edef"
+    },
+    {
+      "f": 28,
+      "file": "PEDROPSI_DATABASE_0e14a2427b821beaba1d432d71fc8cd3.txt",
+      "sha256": "c4b22743f8c207b68f28e41353ccc9eea50656c8510483e63b1316a3f2f8f8a2",
+      "source": "c4b22743f8c207b68f28e41353ccc9eea50656c8510483e63b1316a3f2f8f8a2",
+      "family": 15844,
+      "rank": "2ddeac11e3bd779e9e65c953fb040e76615a70f9d0da42078db486d233790c11"
+    },
+    {
+      "f": 921,
+      "file": "PEDROPSI_DATABASE_f2d0ac09901841f6fdb8.txt",
+      "sha256": "bb58950769875e90983aa8a0424297bee1f01297ca8ed5184faca79679276125",
+      "source": "c5708086d47d1aab48b992a6663b1d58cbbb8f92b3d263c01632dee208cd49ec",
+      "family": 4497,
+      "rank": "2e7e5773da7de39510ad86bdc67b49bd5bc9b45ae2909bb9dcd8089f6e3c6626"
+    },
+    {
+      "f": 200,
+      "file": "PEDROPSI_DATABASE_40941c80d4c9403155692922e51024dc.txt",
+      "sha256": "cbd77b13c6ece2189f8989e19aa712e738b2aceb39b0c1238a27f49aae163eef",
+      "source": "8651f59ed190364a959d6c343f476942b8b7bb62b66e4dbf1b8f3cd9735b131c",
+      "family": 15041,
+      "rank": "2e920aa8778397ed9fd46c048a0a3fa4c7d999f47e30e61c43cf65e87d3611c9"
+    },
+    {
+      "f": 745,
+      "file": "PEDROPSI_DATABASE_b4eaa1e106611a1bd6e169825b125878.txt",
+      "sha256": "6c1d4eb54325bc53072dbccb0ca4a0713788425e60fcb79f8d68eff2932ab426",
+      "source": "6c1d4eb54325bc53072dbccb0ca4a0713788425e60fcb79f8d68eff2932ab426",
+      "family": 1539,
+      "rank": "2ea4a72c8a04c2775531217c349e20ea02ab428e1a640523e33669d48438d3ce"
+    },
+    {
+      "f": 377,
+      "file": "PEDROPSI_DATABASE_6999675.txt",
+      "sha256": "a791cf068f47fe385cb168cba8c4945366d5fd45639a991deeffed85dcab0522",
+      "source": "a791cf068f47fe385cb168cba8c4945366d5fd45639a991deeffed85dcab0522",
+      "family": 679,
+      "rank": "2ea78e332a367c58e07e60c01f36c5052452afdc125936f6c1860fc28ac82a7b"
+    },
+    {
+      "f": 871,
+      "file": "PEDROPSI_DATABASE_e32485304cd7bf466b57967557c752ff.txt",
+      "sha256": "c1f1aa0855a29f5d5c84a68adc098831c95e46983fa7ee5eb88ed5f175992d1a",
+      "source": "0827fe5536fbda8118c95903cea00c9303347785938d21d65878c4e31a978e13",
+      "family": 6495,
+      "rank": "2ec9ee8efb4cbf1ff090c4aa823640055af8c50ef435771f7b31291e419b379d"
+    },
+    {
+      "f": 354,
+      "file": "PEDROPSI_DATABASE_6927696.txt",
+      "sha256": "6c911d5b9ff051be1d511165bdb5c37c68eb621237853cc81a751b92b10f9cb4",
+      "source": "6c911d5b9ff051be1d511165bdb5c37c68eb621237853cc81a751b92b10f9cb4",
+      "family": 11385,
+      "rank": "2ed37628574d63dbb94d79318c69647eb65706023ef42c04c6c8f7743a7285df"
+    },
+    {
+      "f": 686,
+      "file": "PEDROPSI_DATABASE_a267513a1b7039ef25586e003fda6fa6.txt",
+      "sha256": "b9dcc752af56edb9fbf7e31c8eefbc52521ca3994280b5059815d419302f65d5",
+      "source": "01bdba454c945cfecbe98fdc5b4ffc9cb86c9d3949758ae8d09f308b70e5cba1",
+      "family": 3648,
+      "rank": "2f1218381ce1fc6dff9962db6c256b6f84cdb4cb988f0a6f1f243193647912ee"
+    },
+    {
+      "f": 346,
+      "file": "PEDROPSI_DATABASE_6905047.txt",
+      "sha256": "a00088cca25295cddf4524a26d68749da402b865b0385b5c3ec6607080662eb2",
+      "source": "5223d8e9063ac0b9f7e568c8f606aaa535173815fd11d9523e847fca573609c7",
+      "family": 16238,
+      "rank": "2f162eecdaf3b4843bee34b4504dbef91a281a10d10b028e88dc96028d13a58c"
+    },
+    {
+      "f": 882,
+      "file": "PEDROPSI_DATABASE_e7a09be473bbdb50b8ff630c440ca07f.txt",
+      "sha256": "fddbb36b6b8679866fff70dd10e503f9c8f0fcb42a939dbed22eed3675f1bc32",
+      "source": "0811752f19a8ea17c30fc5a05499fc721fb770b8040d1136094de8c384ab9ca8",
+      "family": 7722,
+      "rank": "2f7b156b67c948984076c517d2600e29dd484da1e9e7ebab50e89c82b6ef7a9f"
+    }
+  ],
+  "firstRank": 73,
+  "clocks": [
+    5000,
+    5000
+  ],
+  "rounds": [
+    "full window",
+    "stop after four mutually separated harder boards or five seconds"
+  ],
+  "seeds": "original seed and first 32 bits of SHA256 of search/replica/ followed by source SHA256",
+  "metrics": [
+    "capped time to four",
+    "misses",
+    "full-window harder and fully refined counts",
+    "peak fully refined effort"
+  ]
+}
