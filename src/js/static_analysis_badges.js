@@ -19,7 +19,7 @@ const OWN = {
     object_mutating: 'The rule RHS may add or remove objects.',
     writes_movement: 'The rule RHS may set or clear movements.',
     movement_only: 'The rule writes movements but no objects, and issues no semantic command (cancel, again, restart, win, checkpoint).',
-    reads_action: 'The rule LHS reads the action movement.',
+    reads_action: 'The rule matches Action, either explicitly or through moving.',
     has_again: 'The rule issues the again command.',
     force_always_run: 'The rule has an empty LHS, so it runs every turn.',
     solver_state_active: 'The rule may change solver-visible state: it is not inert-command-only and has a non-inert effect.',
@@ -46,6 +46,7 @@ const OWN = {
     // layers
     'layer.inert': 'No object on this layer is the player, is mentioned by any rule, or is read by a win condition.',
     'layer.static': 'Every object on this layer is static.',
+    layer_exclusivity_proved: 'The start boards and rule writes preserve at most one member of this layer per cell. An unproved layer blocks counts that depend on exclusive occupancy.',
     // win conditions
     plain: 'A plain win condition (no "on" clause), such as "Some X" or "No X".',
     // legend
@@ -57,6 +58,13 @@ const OWN = {
     'legend.quantity.exactly_zero': 'No member of this property in any playable level, at any point of play.',
     'legend.quantity.exactly_one': 'Exactly one member of this property in every playable level, at every point of play.',
     'legend.quantity.at_most_one': 'At most one member of this property in every playable level, at every point of play.',
+    'legend.quantity.at_least_one': 'The summed count starts positive on every playable level and cannot decrease.',
+    'level.quantity.exactly_one': 'The count starts at one on this level and can neither rise nor fall. Property counts sum the instances of all members.',
+    count_bounds: 'Bounds from this level’s initial counts. An upper bound requires a count that never increases. A lower bound requires a count that never decreases.',
+    unmatchable_on_level: 'Every compiled variant of the rule needs an object this level lacks and cannot create.',
+    blocked_variants: 'Individual compiled variants with a missing requirement. Other variants of the same line may match.',
+    constant_win_truth: 'This clause has a fixed truth value on this level. Other clauses and explicit win commands are evaluated separately.',
+    vacuous_all: 'ALL holds because no cell can match its subject on this level.',
     // game
     has_action_input: 'Action input is enabled (no noaction metadata).',
     run_rules_on_level_start: 'The run_rules_on_level_start metadata flag is set.',
@@ -102,6 +110,7 @@ const ALIASES = {
     'quantity.exactly_zero': 'quantity_exactly_zero',
     'quantity.exactly_one': 'quantity_exactly_one',
     'quantity.at_most_one': 'quantity_at_most_one',
+    'quantity.at_least_one': 'quantity_at_least_one',
 };
 const SCHEMA_FOR = { object: 'object_tags', rule: 'rule_tags', win: 'wincondition_tags', group: 'rulegroup_flow' };
 // Families that describe the whole game rather than one line.
@@ -212,12 +221,58 @@ function mergedRuleBadges(rows) {
                 out.push({ t: `${key} ${on.length}/${rows.length}`, k: 'on',
                     d: tip(`${key}: true for ${rowName.filter((_, i) => rows[i].tags[key] === true).join(', ')}; false for ${rowName.filter((_, i) => rows[i].tags[key] !== true).join(', ')}`, describe('rule', key)) });
             }
+            if (key === 'overlap_write_conflict' || key === 'exhaustive_clear') {
+                const details = rows.flatMap((rule, index) => {
+                    if (key === 'overlap_write_conflict') {
+                        return (rule.setup_analysis?.overlap_write_conflicts || []).map(c =>
+                            `${rowName[index]} sets ${c.object} at [${c.set.row},${c.set.cell}] and clears it at [${c.clear.row},${c.clear.cell}].`);
+                    }
+                    const clear = rule.exhaustive_clear_analysis;
+                    if (!clear) return [];
+                    return [clear.objects.length ? `${rowName[index]} clears ${listText(clear.objects)}.`
+                        : `${rowName[index]} blocked by ${listText(clear.blockers)}.`];
+                });
+                if (details.length) out[out.length - 1].d += '\n\n' + details.slice(0, MAX_TIP_ITEMS).join('\n');
+            }
         } else if (values.every(v => Array.isArray(v) || v === undefined)) {
             const union = [...new Set(values.flatMap(v => v || []))].map(String);
             out.push(list('rule', key, union));
         }
     }
     return out;
+}
+
+function levelInvariantBadges(claims) {
+    const badges = [];
+    const singletons = claims.quantity.filter(q => q.min_count === 1 && q.max_count === 1).map(q => q.name);
+    if (singletons.length) badges.push(list('level', 'quantity.exactly_one', singletons));
+    const bounds = claims.quantity.map(q => {
+        const relation = q.min_count === q.max_count ? `= ${q.min_count}`
+            : q.min_count === undefined ? `≤ ${q.max_count}` : `≥ ${q.min_count}`;
+        return `${q.name} ${relation}`;
+    });
+    if (bounds.length) badges.push(list('level', 'count_bounds', bounds));
+    const blockedLines = new Set(claims.unmatchable_source_lines);
+    for (const wholeLine of [true, false]) {
+        const variants = claims.unmatchable_on_level.filter(r => blockedLines.has(r.source_line) === wholeLine);
+        if (!variants.length) continue;
+        const label = wholeLine ? 'unmatchable_on_level' : 'blocked_variants';
+        const names = wholeLine ? [...blockedLines].map(n => 'L' + n) : variants.map(r => r.rule_id);
+        const badge = list('level', label, names);
+        const witnesses = variants.map(r => `L${r.source_line} (${r.rule_id}) requires ${r.missing_alternatives.join(' or ')}.`);
+        badge.d += '\n\n' + witnesses.slice(0, MAX_TIP_ITEMS).join('\n');
+        badges.push(badge);
+    }
+    if (claims.constant_win_truth.length) {
+        const clauses = claims.constant_win_truth;
+        const badge = list('level', 'constant_win_truth', clauses.map(c => `L${c.source_line} ${c.value}`));
+        badge.d += '\n\n' + clauses.map(c =>
+            `L${c.source_line} has ${c.subject_cells} subject cells and ${c.matching_cells} matching both masks.`).join('\n');
+        badges.push(badge);
+        const vacuous = clauses.filter(c => c.vacuous_all).map(c => 'L' + c.source_line);
+        if (vacuous.length) badges.push(list('level', 'vacuous_all', vacuous));
+    }
+    return badges;
 }
 
 function factStatus(facts) {
@@ -358,7 +413,7 @@ function buildBadges(report, info) {
         propertyMembers.set(property.canonical_name, property.members.map(member => member.toLowerCase()));
     }
     // Claims about the authored levels mean nothing on an arbitrary board.
-    const levelPresence = new Set(info.anyBoard ? ['present_in_all_levels', 'present_in_some_levels', 'present_in_no_levels', 'quantity.exactly_zero', 'quantity.exactly_one', 'quantity.at_most_one'] : []);
+    const levelPresence = new Set(info.anyBoard ? ['present_in_all_levels', 'present_in_some_levels', 'present_in_no_levels', 'quantity.exactly_zero', 'quantity.exactly_one', 'quantity.at_most_one', 'quantity.at_least_one'] : []);
     for (const object of tagged.objects) {
         add(objectLine.get(object.name), [
             value('object', 'layer', String(object.layer)),
@@ -380,7 +435,14 @@ function buildBadges(report, info) {
     for (const layer of tagged.collision_layers) {
         const line = layerLine(layer, layerLines, propertyMembers);
         layerLineById.set(layer.id, line);
-        add(line, [value('layer', 'layer', String(layer.id), ['Objects: ' + listText(layer.objects)]), ...tagBadges('layer', layer.tags)]);
+        const badges = tagBadges('layer', layer.tags);
+        const exclusive = badges.find(b => b.t === 'layer_exclusivity_proved');
+        if (exclusive && layer.exclusivity_analysis?.blockers.length) {
+            const reasons = layer.exclusivity_analysis;
+            const evidence = reasons.evidence.map(id => ruleLine.has(id) ? `L${ruleLine.get(id)}` : String(id));
+            exclusive.d += '\n\n' + listText(reasons.blockers) + ' (' + listText(evidence) + ')';
+        }
+        add(line, [value('layer', 'layer', String(layer.id), ['Objects: ' + listText(layer.objects)]), ...badges]);
     }
     const winLine = new Map();
     for (const win of tagged.winconditions) {
@@ -388,10 +450,16 @@ function buildBadges(report, info) {
         add(win.source_line, tagBadges('win', win.tags));
     }
     const levelLines = info.anyBoard ? [] : (info.levelLines || []);
+    const invariantFacts = new Map((report.facts?.level_invariants || [])
+        .filter(f => f.status === 'proved').map(f => [f.value.level_index, f.value]));
     for (const level of tagged.levels) {
         if (level.kind !== 'level' || !levelLines[level.index]) continue;
-        add(levelLines[level.index], [value('level', 'level', `${level.index} (${level.width}×${level.height})`),
-            list('level', 'objects_present', level.objects_present), ...tagBadges('level', level.tags)]);
+        const line = levelLines[level.index];
+        add(line, [value('level', 'level', `${level.index} (${level.width}×${level.height})`),
+            list('level', 'objects_present', level.objects_present),
+            ...tagBadges('level', level.tags, new Set(['quantity', 'unmatchable_on_level', 'constant_win_truth', 'vacuous_all']))]);
+        const claims = invariantFacts.get(level.index);
+        if (claims) add(line, levelInvariantBadges(claims));
     }
 
     // Facts.
@@ -412,7 +480,7 @@ function buildBadges(report, info) {
         labels.get(label).facts.push(f);
     };
     for (const [family, facts] of Object.entries(report.facts || {})) {
-        if (GAME_FAMILIES.has(family)) continue;
+        if (GAME_FAMILIES.has(family) || family === 'level_invariants') continue;
         for (const f of facts) {
             const targets = subjectLines(f);
             if (family === 'mergeability') {
@@ -524,4 +592,4 @@ function buildBadges(report, info) {
     return { game, lines: sorted, summary: report.summary };
 }
 
-module.exports = { buildBadges, describe };
+module.exports = { buildBadges, describe, levelInvariantBadges };

@@ -644,6 +644,7 @@ assert.deepStrictEqual(
                 exactly_zero: false,
                 exactly_one: true,
                 at_most_one: true,
+                at_least_one: true,
             },
         },
     },
@@ -1869,7 +1870,6 @@ function assertCastleClosetActionUnnecessaryRejected() {
 
 function assertKnownActionUnnecessaryClassifications() {
     const expectedActionCandidates = [
-        'dollyban.txt',
         'Wand Spinner.txt',
     ];
     for (const fileName of expectedActionCandidates) {
@@ -1879,6 +1879,7 @@ function assertKnownActionUnnecessaryClassifications() {
     }
 
     const expectedStrictStaticRejected = [
+        'dollyban.txt',
         'Yellow Box.txt',
         'gem soketeer.txt',
         'constellationz.txt',

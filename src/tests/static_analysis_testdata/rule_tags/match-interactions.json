@@ -38,6 +38,8 @@
       "line": 41,
       "text": "right [ alpha | alpha ] -> [ beta | beta ]",
       "tags": {
+        "overlap_write_conflict": false,
+        "idempotent_effect": true,
         "may_invalidate_other_matches": true,
         "may_enable_other_matches": false
       }
@@ -108,6 +110,24 @@
     },
     {
       "line": 50,
+      "text": "right [ alpha | | no marker ] -> [ alpha stationary marker | no flag | stationary flag ]",
+      "tags": {
+        "may_enable_other_matches": false,
+        "overlap_write_conflict": true,
+        "idempotent_effect": false
+      }
+    },
+    {
+      "line": 51,
+      "text": "[ alpha ] [ alpha ] -> [ beta ] [ ]",
+      "tags": {
+        "overlap_write_conflict": true,
+        "objects_written": ["Beta"],
+        "objects_erased": ["Alpha", "Beta"]
+      }
+    },
+    {
+      "line": 52,
       "text": "late [ alpha ] -> [ beta ]",
       "tags": {
         "may_invalidate_other_matches": false,

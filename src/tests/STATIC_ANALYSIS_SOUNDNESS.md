@@ -28,12 +28,64 @@ against the original game. Completed searches must agree on solvability and
 BFS length. Timeouts are inconclusive. Cross-replay checks legal inputs and
 terminal outcomes, including command wins without board changes.
 
+## Authored level invariants
+
+`level_invariants` returns one proved fact per playable authored board.
+Message entries retain their original indices and have no facts. Requesting
+this family alone computes its prerequisites internally. `arbitraryBoards`
+omits both this family’s entries and the per-level creation closure. Recompute
+after a level edit. The solver must never reuse these bounds on injected boards.
+
+* Each `value.quantity` row records the name and initial count of an object
+  or OR property. A count that never decreases gives `min_count`. A count
+  that never increases gives `max_count`. Missing endpoints are unknown.
+  The trivial lower bound zero alone is omitted. When both bounds are one,
+  the name appears in `level.tags.quantity.exactly_one`. Across all playable
+  starts, a positive minimum proves `quantity.at_least_one`.
+* Each `value.unmatchable_on_level` entry names a compiled rule, its source
+  line and one requirement whose alternatives are all unreachable according
+  to the positive creation closure. All variants must be blocked before a
+  line appears in `unmatchable_source_lines`. The complement may still fail
+  for spatial, movement or negative requirements.
+* `value.constant_win_truth` evaluates each eligible clause on the start
+  board using the compiled AND or OR masks on both sides. All operands must
+  be static or unreachable, except that an empty fixed subject makes the
+  target irrelevant. `vacuous_all` identifies that case for ALL. These labels
+  make no claim about a conjunction of clauses, explicit WIN, or solvability.
+
+The runtime contract runner checks bounds and clause truth against playable
+boards at initial and post-input boundaries. Intra-turn probes check mapped
+rule invocations for unexpected matches, multiple occupants after a cell
+replacement and survivors after cleanup. Counts of observations are evidence
+for those executions only. See `static_analysis_level_invariants_node.js` for
+message offsets, OR variants, transitive creation, AND masks and arbitrary boards.
+
+## Movement, random replacements and collision layers
+
+Movement reads use the same five-bit sets for Action tags, dependency edges
+and wake masks. `moving` includes Action and `orthogonal` excludes it. A
+`stationary` test reads the absence of all five bits, so erasure can wake it.
+
+`exhaustive_clear_analysis` lists the objects unconditionally removed by a
+late rule and any blockers. A random group, including its continuations,
+selects one match. A random RHS can put an erased object back. Both cases
+block the affected cleanup proof. The separate `temporary` proof also checks
+initial absence and the ordering of creators and clearers.
+
+`layer_exclusivity_proved` requires one or zero occupants per layer in each
+authored cell and preservation by replacements. For arbitrary-board analysis
+the input must be a legal board. Concrete writes can combine with a random
+draw and place multiple members in the same cell. The analyser records the
+layer's blockers and evidence and withholds dependent counts, static and
+projection claims. Within one tuple a later row may overwrite an earlier
+row’s intermediate write, even when the object never reaches a turn boundary.
+
 ## Setup rule certificates
 
 Rule tags `self_disabling`, `persistent_guard`, `idempotent_effect`, and
 `setup_only` distinguish a local rewrite from a whole-program lifetime claim.
 They are derived independently of fact-family filtering. Each `rule_setup`
-fact has the same four boolean tags; its status refers specifically to
+fact has those four boolean tags and `overlap_write_conflict`. Its status refers specifically to
 `setup_only`. A rejected setup fact can still certify local self-disabling or
 idempotence through those boolean tags.
 
@@ -54,10 +106,12 @@ relocation can reopen a setup opportunity.
 Movement is tracked conservatively by collision layer, since a replacement can
 inherit its predecessor's cardinal movement without an explicit RHS write.
 
-`idempotent_effect` concerns an exhaustive invocation in isolation. Concrete
-assignments that cannot enable new match tuples leave a fixed point; external
-rules and movement resolution are outside that claim. It does not imply group
-idempotence or justify changing group repetition.
+`idempotent_effect` concerns an exhaustive invocation in isolation. The
+proof excludes both new matches and conflicting assignments at overlapping
+cells. A later tuple can undo an earlier assignment, then lose its match.
+The next invocation can redo the original assignment. The
+`overlap_write_conflicts` witnesses give zero-based row and cell offsets.
+External rules, movement resolution and group repetition are outside this claim.
 
 `setup_only` is conditional: a permanent disabling witness, or permanent
 idempotent effects, must combine with eligibility that becomes invariant after
@@ -264,11 +318,11 @@ unlayered objects, etc.). Skipping it meant the analyzer would happily produce
 `status: ok` facts for games the real engine rejects at compile time — vacuous
 claims about a program that can never run.
 
-**Resolution:** the static checker now runs a full-engine validation pass
-(`validateCompileSource` in `src/canonicalize.js`, backed by the runtime's
-`compileValidate`) on a throwaway state, and `analyzeSource` returns
+The Node wrapper and the MIS95 analysis worker share
+`psCompileValidateState` in `src/js/semantic_compile.js`. It validates the
+same source on a throwaway state, and `analyzeSource` returns
 `status: 'compile_error'` whenever it reports errors (`errorCount > 0`).
-`compileValidate` runs every `loadFile` pass that can shape the
+The validator runs every `loadFile` pass that can shape the
 rule/object/win-condition model the analyzer reasons about — `rulesToMask`
 (same-cell "can't overlap", RANDOM-on-LHS, ellipsis pairing/placement,
 unlayered objects), `collapseRules` (the "can never overlap, rule can never

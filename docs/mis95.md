@@ -217,6 +217,17 @@ it has one. *Show negatives* adds false, empty and rejected badges. *Any board*
 (the default) analyses with `arbitraryBoards`, as the solver and the Game source
 flowers do; off, it analyses the source's levels and adds per-level badges.
 
+Turn **Any board** off to inspect a particular map. The first map row shows
+the count bounds, any `quantity.exactly_one` names, blocked rules and fixed
+win clauses. Hover `unmatchable_on_level` for the missing objects and source
+lines. `blocked_variants` means that some compiled variants of a line remain
+possible. `vacuous_all` means an ALL condition holds because there can be no
+matching subject. A fixed false clause can coexist with a winning command.
+
+The worker checks the source through rule lowering before showing proofs.
+The editor can sometimes play a recovered game whose rule errors prevent
+static analysis. Recompile after correcting those errors.
+
 The analysis runs in its own worker (`mis_analysis_worker.js`, bundle
 `mis_analysis_bundle.js`) because a large game takes seconds; a newer request
 terminates a running one. `src/js/static_analysis_badges.js` turns the report

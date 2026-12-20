@@ -47,6 +47,8 @@ right [ alpha | alpha ] -> sfx0
 right [ alpha | marker ] -> [ alpha | marker stationary flag ]
 right [ alpha | flag ] -> [ alpha stationary flag | flag ]
 right [ alpha | no flag ] -> [ alpha | flag ]
+right [ alpha | | no marker ] -> [ alpha stationary marker | no flag | stationary flag ]
+[ alpha ] [ alpha ] -> [ beta ] [ ]
 late [ alpha ] -> [ beta ]
 
 WINCONDITIONS

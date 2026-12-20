@@ -200,6 +200,14 @@ async function main() {
     assert(!native.actionUnnecessary(), 'native reuse cannot bypass required ACTION');
 
     const { cases } = require('../../docs/solver-forensics/2026-12-20-static-analysis-audit.json');
+    vm.runInThisContext(fs.readFileSync(path.join(src, 'js/mis/mis_analysis_bundle.js'), 'utf8'));
+    assert.equal(MISAnalysis.analyze(cases.invalid.source).ok, false, 'no proofs for recovered invalid rules');
+    const authored = MISAnalysis.analyze(cases.impossible.source);
+    assert(authored.ok);
+    assert(authored.lines.flatMap(([, badges]) => badges).some(b => b.t.startsWith('constant_win_truth') && b.t.includes('false')));
+    const arbitrary = MISAnalysis.analyze(cases.impossible.source, { anyBoard: true });
+    assert(arbitrary.ok);
+    assert(!arbitrary.lines.flatMap(([, badges]) => badges).some(b => b.t.startsWith('constant_win_truth')));
     for (const [id, length] of Object.entries({ action: 1, partial: 1, aggregate: 1, players: 1, again: 2 })) {
         const { source } = cases[id];
         const original = load(source);

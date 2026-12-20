@@ -70,6 +70,7 @@ const RUNTIME_CONTRACT_EXPECT_FIELDS = [
     'inertLayerBoundaryChecks',
     'quantityBoundaryChecks',
     'cardinalityBoundaryChecks',
+    'levelInvariantChecks',
     'linearCountInvariantChecks',
     'temporaryBoundaryChecks',
     'neverAppearsBoundaryChecks',

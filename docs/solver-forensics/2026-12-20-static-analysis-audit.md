@@ -2,7 +2,22 @@
 
 20 December 2026 · [Revision 63fe5543](https://github.com/increpare/PuzzleScript-labs/tree/63fe5543b57ea09227f164fb47999133dab6d4cd) · [17 small programs and observed results](2026-12-20-static-analysis-audit.json)
 
-**Follow-up.** The solver fixes after this audit restore the expected BFS lengths for all nine solvable search examples in the JS CLI and both MIS95 backends. The impossible example remains unsolvable. Inferred Action removal is suspended. The [soundness notes](../../src/tests/STATIC_ANALYSIS_SOUNDNESS.md#solver-input-and-state-reductions) describe the new safeguards. The observations below, including the JSON evidence and line numbers, describe the original revision.
+**Follow-up.** The solver fixes after this audit restore the expected BFS lengths for all nine solvable search examples in the JS CLI and both MIS95 backends. The impossible example remains unsolvable. Inferred Action removal is suspended. The [soundness notes](../../src/tests/STATIC_ANALYSIS_SOUNDNESS.md#solver-input-and-state-reductions) describe the new safeguards.
+
+The second pass repaired the movement, overlap, cleanup and layer proofs in findings 6–10. The Node and MIS95 reports now share validation through rule lowering. Reports preserve titles and serialize movement origins as an array.
+
+I measured the [new level labels](../../src/tests/STATIC_ANALYSIS_SOUNDNESS.md#authored-level-invariants) on the same 184 games and 1,346 playable levels. The object counts below exclude background members and game-wide singletons.
+
+| Result after the fixes | Coverage |
+| --- | --- |
+| At least one additional level-specific singleton | 367 levels in 67 games |
+| Positive minimum on every playable start | 424 object/game pairs in 125 games |
+| At least one blocked compiled variant | 581 levels in 85 games |
+| At least one fully blocked rule line | 575 levels in 84 games |
+| A constant win clause | 153 levels in 34 games |
+| An ALL clause with no possible subject | 78 levels in 15 games |
+
+The original observations, JSON evidence, proposed labels and source line numbers below refer to revision `63fe5543`.
 
 **The most important bug was a false “unsolvable” result in MIS95.** With optimization enabled, both the JavaScript and WebAssembly backends lost solutions on the same four small programs. The failures cover three distinct causes. Both backends also returned a three-input solution where one input suffices. Every affected program is deterministic and needs neither undo nor restart. Replaying only the solutions the optimizer finds cannot catch these failures.
 

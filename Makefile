@@ -1447,6 +1447,11 @@ tests_js:
 
 static_analysis_tests:
 	$(NODE) src/tests/ps_static_analysis_node.js
+	$(NODE) src/tests/static_analysis_movement_dependencies_node.js
+	$(NODE) src/tests/static_analysis_overlap_writes_node.js
+	$(NODE) src/tests/static_analysis_random_writes_node.js
+	$(NODE) src/tests/static_analysis_level_invariants_node.js
+	$(NODE) src/tests/static_analysis_badges_node.js
 	$(NODE) src/tests/static_analysis_rulegroup_node.js
 	$(NODE) src/tests/static_analysis_intra_turn_node.js
 	$(NODE) src/tests/static_analysis_dynamic_coverage_node.js

@@ -4,7 +4,7 @@
   "objectTag": [
     {
       "object": "RobotSpawn",
-      "static": true
+      "static": false
     }
   ]
 }

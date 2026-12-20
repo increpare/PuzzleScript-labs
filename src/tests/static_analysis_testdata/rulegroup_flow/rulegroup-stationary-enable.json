@@ -30,37 +30,18 @@
       },
       "interactionEdges": [
         {
-          "from_line": 55,
-          "from_text": "[ stationary alpha ] -> [ alpha markerx ]",
-          "to_line": 55,
-          "to_text": "[ stationary alpha ] -> [ alpha markerx ]",
-          "reasons": ["movement"]
-        },
-        {
-          "from_line": 55,
-          "from_text": "[ stationary alpha ] -> [ alpha markerx ]",
-          "to_line": 56,
-          "to_text": "+ [ right alpha ] -> [ alpha ]",
-          "reasons": ["movement_read_write", "movement_write_conflict"]
-        },
-        {
           "from_line": 56,
           "from_text": "+ [ right alpha ] -> [ alpha ]",
           "to_line": 55,
           "to_text": "[ stationary alpha ] -> [ alpha markerx ]",
-          "reasons": ["movement", "movement_read_write", "movement_write_conflict"]
+          "reasons": ["movement", "movement_read_write"]
         }
       ],
       "rerunMasks": [
         {
           "line": 55,
           "text": "[ stationary alpha ] -> [ alpha markerx ]",
-          "rerun": [
-            {
-              "line": 55,
-              "text": "[ stationary alpha ] -> [ alpha markerx ]"
-            }
-          ]
+          "rerun": []
         },
         {
           "line": 56,

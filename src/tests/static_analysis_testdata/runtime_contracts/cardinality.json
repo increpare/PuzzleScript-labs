@@ -4,7 +4,8 @@
   "inputs": ["LEFT", "RIGHT", "RIGHT", "LEFT"],
   "expectedFinalLevel": "background playerl:0,background:1,background wall:2,\n",
   "expect": {
-    "cardinalityBoundaryChecks": 10,
+    "cardinalityBoundaryChecks": 15,
+    "levelInvariantChecks": 35,
     "quantityBoundaryChecks": 24
   }
 }

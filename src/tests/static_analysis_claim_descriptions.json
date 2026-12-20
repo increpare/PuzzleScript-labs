@@ -111,6 +111,12 @@
                 "specification": "An object has quantity_exactly_one when every playable level (message levels ignored, at least one playable level required) contains exactly one instance of it, and both quantity_never_increases and quantity_never_decreases hold, so no rule application changes the count. Synthetic arbitrary-board analysis never sets this claim."
               },
               {
+                "name": "quantity_at_least_one",
+                "type": "boolean",
+                "description": "At least one instance persists on every playable level.",
+                "specification": "Every playable start contains the object and its count never decreases. Requires at least one playable level and excludes arbitrary boards."
+              },
+              {
                 "name": "quantity_at_most_one",
                 "type": "boolean",
                 "description": "At most one of this object is on the board in every playable level, at every point of play.",
@@ -156,6 +162,12 @@
                 "type": "boolean",
                 "description": "Exactly one property member is on the board in every playable level, at every point of play.",
                 "specification": "A property has quantity_exactly_one when, in every playable level, its member object counts sum to exactly one, and both property quantity claims hold. Synthetic arbitrary-board analysis never sets this claim."
+              },
+              {
+                "name": "quantity_at_least_one",
+                "type": "boolean",
+                "description": "At least one member persists on every playable level.",
+                "specification": "The initial sum of member counts is positive on every playable level and cannot decrease. Requires at least one playable level and excludes arbitrary boards."
               },
               {
                 "name": "quantity_at_most_one",
@@ -293,7 +305,19 @@
                     "name": "idempotent_effect",
                     "type": "boolean",
                     "description": "An exhaustive deterministic invocation reaches this rule's fixed point without outside interference.",
-                    "specification": "Proved for fixed-width, single-row concrete-object replacements with no commands, random group selection, rigid group behavior, LHS movement gates or positive RHS movement, when replacements cannot enable other match tuples. Repeating the invocation immediately cannot change board objects or movement. Inferred or explicit RHS stationary assignments are permitted. Other rules, input and movement resolution can still make the rule useful later; this tag does not permit changing group scheduling. false means unproved."
+                    "specification": "Requires fixed-width, single-row concrete-object replacements with no commands, random group selection, rigid group behavior, LHS movement gates or positive RHS movement. Replacements cannot enable other match tuples or have conflicting writes at overlapping cells. Inferred or explicit RHS stationary assignments are permitted. Other rules, input and movement resolution can still make the rule useful later. This tag does not permit changing group scheduling."
+                  },
+                  {
+                    "name": "overlap_write_conflict",
+                    "type": "boolean",
+                    "description": "One replacement can set an object bit that another clears at an overlapping cell.",
+                    "specification": "Reports potential conflicts between fixed cell assignments. The setup analysis records the object and zero-based row and cell offsets. Unsupported patterns require separate checks before certifying idempotence."
+                  },
+                  {
+                    "name": "exhaustive_clear",
+                    "type": "boolean",
+                    "description": "A late rule unconditionally removes every instance of a matched object.",
+                    "specification": "The group must execute exhaustively and every possible replacement must omit the object. Random group selection and a random choice that can recreate the object defeat this proof. A later rule might still recreate it."
                   },
                   {
                     "name": "setup_only",
@@ -1685,8 +1709,14 @@
             {
               "name": "cardinalityBoundaryChecks",
               "type": "integer",
-              "description": "Number of exactly-one / at-most-one checks performed at stable playable boards.",
+              "description": "Number of global cardinality checks on stable playable boards.",
               "specification": "Copied from result.cardinalityBoundaryChecks."
+            },
+            {
+              "name": "levelInvariantChecks",
+              "type": "integer",
+              "description": "Number of authored level count bounds and constant win clause checks on stable playable boards.",
+              "specification": "Copied from result.levelInvariantChecks."
             },
             {
               "name": "linearCountInvariantChecks",

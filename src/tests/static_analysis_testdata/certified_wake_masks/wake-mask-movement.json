@@ -23,7 +23,7 @@
         "object_wake": ["Crate", "Player"],
         "object_set": [],
         "object_clear": [],
-        "movement_wake": ["Crate:moving", "Crate:up", "Player:stationary"],
+        "movement_wake": ["Crate:moving", "Crate:orthogonal", "Crate:up", "Crate:vertical", "Crate:vertical_par", "Crate:vertical_perp", "Player:stationary"],
         "movement_set": ["Crate:up"],
         "movement_clear": ["Crate:action", "Crate:down", "Crate:left", "Crate:right", "Crate:stationary", "Player:stationary", "Player:up"]
       },
@@ -66,7 +66,7 @@
         "object_wake": ["Crate", "Player"],
         "object_set": [],
         "object_clear": [],
-        "movement_wake": ["Crate:down", "Crate:moving", "Player:stationary"],
+        "movement_wake": ["Crate:down", "Crate:moving", "Crate:orthogonal", "Crate:vertical", "Crate:vertical_par", "Crate:vertical_perp", "Player:stationary"],
         "movement_set": ["Crate:down"],
         "movement_clear": ["Crate:action", "Crate:left", "Crate:right", "Crate:stationary", "Crate:up", "Player:down", "Player:stationary"]
       },
@@ -109,7 +109,7 @@
         "object_wake": ["Crate", "Player"],
         "object_set": [],
         "object_clear": [],
-        "movement_wake": ["Crate:left", "Crate:moving", "Player:stationary"],
+        "movement_wake": ["Crate:horizontal", "Crate:horizontal_par", "Crate:horizontal_perp", "Crate:left", "Crate:moving", "Crate:orthogonal", "Player:stationary"],
         "movement_set": ["Crate:left"],
         "movement_clear": ["Crate:action", "Crate:down", "Crate:right", "Crate:stationary", "Crate:up", "Player:left", "Player:stationary"]
       },
@@ -152,7 +152,7 @@
         "object_wake": ["Crate", "Player"],
         "object_set": [],
         "object_clear": [],
-        "movement_wake": ["Crate:moving", "Crate:right", "Player:stationary"],
+        "movement_wake": ["Crate:horizontal", "Crate:horizontal_par", "Crate:horizontal_perp", "Crate:moving", "Crate:orthogonal", "Crate:right", "Player:stationary"],
         "movement_set": ["Crate:right"],
         "movement_clear": ["Crate:action", "Crate:down", "Crate:left", "Crate:stationary", "Crate:up", "Player:right", "Player:stationary"]
       },
@@ -238,7 +238,7 @@
         "object_wake": ["Player"],
         "object_set": [],
         "object_clear": [],
-        "movement_wake": ["Player:down", "Player:left", "Player:moving", "Player:randomdir", "Player:right", "Player:up"],
+        "movement_wake": ["Player:down", "Player:horizontal", "Player:horizontal_par", "Player:horizontal_perp", "Player:left", "Player:moving", "Player:orthogonal", "Player:randomdir", "Player:right", "Player:up", "Player:vertical", "Player:vertical_par", "Player:vertical_perp"],
         "movement_set": ["Player:down", "Player:left", "Player:right", "Player:up"],
         "movement_clear": ["Player:orthogonal"]
       },
@@ -281,7 +281,7 @@
         "object_wake": ["Player"],
         "object_set": [],
         "object_clear": [],
-        "movement_wake": ["Player:down", "Player:left", "Player:moving", "Player:randomdir", "Player:right", "Player:up"],
+        "movement_wake": ["Player:down", "Player:horizontal", "Player:horizontal_par", "Player:horizontal_perp", "Player:left", "Player:moving", "Player:orthogonal", "Player:randomdir", "Player:right", "Player:up", "Player:vertical", "Player:vertical_par", "Player:vertical_perp"],
         "movement_set": ["Player:down", "Player:left", "Player:right", "Player:up"],
         "movement_clear": ["Player:action", "Player:down", "Player:left", "Player:right", "Player:stationary", "Player:up"]
       },

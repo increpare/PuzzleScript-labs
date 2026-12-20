@@ -72,6 +72,8 @@ function run() {
             'self_disabling',
             'persistent_guard',
             'idempotent_effect',
+            'overlap_write_conflict',
+            'exhaustive_clear',
             'setup_only',
             'cosmetic',
         ]);

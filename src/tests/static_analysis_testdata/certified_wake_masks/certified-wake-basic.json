@@ -21,7 +21,7 @@
       "writes": {
         "object_set": [],
         "object_clear": [],
-        "movement_wake": ["Player:moving", "Player:up"],
+        "movement_wake": ["Player:moving", "Player:orthogonal", "Player:up", "Player:vertical", "Player:vertical_par", "Player:vertical_perp"],
         "movement_set": ["Player:up"],
         "movement_clear": ["Player:action", "Player:down", "Player:left", "Player:right", "Player:stationary"]
       },
@@ -93,9 +93,9 @@
       "writes": {
         "object_set": ["Marker"],
         "object_clear": [],
-        "movement_wake": ["Crate:stationary", "Marker:stationary"],
+        "movement_wake": ["Marker:stationary"],
         "movement_set": [],
-        "movement_clear": ["Crate:stationary", "Marker:stationary"]
+        "movement_clear": ["Marker:stationary"]
       },
       "masks": {
         "read_objects_present": [8],

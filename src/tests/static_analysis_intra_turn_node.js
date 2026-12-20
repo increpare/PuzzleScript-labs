@@ -43,6 +43,11 @@ function rejects(rules, board, mutate, certificate, action = () => state.rules[0
         `oracle must independently reject a false ${certificate} certificate`);
 }
 
+test('detects a false blocked variant on the current level', () => {
+    rejects('[ alpha ] -> [ beta ]', 'a', report => {
+        report.ps_tagged.levels[0].tags.unmatchable_on_level = [firstRule(report).id];
+    }, 'level.unmatchable_on_level');
+});
 test('detects false no-invalidation and no-enabling claims at overlapping tuples', () => {
     rejects('right [ alpha | alpha ] -> [ beta | beta ]', 'aaa', report => {
         firstRule(report).tags.may_invalidate_other_matches = false;

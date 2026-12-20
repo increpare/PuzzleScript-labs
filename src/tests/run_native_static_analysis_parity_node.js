@@ -126,9 +126,14 @@ for (const [game, entry] of Object.entries(manifest.games)) {
         });
     }
 
-    if (useNativeAnalysis && game.startsWith('solver_hash_projection/')) {
-        const expectedProjection = normalizedSolverHashProjection(entry);
-        const actualProjection = normalizedSolverHashProjection(nativeEntry);
+    if (!useNativeAnalysis) continue;
+    const expectedProjection = normalizedSolverHashProjection(entry);
+    const actualProjection = normalizedSolverHashProjection(nativeEntry);
+    if (!expectedProjection.scope || !actualProjection.scope) {
+        failures.push({ game, reason: 'missing solver_hash_projection' });
+        continue;
+    }
+    if (game.startsWith('solver_hash_projection/')) {
         try {
             assert.deepStrictEqual(actualProjection, expectedProjection);
         } catch (error) {
@@ -139,6 +144,26 @@ for (const [game, entry] of Object.entries(manifest.games)) {
                 actual: actualProjection,
             });
         }
+        continue;
+    }
+
+    // Outside dedicated fixtures the native proof may be more conservative.
+    // The solver omits cosmetic and transient objects from the hash unless
+    // any blocker disables projection.
+    if (actualProjection.blockers.length) continue;
+    const allowed = new Set(expectedProjection.blockers.length ? [] : [
+        ...expectedProjection.projected_objects, ...expectedProjection.transient_objects,
+    ]);
+    const extra = [
+        ...actualProjection.projected_objects, ...actualProjection.transient_objects,
+    ].filter(name => !allowed.has(name));
+    if (extra.length) {
+        failures.push({
+            game,
+            reason: 'native hash projection excludes additional objects',
+            native_only: extra,
+            js_blockers: expectedProjection.blockers,
+        });
     }
 }
 

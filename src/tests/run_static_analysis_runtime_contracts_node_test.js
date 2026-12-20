@@ -1024,9 +1024,27 @@ assert.strictEqual(
     const contract = staticContractForSource(source, 'cardinality');
     assert.deepStrictEqual(
         contract.cardinalityContracts.map(item => `${item.kind}:${item.name}:${item.exactlyOne}`).sort(),
-        ['object:Wall:true', 'property:Player:true'],
-        'cardinality contracts should cover the Player property and the lone Wall'
+        ['object:Background:false', 'object:Wall:true', 'property:Player:true'],
+        'cardinality covers the positive background count, the Player property and the lone Wall'
     );
+    const falseMinimum = Object.assign({}, contract, {
+        cardinalityContracts: [{ kind: 'object', name: 'PlayerR', objects: ['PlayerR'], atLeastOne: true, atMostOne: false }],
+    });
+    assert.throws(
+        () => runSimulationWithStaticChecks('false minimum', data, { staticContract: falseMinimum }),
+        error => runtimeFailureClaims(error.message)[0] === 'object.quantity.at_least_one'
+    );
+    for (const [claim, mutate] of [
+        ['min_count', v => { v.quantity.find(q => q.name === 'Wall').min_count = 2; }],
+        ['max_count', v => { v.quantity.find(q => q.name === 'Wall').max_count = 0; }],
+        ['constant_win_truth', v => { v.constant_win_truth[0].value = true; }],
+        ['vacuous_all', v => { v.constant_win_truth[0].vacuous_all = true; }],
+    ]) {
+        const altered = staticContractForSource(source, 'bad level facts');
+        mutate(altered.staticAnalysisReport.facts.level_invariants[0].value);
+        assert.throws(() => runSimulationWithStaticChecks('bad level facts', data, { staticContract: altered }),
+            new RegExp('level invariant violated: ' + claim));
+    }
     const falseCardinality = Object.assign({}, contract, {
         cardinalityContracts: [{ kind: 'property', name: 'PlayerOrWall', objects: ['PlayerL', 'PlayerR', 'Wall'], exactlyOne: false }],
     });

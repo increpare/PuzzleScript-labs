@@ -10,12 +10,16 @@ function register(ids, status, checker, note = '', certifyingValue = true) {
 register('object.static', 'runtime', 'objectBoundaryChecks');
 register('layer.static', 'runtime', 'staticLayerBoundaryChecks');
 register('layer.inert', 'runtime', 'inertLayerBoundaryChecks');
+register('layer.layer_exclusivity_proved', 'partial', 'intra', 'Checks multi-member layers after mapped cell replacements.');
 register('object.quantity.never_increases object.quantity.never_decreases', 'runtime', 'quantityBoundaryChecks');
 register('property.quantity.never_increases property.quantity.never_decreases', 'runtime', 'quantityBoundaryChecks');
-register('object.quantity.exactly_zero object.quantity.exactly_one object.quantity.at_most_one property.quantity.exactly_zero property.quantity.exactly_one property.quantity.at_most_one', 'runtime', 'cardinalityBoundaryChecks');
+register('object.quantity.exactly_zero object.quantity.exactly_one object.quantity.at_most_one object.quantity.at_least_one property.quantity.exactly_zero property.quantity.exactly_one property.quantity.at_most_one property.quantity.at_least_one', 'runtime', 'cardinalityBoundaryChecks');
 register('object.temporary', 'runtime', 'temporaryBoundaryChecks');
 register('level.unreachable_objects', 'runtime', 'perLevelObjectUniverseChecks');
 register('level.reachable_objects', 'descriptive', null, 'Over-approximation; unreachable complement is checked.');
+register('level.quantity.exactly_one level.constant_win_truth.always_true level.constant_win_truth.always_false level.vacuous_all', 'runtime', 'levelInvariantChecks', 'Authored boards at stable boundaries. Check count includes all level bounds and constant clauses.');
+register('level.unmatchable_on_level', 'partial', 'intra', 'Checks for actual matches at mapped runtime rule invocations.');
+register('fact.level_invariants', 'partial', 'levelInvariantChecks', 'Stable count bounds and constant clauses. Blocked rules have a separate invocation check.');
 register('object.may_be_created object.may_be_destroyed', 'runtime', 'intra', 'Cell-local rule replacements before movement resolution.', false);
 register('object.cosmetic', 'partial', 'cosmeticProjectionChecks', 'Forward, deterministic solver projection only.');
 register('rule.cosmetic', 'partial', 'cosmeticRuleProjectionChecks', 'Forward, deterministic solver suppression only.');
@@ -25,6 +29,8 @@ register('game.has_random', 'partial', 'noRandomReplayChecks', 'Alternate-seed r
 register('game.has_autonomous_tick_rules', 'runtime', 'tickNoopBoundaryChecks', '', false);
 register('rule.may_invalidate_other_matches rule.may_enable_other_matches', 'runtime', 'intra', 'Other tuples only; bounded tuple enumeration.', false);
 register('rule.self_disabling rule.idempotent_effect', 'runtime', 'intra', 'Isolated replacement/invocation; bounded tuple enumeration.');
+register('rule.overlap_write_conflict', 'descriptive', null, 'Potential incompatible assignments in overlapping replacements.');
+register('rule.exhaustive_clear', 'partial', 'intra', 'Scans for survivors immediately after a mapped cleanup invocation.');
 register('rule.persistent_guard rule.setup_only', 'partial', 'intra', 'Committed forward boundaries between restorations; rigid games excluded.');
 register('group.split_candidate group.single_pass_safe group.group_skip_mask', 'runtime', 'intra', 'Actual group-entry states before movement resolution; bounded probes.');
 register('object.present_in_all_levels object.present_in_some_levels object.present_in_no_levels', 'descriptive', null, 'Authored-level inventory.');
@@ -99,7 +105,7 @@ function addRuntimeCoverage(inventory, result) {
     return inventory;
 }
 function runtimeFailureClaims(message) {
-    const cardinality = message.match(/claim:\s*((?:object|property)\.quantity\.(?:exactly_zero|exactly_one|at_most_one))/);
+    const cardinality = message.match(/claim:\s*((?:object|property)\.quantity\.(?:exactly_zero|exactly_one|at_most_one|at_least_one))/);
     if (/cardinality claim violated/.test(message) && cardinality) return [cardinality[1]];
     const quantity = message.match(/claim:\s*(quantity\.(?:never_increases|never_decreases))/);
     if (/property quantity monotonicity claim violated/.test(message) && quantity) return [`property.${quantity[1]}`];
@@ -107,6 +113,7 @@ function runtimeFailureClaims(message) {
         return ['fact.count_layer_invariants', `object.${quantity[1]}`];
     }
     const patterns = [
+        [/level invariant violated/, ['fact.level_invariants']],
         [/static object occupancy changed/, ['object.static', 'fact.count_layer_invariants']],
         [/static layer occupancy changed/, ['layer.static', 'fact.count_layer_invariants']],
         [/inert layer occupancy changed/, ['layer.inert']],

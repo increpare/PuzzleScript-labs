@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { analyzeFile, discoverInputFiles } = require('./ps_static_analysis');
+const { levelInvariantBadges } = require('../js/static_analysis_badges');
 
 const DEFAULT_OUT = 'build/static-analysis-explorer/index.html';
 const PARTITION_CLASSES = ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
@@ -483,6 +484,7 @@ function summarizeObjectRows(report, mergeableGroups) {
         row.inspector = inspectorPayload(`Object ${object.name}`, [
             factItem('layer', row.layer),
             factItem('quantity', row.quantity),
+            factItem('at least one in every level', yesNo(object.tags?.quantity?.at_least_one)),
             factItem('static', yesNo(row.static)),
             factItem('temporary', yesNo(row.temporary)),
             factItem('cosmetic', yesNo(row.cosmetic)),
@@ -509,6 +511,8 @@ function summarizeLayerRows(report) {
             factItem('object count', row.object_count),
             factItem('static', yesNo(row.static)),
             factItem('inert', yesNo(row.inert)),
+            factItem('exclusive occupancy proved', yesNo(layer.tags?.layer_exclusivity_proved)),
+            factItem('exclusivity blockers', layer.exclusivity_analysis?.blockers.join(', ')),
         ]);
         return row;
     });
@@ -540,6 +544,9 @@ function summarizeRuleRows(report) {
             factItem('self disabling', yesNo(row.self_disabling)),
             factItem('persistent guard', yesNo(row.persistent_guard)),
             factItem('idempotent effect', yesNo(row.idempotent_effect)),
+            factItem('overlap write conflict', yesNo(entry.rule.tags?.overlap_write_conflict)),
+            factItem('exhaustively cleared objects', entry.rule.exhaustive_clear_analysis?.objects.join(', ')),
+            factItem('cleanup blockers', entry.rule.exhaustive_clear_analysis?.blockers.join(', ')),
             factItem('setup only', yesNo(row.setup_only)),
             factItem('setup retirement', entry.rule.setup_analysis && entry.rule.setup_analysis.retirement),
             factItem('setup dependencies', entry.rule.setup_analysis && entry.rule.setup_analysis.setup_dependencies.join(', ')),
@@ -619,6 +626,9 @@ function summarizeSourceLines(report) {
     const ruleCounts = new Map();
     const ruleSummaries = new Map();
     const winconditionCounts = new Map();
+    const levelClaims = new Map(facts(report, 'level_invariants')
+        .filter(f => f.status === 'proved' && Number.isInteger(f.value?.source_line))
+        .map(f => [f.value.source_line, f.value]));
     for (const entry of allRules(report)) {
         if (Number.isFinite(entry.rule.source_line)) {
             ruleCounts.set(entry.rule.source_line, (ruleCounts.get(entry.rule.source_line) || 0) + 1);
@@ -653,6 +663,9 @@ function summarizeSourceLines(report) {
         const winconditionCount = winconditionCounts.get(line) || 0;
         const annotations = [
             ...groupAnnotations,
+            ...(levelClaims.has(line) ? levelInvariantBadges(levelClaims.get(line)).map(badge => ({
+                kind: 'level', label: badge.t, title: badge.d,
+            })) : []),
             ...(winconditionCount ? [{
                 kind: 'wincondition',
                 label: `${winconditionCount} wincondition${winconditionCount === 1 ? '' : 's'}`,

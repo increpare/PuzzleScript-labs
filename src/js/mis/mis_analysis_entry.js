@@ -12,6 +12,12 @@ function analyze(source, options = {}) {
     if (semantic.errorCount || !semantic.state || semantic.state.invalid) {
         return { ok: false, error: 'The game source has compile errors.' };
     }
+    // The editor can play recovered source. Publish proofs only if this
+    // exact revision also passes the same lowering checks as the Node report.
+    const validated = psCompileValidateState(source, true);
+    if (validated.errorCount || !validated.state || validated.state.invalid) {
+        return { ok: false, error: 'The game source has compile errors.' };
+    }
     const state = semantic.state;
     const report = analyzeCompiledState(state, { arbitraryBoards: options.anyBoard === true });
     const badges = buildBadges(report, {

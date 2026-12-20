@@ -5,7 +5,6 @@ const { tagSetupRules, deriveRuleSetupFacts } = require('./static_analysis_setup
 const SCHEMA = 'ps-static-analysis-v1';
 const INERT_COMMANDS = new Set(['message', 'sfx0', 'sfx1', 'sfx2', 'sfx3', 'sfx4', 'sfx5', 'sfx6', 'sfx7', 'sfx8', 'sfx9', 'sfx10']);
 const SEMANTIC_COMMANDS = new Set(['cancel', 'again', 'restart', 'win', 'checkpoint']);
-const DIRECTIONAL_MOVEMENTS = new Set(['up', 'down', 'left', 'right', 'moving', 'randomdir']);
 const CARDINAL_MOVEMENTS = ['up', 'down', 'left', 'right'];
 const MOVEMENT_BIT_MASKS = {
     up: 0x01,
@@ -25,18 +24,34 @@ const MOVEMENT_AGGREGATE_BIT_MASKS = {
     orthogonal: MOVEMENT_BIT_MASKS.up | MOVEMENT_BIT_MASKS.down | MOVEMENT_BIT_MASKS.left | MOVEMENT_BIT_MASKS.right,
     randomdir: MOVEMENT_BIT_MASKS.up | MOVEMENT_BIT_MASKS.down | MOVEMENT_BIT_MASKS.left | MOVEMENT_BIT_MASKS.right,
 };
-const STATIC_INVALIDATING_MOVEMENT_AGGREGATES = new Set([
-    'horizontal',
-    'vertical',
-    'orthogonal',
-    'horizontal_par',
-    'vertical_par',
-    'horizontal_perp',
-    'vertical_perp',
-    'parallel',
-    'perpendicular',
-]);
 const POSITIVE_MOVEMENT_STATES = CARDINAL_MOVEMENTS.concat(['action']);
+const MOVEMENT_PREDICATES = POSITIVE_MOVEMENT_STATES.concat(
+    Object.keys(MOVEMENT_AGGREGATE_BIT_MASKS).filter(name => name !== 'randomdir'), 'stationary');
+
+// A movement predicate accepts any one of these five bits. Stationary
+// accepts only zero, while a bare object has no movement predicate at all.
+function movementBitsForName(movementName) {
+    if (movementName === null || movementName === 'stationary') return 0;
+    if (Object.prototype.hasOwnProperty.call(MOVEMENT_BIT_MASKS, movementName)) {
+        return MOVEMENT_BIT_MASKS[movementName];
+    }
+    if (Object.prototype.hasOwnProperty.call(MOVEMENT_AGGREGATE_BIT_MASKS, movementName)) {
+        return MOVEMENT_AGGREGATE_BIT_MASKS[movementName];
+    }
+    return MOVEMENT_AGGREGATE_BIT_MASKS.moving;
+}
+
+function concreteMovements(movementName) {
+    const bits = movementBitsForName(movementName);
+    return POSITIVE_MOVEMENT_STATES.filter(name => (bits & MOVEMENT_BIT_MASKS[name]) !== 0);
+}
+
+function movementMayMatch(assignment, predicate) {
+    const assigned = movementBitsForName(assignment);
+    const accepted = movementBitsForName(predicate);
+    return accepted === 0 ? assigned === 0 : (assigned & accepted) !== 0;
+}
+
 const numericNameCollator = new Intl.Collator(undefined, { numeric: true });
 
 function compareNumericNames(left, right) {
@@ -129,6 +144,7 @@ function buildCollisionLayers(state) {
             id,
             objects: canonicalObjects.map(name => displayName(state, name)),
             canonical_objects: canonicalObjects,
+            exclusivity_analysis: { blockers: [], evidence: [] },
             tags: {},
         };
     });
@@ -161,21 +177,28 @@ function buildWinconditions(state) {
     });
 }
 
-function buildLevels(state) {
+function buildLevels(state, collisionLayers) {
     return Array.from(state.levels, (level, index) => {
         if (level.message !== undefined) {
             return { index, kind: 'message', objects_present: [], layers_present: [], tags: {} };
         }
         const objects = new Set();
         const layers = new Set();
-        const objectCounts = {};
+        const objectCounts = Object.create(null);
+        const cellLayers = new Set();
         for (let cellIndex = 0; cellIndex < level.n_tiles; cellIndex++) {
             const cell = level.getCell(cellIndex);
+            cellLayers.clear();
             for (const name of objectInternalNamesFromMask(state, cell)) {
                 const shownName = displayName(state, name);
                 objects.add(shownName);
                 objectCounts[shownName] = (objectCounts[shownName] || 0) + 1;
-                layers.add(state.objects[name].layer);
+                const layer = state.objects[name].layer;
+                layers.add(layer);
+                if (cellLayers.has(layer)) {
+                    recordLayerConflict(collisionLayers[layer], 'initial_same_layer_occupancy', `level_${index}`);
+                }
+                cellLayers.add(layer);
             }
         }
         return {
@@ -270,7 +293,7 @@ function flattenTerms(side) {
 }
 
 function termHasInputMovementRequirement(term) {
-    return term.movement !== null && term.movement !== 'stationary';
+    return movementBitsForName(term.movement) !== 0;
 }
 
 function ruleHasEmptyLhs(rule) {
@@ -331,14 +354,15 @@ function structuredMovementSignature(side) {
     ));
 }
 
-function tagRule(rule) {
+function tagRule(rule, mayClearStackedSibling = false) {
     rule.summary = summarizeRule(rule);
     const commandNames = rule.commands.map(command => command[0]);
     const hasOnlyInertCommands = commandNames.length > 0
         && commandNames.every(command => INERT_COMMANDS.has(command));
     const hasReplacement = rule.rhs.length > 0;
     const objectMutating = hasReplacement
-        && (structuredObjectSignature(rule.lhs) !== structuredObjectSignature(rule.rhs)
+        && (mayClearStackedSibling
+        || structuredObjectSignature(rule.lhs) !== structuredObjectSignature(rule.rhs)
         || rule.summary.rhs_absent.length > 0
         || rule.summary.rhs_random_objects.length > 0);
     const writesMovement = hasReplacement
@@ -350,7 +374,8 @@ function tagRule(rule) {
     rule.tags.object_mutating = objectMutating;
     rule.tags.writes_movement = writesMovement;
     rule.tags.movement_only = writesMovement && !objectMutating && !hasSemanticCommand;
-    rule.tags.reads_action = rule.summary.lhs_movement.some(term => term.movement === 'action');
+    rule.tags.reads_action = rule.summary.lhs_movement.some(term =>
+        (movementBitsForName(term.movement) & MOVEMENT_BIT_MASKS.action) !== 0);
     rule.tags.has_again = rule.summary.semantic_commands.includes('again');
     rule.tags.force_always_run = ruleHasEmptyLhs(rule);
     // These describe distinct match locations of this rule, not the predicate
@@ -482,6 +507,13 @@ function metadataHas(metadata, key) {
     return Object.prototype.hasOwnProperty.call(metadata || {}, key);
 }
 
+function metadataValue(metadata, key) {
+    if (!Array.isArray(metadata)) return metadata && metadata[key];
+    for (let index = 0; index < metadata.length; index += 2) {
+        if (metadata[index] === key) return metadata[index + 1];
+    }
+}
+
 function tagGame(psTagged, metadata = {}) {
     const rules = allRuleEntries(psTagged).map(entry => entry.rule);
     psTagged.game.tags.has_action_input = !metadataHas(metadata, 'noaction');
@@ -550,18 +582,82 @@ function computeObjectsOriginatingMovement(psTagged) {
     return movers;
 }
 
+function recordLayerConflict(layer, blocker, evidence) {
+    const analysis = layer.exclusivity_analysis;
+    if (!analysis.blockers.includes(blocker)) analysis.blockers.push(blocker);
+    if (!analysis.evidence.includes(evidence)) analysis.evidence.push(evidence);
+}
+
+// One choice from a property or the pooled random mask is safe in isolation.
+// The engine ORs that draw with every concrete write after clearing the layer.
+function checkCellLayerWrites(psTagged, layers, rule, lhs, rhs) {
+    const terms = rhs.filter(term => term.kind === 'present' || term.kind === 'random_object');
+    for (let i = 0; i < terms.length; i++) {
+        for (let j = i + 1; j < terms.length; j++) {
+            const left = terms[i];
+            const right = terms[j];
+            if (left.kind === 'random_object' && right.kind === 'random_object') continue;
+            const random = left.kind === 'random_object' || right.kind === 'random_object';
+            const required = name => lhs.some(term => term.kind === 'present' && termIsConcreteObject(term, name));
+            for (const name of termObjects(left)) {
+                const layer = layers.get(name);
+                for (const other of termObjects(right)) {
+                    if (name === other || layers.get(other) !== layer) continue;
+                    // Property expansion can retain impossible variants which
+                    // already require both bits. They cannot create a stack.
+                    if (required(name) && required(other)) continue;
+                    const blocker = random ? 'random_same_layer_write' : 'possible_same_layer_writes';
+                    recordLayerConflict(psTagged.collision_layers[layer], blocker, rule.id);
+                }
+            }
+        }
+    }
+}
+
+function tagLayerExclusivity(psTagged) {
+    const layers = new Map(psTagged.objects.map(object => [object.name, object.layer]));
+    for (const { rule } of allRuleEntries(psTagged)) {
+        for (const [rowIndex, row] of rule.rhs.entries()) {
+            for (const [cellIndex, cell] of row.entries()) {
+                if (cell.length < 2) continue;
+                checkCellLayerWrites(psTagged, layers, rule, rule.lhs[rowIndex][cellIndex], cell);
+            }
+        }
+    }
+    for (const layer of psTagged.collision_layers) {
+        layer.tags.layer_exclusivity_proved = layer.exclusivity_analysis.blockers.length === 0;
+    }
+    // Even [ C ] -> [ C ] clears other bits on C's layer. Revisit identity
+    // replacements before classifying groups and autonomous ticks.
+    if (psTagged.collision_layers.some(layer => !layer.tags.layer_exclusivity_proved)) {
+        for (const { group, rule } of allRuleEntries(psTagged)) {
+            if (rule.tags.object_mutating || !rule.rhs.length) continue;
+            if (rule.summary.lhs_present.some(term =>
+                termObjects(term).some(name => !layerExclusive(psTagged, layers.get(name))))) {
+                tagRule(rule, true);
+                tagGroup(group);
+            }
+        }
+    }
+}
+
+function layerExclusive(psTagged, layer) {
+    return psTagged.collision_layers[layer]?.tags.layer_exclusivity_proved === true;
+}
+
 function buildPsTagged(state, options = {}) {
+    const collisionLayers = buildCollisionLayers(state);
     const psTagged = {
         game: {
-            title: state.metadata && state.metadata.title,
+            title: metadataValue(state.metadata, 'title'),
             source_path: options.sourcePath || '<memory>',
             tags: {},
         },
         objects: buildObjects(state),
         properties: buildProperties(state),
-        collision_layers: buildCollisionLayers(state),
+        collision_layers: collisionLayers,
         winconditions: buildWinconditions(state),
-        levels: options.arbitraryBoards ? [] : buildLevels(state),
+        levels: options.arbitraryBoards ? [] : buildLevels(state, collisionLayers),
         rule_sections: buildRuleSections(state),
     };
     // This is an abstract object-presence universe, not a physical board: every
@@ -577,12 +673,14 @@ function buildPsTagged(state, options = {}) {
         }];
     }
     tagObjectLevelPresence(psTagged);
-    tagGame(psTagged, state.metadata || {});
     normalizeTermRefs(psTagged);
+    tagLayerExclusivity(psTagged);
+    tagGame(psTagged, state.metadata || {});
     psTagged.objects_originating_movement = computeObjectsOriginatingMovement(psTagged);
     tagRuleObjectTags(psTagged);
+    tagExhaustiveClears(psTagged);
     tagRuleMatchInteractions(psTagged);
-    tagSetupRules(psTagged);
+    tagSetupRules(psTagged, rule => ruleOverlapWriteConflicts(psTagged, rule));
     tagInertCollisionLayers(psTagged);
     tagCosmeticRules(psTagged);
     tagCosmeticObjects(psTagged);
@@ -594,6 +692,7 @@ function emptyFacts() {
         mergeability: [],
         movement_action: [],
         per_level_object_universe: [],
+        level_invariants: [],
         linear_count_invariants: [],
         mechanic_profile: [],
         solver_hash_projection: [],
@@ -806,6 +905,7 @@ function deriveMergeabilityFacts(psTagged) {
                 const objects = [layer.objects[left], layer.objects[right]].sort();
                 const pairKey = mergePairKey(objects[0], objects[1]);
                 const blockers = [];
+                if (!layer.tags.layer_exclusivity_proved) blockers.push('layer_exclusivity_unproved');
                 if (indexes.directReadBlockers.has(pairKey)) blockers.push('individual_lhs_read');
                 if (indexes.winRoleSignature.get(objects[0]) !== indexes.winRoleSignature.get(objects[1])) {
                     blockers.push('different_win_roles');
@@ -855,22 +955,16 @@ function movementRequirementsFromTerms(psTagged, terms) {
 function movementEffectsFromTerms(psTagged, terms) {
     const movements = [];
     for (const term of terms) {
-        if (term.kind !== 'present'
-            || term.movement === null
-            || term.movement === 'stationary') {
-            continue;
+        if (term.kind !== 'present' || !termHasInputMovementRequirement(term)) continue;
+        const effects = concreteMovements(term.movement);
+        // Keep the summary label for the published diagnostics. Reachability
+        // below uses the concrete alternatives, never this synthetic alias.
+        if (movementBitsForName(term.movement) & MOVEMENT_AGGREGATE_BIT_MASKS.orthogonal) {
+            effects.push('moving');
         }
         for (const objectName of term.expanded_objects || []) {
             if (layerForObject(psTagged, objectName) === null) continue;
-            if (term.movement === 'randomdir') {
-                for (const movement of CARDINAL_MOVEMENTS) movements.push(`${objectName}:${movement}`);
-                movements.push(`${objectName}:moving`);
-            } else if (CARDINAL_MOVEMENTS.includes(term.movement)) {
-                movements.push(`${objectName}:${term.movement}`);
-                movements.push(`${objectName}:moving`);
-            } else {
-                movements.push(`${objectName}:${term.movement}`);
-            }
+            for (const movement of effects) movements.push(`${objectName}:${movement}`);
         }
     }
     return movements;
@@ -882,10 +976,7 @@ function movementKeyMovementName(key) {
 
 function movementKeyInvalidatesStatic(key) {
     const movement = movementKeyMovementName(key);
-    return CARDINAL_MOVEMENTS.includes(movement)
-        || movement === 'moving'
-        || movement === 'randomdir'
-        || STATIC_INVALIDATING_MOVEMENT_AGGREGATES.has(movement);
+    return (movementBitsForName(movement) & MOVEMENT_AGGREGATE_BIT_MASKS.orthogonal) !== 0;
 }
 
 function playerDirectionalMovementSeeds(psTagged) {
@@ -948,10 +1039,19 @@ function ruleProjectsToCosmeticMutationOnly(psTagged, rule) {
 
 function transientBoundaryStatusForObject(psTagged, objectName) {
     const creators = creatorsForObject(psTagged, objectName);
-    const clearers = lateClearersForObject(psTagged, objectName);
+    const cleanupRules = rulesInSection(psTagged, 'late').filter(({ rule }) =>
+        rule.tags.objects_erased.includes(objectName) && ruleHasPositiveLhsObject(rule, objectName));
+    const clearers = cleanupRules.filter(({ rule }) => rule.exhaustive_clear_analysis.objects.includes(objectName));
     const blockers = [];
+    if (!layerExclusive(psTagged, layerForObject(psTagged, objectName))) blockers.push('layer_exclusivity_unproved');
     if (creators.length === 0) blockers.push('not_created_before_end_cleanup');
-    if (clearers.length === 0) blockers.push('no_late_cleanup_clear');
+    if (clearers.length === 0) {
+        blockers.push('no_late_cleanup_clear');
+        for (const { rule } of cleanupRules) {
+            blockers.push(...rule.exhaustive_clear_analysis.blockers);
+            if (rulePresentsObjectOnRhs(rule, objectName)) blockers.push('rhs_may_restore_object');
+        }
+    }
     if (creators.length > 0 && clearers.length > 0 && !allCreatorsHaveLaterClearer(creators, clearers)) {
         blockers.push('creator_not_followed_by_late_cleanup');
     }
@@ -962,8 +1062,8 @@ function transientBoundaryStatusForObject(psTagged, objectName) {
     if (creators.some(entry => entry.rule.rigid) || clearers.some(entry => entry.rule.rigid)) blockers.push('rigid_rule');
     return {
         status: blockers.length === 0 ? 'proved' : 'rejected',
-        blockers,
-        evidence: creators.concat(clearers).map(entry => entry.rule.id),
+        blockers: uniqueInOrder(blockers),
+        evidence: creators.concat(clearers.length ? clearers : cleanupRules).map(entry => entry.rule.id),
     };
 }
 
@@ -984,10 +1084,7 @@ function actionUnnecessaryRuleDiagnostic(psTagged, entry, reasonsOverride = null
         if (rule.rigid) reasons.push('rigid_rule');
         if (!rule.summary.lhs_movement.some(termHasInputMovementRequirement)) reasons.push('autonomous_solver_active_rule');
         if (rule.tags.object_mutating) reasons.push('action_may_mutate_objects');
-        if (movementEffects.some(movementTag => {
-            const movement = movementKeyMovementName(movementTag);
-            return DIRECTIONAL_MOVEMENTS.has(movement);
-        })) {
+        if (movementEffects.some(movementKeyInvalidatesStatic)) {
             reasons.push('action_may_create_directional_movement');
         }
     }
@@ -1058,25 +1155,12 @@ function movementReachabilityTaint(psTagged, objectName, movementName, movementS
     // the layer view only at requirement-check time.
     const layerObjects = layerObjectsForObject(psTagged, objectName);
     let taint = null;
-    const consider = key => {
-        if (!movementStates.has(key)) return;
-        taint = combineMovementTaint(taint, movementStates.get(key));
-    };
-    if (movementName === 'moving' || movementName === 'randomdir' || movementName === 'orthogonal') {
-        for (const layerObject of layerObjects) {
-            for (const movement of CARDINAL_MOVEMENTS) {
-                consider(`${layerObject}:${movement}`);
-            }
-            if (movementName === 'moving') {
-                consider(`${layerObject}:action`);
-            }
-            consider(`${layerObject}:moving`);
-            consider(`${layerObject}:randomdir`);
-        }
-        return taint;
-    }
+    const alternatives = concreteMovements(movementName);
     for (const layerObject of layerObjects) {
-        consider(`${layerObject}:${movementName}`);
+        for (const movement of alternatives) {
+            const key = `${layerObject}:${movement}`;
+            if (movementStates.has(key)) taint = combineMovementTaint(taint, movementStates.get(key));
+        }
     }
     return taint;
 }
@@ -1167,9 +1251,9 @@ function directionConsumedMovements(psTagged, activeEntries, directionMovementSt
         for (const movementTag of rule.tags.movements_removed || []) {
             if (written.has(movementTag)) continue;
             const objectName = movementKeyObjectName(movementTag);
-            const movement = movementKeyMovementName(movementTag);
+            const alternatives = concreteMovements(movementKeyMovementName(movementTag));
             for (const layerObject of layerObjectsForObject(psTagged, objectName)) {
-                consumed.add(`${layerObject}:${movement}`);
+                for (const movement of alternatives) consumed.add(`${layerObject}:${movement}`);
             }
         }
     }
@@ -1214,7 +1298,7 @@ function actionExclusiveRuleReasons(psTagged, rule, reachabilityTaint, direction
     if (visibleObjectMutation) reasons.push('action_may_mutate_objects');
     if (rule.tags.reads_action && (reasons.length > 0 || !movementCovered)) reasons.push('reads_action');
     if (!movementCovered) {
-        if (movementEffects.some(movementTag => DIRECTIONAL_MOVEMENTS.has(movementKeyMovementName(movementTag)))) {
+        if (movementEffects.some(movementKeyInvalidatesStatic)) {
             reasons.push('action_may_create_directional_movement');
         }
     }
@@ -1501,6 +1585,9 @@ function deriveLinearCountInvariantFacts(psTagged) {
     for (const component of components) {
         const componentSet = new Set(component.objects);
         const blockers = [];
+        if (component.objects.some(name => !layerExclusive(psTagged, layerForObject(psTagged, name)))) {
+            blockers.push('layer_exclusivity_unproved');
+        }
         const evidence = new Set(component.transform_rule_ids);
         for (const rule of activeRules) {
             if (!rule.tags.object_mutating) continue;
@@ -1722,6 +1809,7 @@ function deriveSolverHashProjectionFacts(psTagged) {
     const blockers = [];
     if (psTagged.game.tags.has_random) blockers.push('random_mechanics');
     if (psTagged.game.tags.has_again) blockers.push('again_observes_board_change');
+    if (psTagged.collision_layers.some(layer => !layer.tags.layer_exclusivity_proved)) blockers.push('layer_exclusivity_unproved');
     const value = {
         projected_objects: projectedObjects,
         projected_layers: projectedLayers,
@@ -1785,22 +1873,47 @@ function ruleWritingCells(psTagged, rule) {
             const rhsCell = rhsRow[cellIndex] || [];
             if (lhsCell.concat(rhsCell).some(term => term.ref && term.ref.type === 'ellipsis')) continue;
             const writes = cellObjectWrites(psTagged, lhsCell, rhsCell);
-            if (writes.sets.size > 0 || writes.clears.size > 0) cells.push({ rowIndex, lhsCell, rhsCell, ...writes });
+            if (writes.sets.size > 0 || writes.clears.size > 0) cells.push({ rowIndex, cellIndex, lhsCell, rhsCell, ...writes });
         }
     }
     return cells;
 }
 
-// Pairs [earlier row's cell, later row's cell] that may be one board cell.
-function coincidingCellPairs(psTagged, cells) {
-    const pairs = [];
+// Within a tuple only different rows can coincide. Across match tuples two
+// offsets of a single row can also write to the same board cell.
+function* coincidingCellPairs(psTagged, cells, includeOtherMatches = false) {
     for (let left = 0; left < cells.length; left++) {
         for (let right = left + 1; right < cells.length; right++) {
-            if (cells[left].rowIndex === cells[right].rowIndex) continue;
-            if (lhsCellsMayCoincide(psTagged, cells[left].lhsCell, cells[right].lhsCell)) pairs.push([cells[left], cells[right]]);
+            if (!includeOtherMatches && cells[left].rowIndex === cells[right].rowIndex) continue;
+            if (lhsCellsMayCoincide(psTagged, cells[left].lhsCell, cells[right].lhsCell)) yield [cells[left], cells[right]];
         }
     }
-    return pairs;
+}
+
+// Keep the conflicting assignments and their pattern offsets. The sign of
+// the row difference also tells us which write runs last within one tuple.
+const overlapWriteConflictsCache = new WeakMap();
+function ruleOverlapWriteConflicts(psTagged, rule) {
+    if (overlapWriteConflictsCache.has(rule)) return overlapWriteConflictsCache.get(rule);
+    const conflicts = [];
+    if (rule.tags.object_mutating && (rule.lhs.length > 1 || rule.lhs[0]?.length > 1)) {
+        const cells = ruleWritingCells(psTagged, rule);
+        for (const [left, right] of coincidingCellPairs(psTagged, cells, true)) {
+            for (const [set, clear] of [[left, right], [right, left]]) {
+                for (const object of set.sets) {
+                    if (!clear.clears.has(object)) continue;
+                    conflicts.push({
+                        object,
+                        set: { row: set.rowIndex, cell: set.cellIndex },
+                        clear: { row: clear.rowIndex, cell: clear.cellIndex },
+                        reason: set.rowIndex === clear.rowIndex ? 'overlapping_matches' : 'coincident_rows',
+                    });
+                }
+            }
+        }
+    }
+    overlapWriteConflictsCache.set(rule, conflicts);
+    return conflicts;
 }
 
 // Objects whose presence bit the cell's replacement may set or clear.
@@ -1832,8 +1945,14 @@ function cellObjectWrites(psTagged, lhsCell, rhsCell) {
         const kept = term.ref.type === 'object'
             ? termObjects(term).every(objectName => rhsConcrete.has(objectName))
             : rhsCell.some(rhsTerm => carried(rhsTerm) && sameObjectSet(term, rhsTerm));
-        if (!kept) addValues(clears, termObjects(term));
+        if (!kept) {
+            // Dropping an occupied layer clears the whole slot. A previous
+            // row can have replaced the matched object with a sibling.
+            for (const name of termObjects(term)) addValues(clears, layerObjectsForObject(psTagged, name));
+        }
     }
+    // Within a replacement, a definite RHS set wins over the layer clear.
+    for (const name of rhsConcrete) clears.delete(name);
     return { sets, clears };
 }
 
@@ -1842,6 +1961,7 @@ function cellObjectWrites(psTagged, lhsCell, rhsCell) {
 function lhsCellExcludesObject(psTagged, lhsTerms, objectName, absent = absentObjectSet(lhsTerms)) {
     if (absent.has(objectName)) return true;
     const layer = layerForObject(psTagged, objectName);
+    if (!layerExclusive(psTagged, layer)) return false;
     return lhsTerms.some(term => term.kind === 'present' && termObjects(term).length > 0
         && termObjects(term).every(name => layerForObject(psTagged, name) === layer)
         && !termObjects(term).includes(objectName));
@@ -1863,7 +1983,8 @@ function lhsCellsMayCoincide(psTagged, leftCell, rightCell) {
                 const bObjects = termObjects(bTerm);
                 if (bObjects.length === 0) continue;
                 const layers = new Set(aObjects.concat(bObjects).map(objectName => layerForObject(psTagged, objectName)));
-                if (layers.size === 1 && !aObjects.some(objectName => bObjects.includes(objectName))) return true;
+                if (layers.size === 1 && layerExclusive(psTagged, layerForObject(psTagged, aObjects[0]))
+                    && !aObjects.some(objectName => bObjects.includes(objectName))) return true;
                 if (aTerm.ref.type === 'object' && bTerm.ref.type === 'object' && aObjects[0] === bObjects[0]
                     && SINGLE_MOVEMENTS.has(aTerm.movement) && SINGLE_MOVEMENTS.has(bTerm.movement)
                     && aTerm.movement !== bTerm.movement) return true;
@@ -2116,23 +2237,27 @@ function deriveCountLayerInvariantFacts(psTagged) {
         const destroyers = rulesForObject(ruleIndex.destroyersByObject, object.name);
         const movementRules = rulesForObject(ruleIndex.movementRulesByObject, object.name);
         const layerCreateOverwriters = rulesForObject(ruleIndex.layerCreateOverwritersByObject, object.name);
-        const staticBlockers = [];
+        const layer = psTagged.collision_layers[object.layer];
+        const exclusive = layer.tags.layer_exclusivity_proved;
+        const countBlockers = exclusive ? [] : ['layer_exclusivity_unproved'];
+        const staticBlockers = countBlockers.slice();
+        if (countChangers.length > 0) countBlockers.push('object_written_by_solver_active_rule');
         if (writers.length > 0) staticBlockers.push('object_written_by_solver_active_rule');
         if (layerCreateOverwriters.length > 0) staticBlockers.push('collision_layer_object_may_be_created');
         if (movementRules.length > 0 || playerObjects.has(object.name)) staticBlockers.push('object_may_receive_movement');
         object.tags.may_be_created = creators.length > 0;
         object.tags.may_be_destroyed = destroyers.length > 0;
         object.tags.quantity = {
-            never_increases: countIncreasers.length === 0,
-            never_decreases: countDecreasers.length === 0,
+            never_increases: exclusive && countIncreasers.length === 0,
+            never_decreases: exclusive && countDecreasers.length === 0,
         };
         object.tags.static = staticBlockers.length === 0;
         Object.assign(object.tags.quantity, cardinalityTags(levelCounts, [object.name], object.tags.quantity));
-        results.push(fact('count_layer_invariants', `object_${object.name}_count_preserved`, countChangers.length === 0 ? 'proved' : 'rejected', {
+        results.push(fact('count_layer_invariants', `object_${object.name}_count_preserved`, countBlockers.length === 0 ? 'proved' : 'rejected', {
             subjects: { objects: [object.name] },
-            proof: countChangers.length === 0 ? ['no_solver_active_rule_changes_object_count'] : [],
-            blockers: countChangers.length === 0 ? [] : ['object_written_by_solver_active_rule'],
-            evidence: countChangers.map(rule => rule.id),
+            proof: countBlockers.length === 0 ? ['no_solver_active_rule_changes_object_count'] : [],
+            blockers: countBlockers,
+            evidence: uniqueInOrder(countChangers.map(rule => rule.id).concat(layer.exclusivity_analysis.evidence)),
         }));
         results.push(fact('count_layer_invariants', `object_${object.name}_static`, staticBlockers.length === 0 ? 'proved' : 'rejected', {
             subjects: { objects: [object.name] },
@@ -2140,7 +2265,7 @@ function deriveCountLayerInvariantFacts(psTagged) {
                 ? ['no_solver_active_rule_writes_object', 'no_movement_applied_to_object']
                 : [],
             blockers: uniqueSorted(staticBlockers),
-            evidence: uniqueSorted(writers.concat(layerCreateOverwriters, movementRules).map(rule => rule.id)),
+            evidence: uniqueSorted(writers.concat(layerCreateOverwriters, movementRules).map(rule => rule.id).concat(layer.exclusivity_analysis.evidence)),
         }));
     }
     tagGroupQuantities(psTagged, activeRules, levelCounts);
@@ -2153,6 +2278,7 @@ function deriveCountLayerInvariantFacts(psTagged) {
             return !object || !object.tags.static;
         }));
         const layerBlockers = [];
+        if (!layer.tags.layer_exclusivity_proved) layerBlockers.push('layer_exclusivity_unproved');
         if (layerWriterIds.length > 0) layerBlockers.push('layer_objects_may_change');
         if (nonStaticObjects.length > 0) layerBlockers.push('layer_contains_nonstatic_object');
         layer.tags.static = layerBlockers.length === 0;
@@ -2160,7 +2286,7 @@ function deriveCountLayerInvariantFacts(psTagged) {
             subjects: { layers: [layer.id] },
             proof: layerBlockers.length === 0 ? ['all_layer_objects_static'] : [],
             blockers: layerBlockers,
-            evidence: uniqueSorted(layerWriterIds.concat(nonStaticObjects)),
+            evidence: uniqueSorted(layerWriterIds.concat(nonStaticObjects, layer.exclusivity_analysis.evidence)),
         }));
     }
     return results;
@@ -2178,12 +2304,13 @@ function playableLevelObjectCounts(psTagged) {
 // cannot rise stays at zero; one that starts at one and can neither rise nor
 // fall stays at one; at most one needs only no rise.
 function cardinalityTags(levelCounts, objectNames, quantity) {
-    if (levelCounts === null) return { exactly_zero: false, exactly_one: false, at_most_one: false };
+    if (levelCounts === null) return { exactly_zero: false, exactly_one: false, at_most_one: false, at_least_one: false };
     const sums = levelCounts.map(counts => objectNames.reduce((sum, name) => sum + (counts[name] || 0), 0));
     return {
         exactly_zero: quantity.never_increases && sums.every(sum => sum === 0),
         exactly_one: quantity.never_increases && quantity.never_decreases && sums.every(sum => sum === 1),
         at_most_one: quantity.never_increases && sums.every(sum => sum <= 1),
+        at_least_one: quantity.never_decreases && sums.every(sum => sum >= 1),
     };
 }
 
@@ -2350,9 +2477,11 @@ function tagGroupQuantities(psTagged, activeRules, levelCounts) {
         if (property.kind !== 'property' || property.members.length === 0) continue;
         const members = new Set(property.members);
         const memberLayers = uniqueInOrder(property.members.map(objectName => layerForObject(psTagged, objectName)));
-        let neverIncreases = true;
-        let neverDecreases = true;
+        const exclusive = memberLayers.every(layer => layerExclusive(psTagged, layer));
+        let neverIncreases = exclusive;
+        let neverDecreases = exclusive;
         for (const rule of activeRules) {
+            if (!neverIncreases && !neverDecreases) break;
             if (!rule.tags.object_mutating) continue;
             if (!effectsByRule.has(rule.id)) effectsByRule.set(rule.id, ruleCountEffectObjects(psTagged, rule));
             const effects = effectsByRule.get(rule.id);
@@ -2377,7 +2506,6 @@ function tagGroupQuantities(psTagged, activeRules, levelCounts) {
             }
             if (mayIncrease) neverIncreases = false;
             if (mayDecrease) neverDecreases = false;
-            if (!neverIncreases && !neverDecreases) break;
         }
         const quantity = { never_increases: neverIncreases, never_decreases: neverDecreases };
         property.tags.quantity = Object.assign(quantity, cardinalityTags(levelCounts, property.members, quantity));
@@ -2421,29 +2549,25 @@ function creatorsForObject(psTagged, objectName) {
     return allRuleEntries(psTagged).filter(entry => ruleCreatesObject(entry.rule, objectName));
 }
 
-function lateClearersForObject(psTagged, objectName) {
-    return rulesInSection(psTagged, 'late')
-        .filter(entry => entry.rule.tags.solver_state_active)
-        .filter(entry => ruleUnconditionallyClearsObject(entry.rule, objectName));
-}
-
-function ruleUnconditionallyClearsObject(rule, objectName) {
-    if (rule.random_rule) {
-        return false;
+// A random group picks one match across all its rules, including '+' rules
+// without a random flag. A random RHS can put the erased object straight back.
+function tagExhaustiveClears(psTagged) {
+    for (const { group, rule } of rulesInSection(psTagged, 'late')) {
+        const blockers = [];
+        if (group.random || rule.random_rule) blockers.push('random_rule_group');
+        const [term] = rule.summary.lhs_terms;
+        if (rule.lhs.length !== 1 || rule.lhs[0].length !== 1 || rule.summary.lhs_terms.length !== 1 ||
+            term.kind !== 'present' || term.movement !== null) blockers.push('context_dependent_clear');
+        const erased = rule.tags.objects_erased.filter(name => ruleHasPositiveLhsObject(rule, name));
+        if (!rule.tags.solver_state_active || !erased.length) blockers.push('no_object_erased');
+        const omitted = erased.filter(name => !rulePresentsObjectOnRhs(rule, name));
+        if (erased.length && !omitted.length) blockers.push('rhs_may_restore_object');
+        const exclusive = omitted.filter(name => layerExclusive(psTagged, layerForObject(psTagged, name)));
+        if (omitted.length && !exclusive.length) blockers.push('layer_exclusivity_unproved');
+        const objects = blockers.length ? [] : exclusive;
+        rule.tags.exhaustive_clear = objects.length > 0;
+        rule.exhaustive_clear_analysis = { objects, blockers };
     }
-    if (!rule.tags || !(rule.tags.objects_erased || []).includes(objectName)) {
-        return false;
-    }
-    if (!Array.isArray(rule.lhs) || rule.lhs.length !== 1 || !Array.isArray(rule.lhs[0]) || rule.lhs[0].length !== 1) {
-        return false;
-    }
-    const lhsTerms = rule.summary.lhs_terms;
-    if (lhsTerms.length !== 1) return false;
-    const lhsTerm = lhsTerms[0];
-    if (lhsTerm.kind !== 'present' || lhsTerm.movement !== null || !termMentionsObject(lhsTerm, objectName)) {
-        return false;
-    }
-    return !rule.summary.rhs_terms.some(term => term.kind === 'present' && termMentionsObject(term, objectName));
 }
 
 function ruleEntryBefore(left, right) {
@@ -2506,6 +2630,9 @@ function objectWriteNames(psTagged, rule) {
 
 function cosmeticRootObjects(psTagged) {
     const roots = playerObjectNameSet(psTagged);
+    for (const layer of psTagged.collision_layers) {
+        if (!layer.tags.layer_exclusivity_proved) addValues(roots, layer.objects);
+    }
 
     for (const win of psTagged.winconditions) {
         addValues(roots, win.tags.objects_matched);
@@ -2708,23 +2835,25 @@ function ruleRequirementsReachable(requirements, reachableObjects) {
     );
 }
 
-function computeLevelObjectUniverse(psTagged, level) {
+// Requirements are the same on every board. Keep every compiled variant,
+// including command-only rules, when deciding whether a source line can match.
+function levelRuleData(psTagged) {
+    return allRuleEntries(psTagged).map(({ rule }) => ({
+        rule,
+        requirements: rulePositiveObjectRequirementAlternatives(psTagged, rule),
+        writes: rule.tags.solver_state_active && rule.tags.object_mutating
+            ? uniqueSorted(ruleFlowWrites(psTagged, rule).object_present) : [],
+    }));
+}
+
+function computeLevelObjectUniverse(psTagged, level, creators) {
     const initialObjects = new Set(level.objects_present || []);
     const reachableObjects = new Set(initialObjects);
     const creatorRuleIds = new Set();
-    const activeEntries = allRuleEntries(psTagged).filter(entry =>
-        entry.rule.tags.solver_state_active && entry.rule.tags.object_mutating
-    );
-    const ruleData = activeEntries.map(entry => ({
-        rule: entry.rule,
-        requirements: rulePositiveObjectRequirementAlternatives(psTagged, entry.rule),
-        writes: uniqueSorted(ruleFlowWrites(psTagged, entry.rule).object_present),
-    })).filter(entry => entry.writes.length > 0);
-
     let changed = true;
     while (changed) {
         changed = false;
-        for (const entry of ruleData) {
+        for (const entry of creators) {
             if (!ruleRequirementsReachable(entry.requirements, reachableObjects)) continue;
             let added = false;
             for (const objectName of entry.writes) {
@@ -2751,11 +2880,12 @@ function computeLevelObjectUniverse(psTagged, level) {
     };
 }
 
-function derivePerLevelObjectUniverseFacts(psTagged) {
+function derivePerLevelObjectUniverseFacts(psTagged, rules) {
     const results = [];
+    const creators = rules.filter(entry => entry.writes.length > 0);
     for (const level of psTagged.levels || []) {
         if (level.kind !== 'level') continue;
-        const value = computeLevelObjectUniverse(psTagged, level);
+        const value = computeLevelObjectUniverse(psTagged, level, creators);
         level.tags.reachable_objects = value.reachable_objects.slice();
         level.tags.unreachable_objects = value.unreachable_objects.slice();
         results.push(fact('per_level_object_universe', `level_${level.index}_object_universe`, 'proved', {
@@ -2768,10 +2898,98 @@ function derivePerLevelObjectUniverseFacts(psTagged) {
     return results;
 }
 
-function movementExpansions(movement) {
-    if (movement === 'randomdir') return CARDINAL_MOVEMENTS.concat(['moving', 'randomdir']);
-    if (CARDINAL_MOVEMENTS.includes(movement)) return [movement, 'moving'];
-    return [movement];
+function levelQuantityBounds(subjects, counts) {
+    const bounds = [];
+    for (const subject of subjects) {
+        const { never_decreases, never_increases } = subject.tags.quantity;
+        if (!never_decreases && !never_increases) continue;
+        const members = subject.members || [subject.name];
+        const initial = members.reduce((sum, member) => sum + (counts[member] || 0), 0);
+        if (!never_increases && initial === 0) continue; // Only the trivial lower bound.
+        const entry = { name: subject.name, initial_count: initial };
+        if (never_decreases) entry.min_count = initial;
+        if (never_increases) entry.max_count = initial;
+        bounds.push(entry);
+    }
+    return bounds;
+}
+
+function blockedLevelRules(rules, unreachable) {
+    const blocked = [];
+    const possibleLines = new Set();
+    for (const { rule, requirements } of rules) {
+        // A single missing requirement suffices. For an OR, every alternative
+        // in that requirement must be absent from the creation closure.
+        const missing = requirements.find(names => names.every(name => unreachable.has(name)));
+        if (missing) {
+            blocked.push({ rule_id: rule.id, source_line: rule.source_line, missing_alternatives: missing });
+        } else {
+            possibleLines.add(rule.source_line);
+        }
+    }
+    return {
+        unmatchable_on_level: blocked,
+        unmatchable_source_lines: uniqueSorted(blocked.map(item => item.source_line)
+            .filter(line => Number.isInteger(line) && !possibleLines.has(line))),
+    };
+}
+
+// Evaluate the actual compiled masks, including AND on either side. A
+// constant clause says nothing about other clauses or a separate WIN command.
+function constantLevelClauses(psTagged, state, levelIndex, fixedObjects) {
+    const board = state.levels[levelIndex];
+    const results = [];
+    for (const [index, clause] of psTagged.winconditions.entries()) {
+        if (!clause.subjects.every(name => fixedObjects.has(name))) continue;
+        const [quantifier, subject, target, , subjectAll, targetAll] = state.winconditions[index];
+        const targetsFixed = clause.targets.every(name => fixedObjects.has(name));
+        let subjectCount = 0, onTarget = 0;
+        for (let tile = 0; tile < board.n_tiles; tile++) {
+            const bits = board.getCell(tile).data;
+            if (!(subjectAll ? subject.bitsSetInArray(bits) : !subject.bitsClearInArray(bits))) continue;
+            subjectCount++;
+            if (targetAll ? target.bitsSetInArray(bits) : !target.bitsClearInArray(bits)) onTarget++;
+        }
+        // With no possible subjects the target does not matter.
+        if (subjectCount && !targetsFixed) continue;
+        results.push({
+            id: clause.id, source_line: clause.source_line,
+            value: quantifier === 1 ? onTarget === subjectCount : quantifier === 0 ? onTarget > 0 : onTarget === 0,
+            vacuous_all: quantifier === 1 && subjectCount === 0,
+            subject_cells: subjectCount, matching_cells: onTarget,
+        });
+    }
+    return results;
+}
+
+function deriveLevelInvariants(psTagged, state, rules) {
+    const subjects = psTagged.objects.concat(psTagged.properties.filter(p => p.kind === 'property'));
+    const fixed = psTagged.objects.filter(object => object.tags.static).map(object => object.name);
+    const results = [];
+    for (const level of psTagged.levels) {
+        if (level.kind !== 'level' || !level.object_counts) continue;
+        const unreachable = new Set(level.tags.unreachable_objects);
+        const quantity = levelQuantityBounds(subjects, level.object_counts);
+        const blocked = blockedLevelRules(rules, unreachable);
+        const clauses = constantLevelClauses(psTagged, state, level.index, new Set([...fixed, ...unreachable]));
+        level.tags.quantity = {
+            exactly_one: quantity.filter(q => q.min_count === 1 && q.max_count === 1).map(q => q.name),
+        };
+        level.tags.unmatchable_on_level = blocked.unmatchable_on_level.map(item => item.rule_id);
+        level.tags.constant_win_truth = {
+            always_true: clauses.filter(c => c.value).map(c => c.id),
+            always_false: clauses.filter(c => !c.value).map(c => c.id),
+        };
+        level.tags.vacuous_all = clauses.filter(c => c.vacuous_all).map(c => c.id);
+        results.push(fact('level_invariants', `level_${level.index}_invariants`, 'proved', {
+            subjects: { levels: [level.index] },
+            value: { level_index: level.index, source_line: state.levels[level.index].lineNumber,
+                quantity, ...blocked, constant_win_truth: clauses },
+            proof: ['authored_level_counts_and_monotonicity', 'positive_requirement_creation_closure',
+                'static_or_unreachable_win_operands'],
+        }));
+    }
+    return results;
 }
 
 function ruleFlowReads(rule) {
@@ -2895,6 +3113,7 @@ function layerObjectsForObject(psTagged, objectName) {
 
 function objectCanCoexistWithRequiredObjects(psTagged, requiredObjects, objectName) {
     const objectLayer = layerForObject(psTagged, objectName);
+    if (!layerExclusive(psTagged, objectLayer)) return true;
     for (const requiredObject of requiredObjects) {
         if (requiredObject !== objectName && layerForObject(psTagged, requiredObject) === objectLayer) {
             return false;
@@ -2912,7 +3131,10 @@ function objectSetSignature(objectNames) {
 }
 
 function isCardinalDeliveryMovement(movement) {
-    return CARDINAL_MOVEMENTS.includes(movement) || movement === 'moving' || movement === 'randomdir';
+    // A 'moving' property may be bound by Action alone. Only restrict the
+    // property to cardinal movers when the predicate requires a direction.
+    const bits = movementBitsForName(movement);
+    return bits !== 0 && (bits & MOVEMENT_BIT_MASKS.action) === 0;
 }
 
 // Object-set signatures of LHS present terms carrying a cardinal movement read
@@ -2938,7 +3160,6 @@ function cardinallyMovedLhsPropertySignatures(rule) {
 function ruleFlowWrites(psTagged, rule) {
     const objectPresent = new Set();
     const objectAbsent = new Set();
-    const movement = [];
     const rhsPresent = presentObjectSet(rule.summary.rhs_terms);
     const movedPropertySignatures = cardinallyMovedLhsPropertySignatures(rule);
     const movers = psTagged.objects_originating_movement;
@@ -3024,48 +3245,31 @@ function ruleFlowWrites(psTagged, rule) {
                     if (!rhsCellDefinitePresent.has(objectName)) {
                         objectAbsent.add(objectName);
                     }
-                }
-            }
-        }
-    }
-
-    if (rule.tags.writes_movement) {
-        const rowCount = Math.max(rule.lhs.length, rule.rhs.length);
-        for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
-            const lhsRow = rule.lhs[rowIndex] || [];
-            const rhsRow = rule.rhs[rowIndex] || [];
-            const cellCount = maxCellsInRows(lhsRow, rhsRow);
-            for (let cellIndex = 0; cellIndex < cellCount; cellIndex++) {
-                const lhsCell = lhsRow[cellIndex] || [];
-                const rhsCell = rhsRow[cellIndex] || [];
-                const lhsAbsent = absentObjectSet(lhsCell);
-                const lhsMovementKeys = movementTermKeys(lhsCell, lhsAbsent);
-                const rhsMovementKeys = movementTermKeys(rhsCell);
-                const rhsPresent = presentObjectSet(rhsCell);
-                const rhsRequiredPresent = requiredPresentObjectSet(rhsCell);
-
-                for (const term of rhsCell) {
-                    if (term.kind !== 'present' || term.movement === null) continue;
-                    for (const objectName of termObjects(term)) {
-                        if (!objectCanCoexistWithRequiredObjects(psTagged, rhsRequiredPresent, objectName)) continue;
-                        if (lhsMovementKeys.has(`${objectName}:${term.movement}`)) continue;
-                        for (const movementName of movementExpansions(term.movement)) {
-                            movement.push({ object: objectName, movement: movementName });
+                    // Dropping a matched layer clears the entire slot, even
+                    // with an empty RHS. A stack can lose an unnamed sibling.
+                    const layer = layerForObject(psTagged, objectName);
+                    if (!layerExclusive(psTagged, layer)) {
+                        for (const sibling of psTagged.collision_layers[layer].objects) {
+                            if (!rhsCellDefinitePresent.has(sibling) && !lhsAbsent.has(sibling)) objectAbsent.add(sibling);
                         }
                     }
                 }
-                for (const key of lhsMovementKeys) {
-                    if (rhsMovementKeys.has(key)) continue;
-                    const objectName = movementKeyObjectName(key);
-                    if (rhsPresent.has(objectName) && !movementKeysContainObject(rhsMovementKeys, objectName)) {
-                        movement.push({ object: objectName, movement: 'stationary' });
-                    }
-                }
             }
         }
     }
 
-    return { object_present: objectPresent, object_absent: objectAbsent, movement };
+    // All rows match the original board, then the engine applies them in
+    // order. A set followed by a clear destroys even a previously absent
+    // object. A clear followed by a set can recreate a required LHS object.
+    if (rule.lhs.length > 1) {
+        for (const { object, set, clear } of ruleOverlapWriteConflicts(psTagged, rule)) {
+            if (set.row < clear.row) objectAbsent.add(object);
+            if (clear.row < set.row) objectPresent.add(object);
+        }
+    }
+
+    const { movement, tags: movementTags } = ruleMovementWrites(psTagged, rule);
+    return { object_present: objectPresent, object_absent: objectAbsent, movement, movementTags };
 }
 
 function requiredPresentObjectSet(terms, excludedObjects = null) {
@@ -3118,9 +3322,17 @@ function ruleFlowReadTags(rule) {
 }
 
 function ruleMovementWriteTags(psTagged, rule) {
-    const movementsWritten = new Set();
+    return ruleMovementWrites(psTagged, rule).tags;
+}
 
-    if (!rule.tags.writes_movement) return movementsWritten;
+function ruleMovementWrites(psTagged, rule) {
+    // Keep each assignment as a single set of alternatives. For example,
+    // randomdir may both enable and block a horizontal read.
+    const movement = [];
+    const movementsWritten = new Set();
+    const writes = { movement, tags: movementsWritten };
+
+    if (!rule.tags.writes_movement) return writes;
 
     const rowCount = Math.max(rule.lhs.length, rule.rhs.length);
     for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
@@ -3141,8 +3353,10 @@ function ruleMovementWriteTags(psTagged, rule) {
                 const writtenMovements = term.movement === 'randomdir' ? CARDINAL_MOVEMENTS : [term.movement];
                 for (const objectName of termObjects(term)) {
                     if (!objectCanCoexistWithRequiredObjects(psTagged, rhsRequiredPresent, objectName)) continue;
-                    for (const movement of writtenMovements) {
-                        const key = `${objectName}:${movement}`;
+                    if (lhsMovementKeys.has(`${objectName}:${term.movement}`)) continue;
+                    movement.push({ object: objectName, movement: term.movement });
+                    for (const name of writtenMovements) {
+                        const key = `${objectName}:${name}`;
                         if (!lhsMovementKeys.has(key)) {
                             movementsWritten.add(key);
                         }
@@ -3151,14 +3365,18 @@ function ruleMovementWriteTags(psTagged, rule) {
             }
             for (const key of lhsMovementKeys) {
                 if (rhsMovementKeys.has(key)) continue;
+                // Dropping a positive requirement clears that movement. A
+                // stationary guard already required zero, so it clears nothing.
+                if (movementKeyMovementName(key) === 'stationary') continue;
                 const objectName = movementKeyObjectName(key);
                 if (rhsPresent.has(objectName) && !movementKeysContainObject(rhsMovementKeys, objectName)) {
+                    movement.push({ object: objectName, movement: 'stationary' });
                     movementsWritten.add(`${objectName}:stationary`);
                 }
             }
         }
     }
-    return movementsWritten;
+    return writes;
 }
 
 function rhsMovementsForObject(rhsMovementKeys, objectName) {
@@ -3195,10 +3413,13 @@ function ruleMovementRemoveTags(rule) {
             const lhsAbsent = absentObjectSet(lhsCell);
             const lhsMovementKeys = movementTermKeys(lhsCell, lhsAbsent);
             const rhsMovementKeys = movementTermKeys(rhsCell);
+            const rhsPresent = presentObjectSet(rhsCell);
             for (const key of lhsMovementKeys) {
-                if (!rhsMovementKeys.has(key)) {
-                    movementsRemoved.add(key);
-                }
+                if (rhsMovementKeys.has(key)) continue;
+                const objectName = movementKeyObjectName(key);
+                if (movementKeyMovementName(key) === 'stationary' && rhsPresent.has(objectName)
+                    && !movementKeysContainObject(rhsMovementKeys, objectName)) continue;
+                movementsRemoved.add(key);
             }
             const lhsPresent = presentObjectSet(lhsCell, lhsAbsent);
             for (const objectName of lhsPresent) {
@@ -3226,7 +3447,7 @@ function tagRuleObjectTags(psTagged) {
     for (const { rule } of allRuleEntries(psTagged)) {
         const reads = ruleFlowReadTags(rule);
         const writes = ruleFlowWrites(psTagged, rule);
-        const movementsWritten = ruleMovementWriteTags(psTagged, rule);
+        const movementsWritten = writes.movementTags;
         const movementsRemoved = ruleMovementRemoveTags(rule);
         rule.tags.objects_required = uniqueSorted(reads.objects_required);
         rule.tags.objects_matched = uniqueSorted(reads.objects_matched);
@@ -3321,19 +3542,6 @@ function fullObjectMask(psTagged) {
     return words;
 }
 
-function movementBitsForName(movementName) {
-    if (Object.prototype.hasOwnProperty.call(MOVEMENT_BIT_MASKS, movementName)) {
-        return MOVEMENT_BIT_MASKS[movementName];
-    }
-    if (Object.prototype.hasOwnProperty.call(MOVEMENT_AGGREGATE_BIT_MASKS, movementName)) {
-        return MOVEMENT_AGGREGATE_BIT_MASKS[movementName];
-    }
-    if (movementName === 'stationary') {
-        return 0x1f;
-    }
-    return 0x1f;
-}
-
 function orMovementLayerBits(words, layerIndex, bitMask) {
     for (let bit = 0; bit < 5; bit++) {
         if ((bitMask & (1 << bit)) !== 0) {
@@ -3349,7 +3557,11 @@ function movementMaskForEntries(psTagged, entries) {
         const movementName = typeof entry === 'string' ? movementKeyMovementName(entry) : entry.movement;
         const layer = layerForObject(psTagged, objectName);
         if (layer !== null) {
-            orMovementLayerBits(words, layer, movementBitsForName(movementName));
+            // Both testing and establishing stationary touch all five bits
+            // in the absence/clear masks.
+            const bits = movementName === 'stationary'
+                ? MOVEMENT_AGGREGATE_BIT_MASKS.moving : movementBitsForName(movementName);
+            orMovementLayerBits(words, layer, bits);
         }
     }
     return words;
@@ -3439,7 +3651,7 @@ function certifiedWakeMaskForRule(psTagged, rule) {
     const reads = ruleFlowReads(rule);
     const writes = ruleFlowWrites(psTagged, rule);
     const readMovements = splitReadMovements(reads);
-    const movementWrites = Array.from(ruleMovementWriteTags(psTagged, rule));
+    const movementWrites = Array.from(writes.movementTags);
     const movementSet = movementWrites
         .filter(key => movementKeyMovementName(key) !== 'stationary');
     const movementClear = uniqueSorted(Array.from(ruleMovementRemoveTags(rule)).concat(
@@ -3447,7 +3659,13 @@ function certifiedWakeMaskForRule(psTagged, rule) {
     ));
     const objectSet = uniqueSorted(writes.object_present);
     const objectClear = uniqueSorted(writes.object_absent);
-    const movementWake = uniqueSorted((writes.movement || []).map(movementEntryKey));
+    // Expand predicate labels only in the report. Treating a right assignment
+    // as another 'moving' write would spuriously enable an Action read.
+    const movementWake = uniqueSorted(writes.movement.flatMap(({ object, movement }) => {
+        const names = MOVEMENT_PREDICATES.filter(predicate => movementMayMatch(movement, predicate));
+        if (movement === 'randomdir') names.push(movement);
+        return names.map(name => `${object}:${name}`);
+    }));
     const rhsObjects = rhsObjectNames(rule);
     const objectWake = uniqueSorted(new Set([
         ...objectSet,
@@ -3462,7 +3680,7 @@ function certifiedWakeMaskForRule(psTagged, rule) {
         movementMaskForObjectLayers(psTagged, objectWake)
     );
     const movementWakeMask = orWordMasks(
-        movementMaskForEntries(psTagged, movementWake),
+        movementMaskForEntries(psTagged, writes.movement),
         movementClearMask
     );
     const runtimeObjectCoverMask = fullObjectMask(psTagged);
@@ -3524,12 +3742,7 @@ function deriveCertifiedWakeMaskFacts(psTagged) {
 }
 
 function movementWriteMayEnableRead(write, read) {
-    if (write.object !== read.object) return false;
-    if (write.movement === read.movement) return true;
-    if (read.movement === 'moving' || read.movement === 'randomdir' || read.movement === 'orthogonal') {
-        return CARDINAL_MOVEMENTS.includes(write.movement) || write.movement === 'moving' || write.movement === 'randomdir';
-    }
-    return false;
+    return write.object === read.object && movementMayMatch(write.movement, read.movement);
 }
 
 function ruleMayEnableRule(writes, reads) {
@@ -3547,7 +3760,10 @@ function ruleMayEnableRule(writes, reads) {
 }
 
 function movementWriteMayBlockRead(write, read) {
-    return write.object === read.object && !movementWriteMayEnableRead(write, read);
+    if (write.object !== read.object) return false;
+    const assigned = movementBitsForName(write.movement);
+    const accepted = movementBitsForName(read.movement);
+    return accepted === 0 ? assigned !== 0 : assigned === 0 || (assigned & ~accepted) !== 0;
 }
 
 function setIntersects(left, right) {
@@ -3968,15 +4184,33 @@ function deriveWinRelevanceFacts(psTagged) {
     })];
 }
 
-function factDerivers() {
+function factDerivers(state, arbitraryBoards) {
+    // Level labels can be requested on their own or before their prerequisite
+    // families. Compute the prerequisites once, without changing the filter.
+    let levelRules, universes, counts;
+    const countFacts = tagged => counts || (counts = deriveCountLayerInvariantFacts(tagged));
+    const universeFacts = tagged => {
+        if (arbitraryBoards) return [];
+        if (!universes) {
+            levelRules = levelRuleData(tagged);
+            universes = derivePerLevelObjectUniverseFacts(tagged, levelRules);
+        }
+        return universes;
+    };
     return {
         mergeability: deriveMergeabilityFacts,
         movement_action: deriveMovementActionFacts,
-        per_level_object_universe: derivePerLevelObjectUniverseFacts,
+        per_level_object_universe: universeFacts,
         linear_count_invariants: deriveLinearCountInvariantFacts,
         mechanic_profile: deriveMechanicProfileFacts,
         solver_hash_projection: deriveSolverHashProjectionFacts,
-        count_layer_invariants: deriveCountLayerInvariantFacts,
+        count_layer_invariants: countFacts,
+        level_invariants: tagged => {
+            if (arbitraryBoards) return [];
+            countFacts(tagged);
+            universeFacts(tagged);
+            return deriveLevelInvariants(tagged, state, levelRules);
+        },
         transient_boundary: deriveTransientBoundaryFacts,
         rulegroup_flow: deriveRulegroupFlowFacts,
         certified_wake_masks: deriveCertifiedWakeMaskFacts,
@@ -3987,13 +4221,8 @@ function factDerivers() {
     };
 }
 
-function deriveFacts(psTagged, familyFilter, arbitraryBoards = false) {
-    const derivers = factDerivers();
-    if (arbitraryBoards) {
-        // Synthetic presence is only an over-approximation for game-wide tags.
-        // It must never become a per-board reachability certificate.
-        derivers.per_level_object_universe = () => [];
-    }
+function deriveFacts(psTagged, state, familyFilter, arbitraryBoards = false) {
+    const derivers = factDerivers(state, arbitraryBoards);
     if (familyFilter) {
         const familyNames = Array.isArray(familyFilter) ? familyFilter : [familyFilter];
         return Object.fromEntries(familyNames.map(family => [
@@ -4026,7 +4255,9 @@ function analyzeCompiledState(state, options = {}) {
         sourceInfo.text = options.sourceText;
     }
     const psTagged = buildPsTagged(state, options);
-    const facts = deriveFacts(psTagged, options.familyFilter, options.arbitraryBoards);
+    const facts = deriveFacts(psTagged, state, options.familyFilter, options.arbitraryBoards);
+    // Internal passes need set membership. Keep the public report JSON-safe.
+    psTagged.objects_originating_movement = uniqueSorted(psTagged.objects_originating_movement);
     const report = {
         schema: SCHEMA,
         source: sourceInfo,

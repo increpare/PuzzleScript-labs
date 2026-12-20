@@ -35,6 +35,9 @@ const tupleKey = tuple => JSON.stringify(tuple);
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
 function createIntraTurnOracle(report, options = {}) {
+    const blockedByLevel = new Map((report.ps_tagged.levels || [])
+        .filter(board => board.kind === 'level')
+        .map(board => [board.index, new Set(board.tags.unmatchable_on_level || [])]));
     const maxTuples = options.maxTuples ?? 128;
     const maxProbes = options.maxProbes ?? 2000;
     const counts = { checks: {}, failures: {}, skipped: {}, probes: 0, resets: 0, mappedRules: 0, unmappedRules: 0 };
@@ -48,7 +51,7 @@ function createIntraTurnOracle(report, options = {}) {
     let cleanGroups = new Map();
     const originalMethods = new Map();
     const references = new WeakMap();
-    let noCreate = [], noDestroy = [];
+    let noCreate = [], noDestroy = [], exclusiveLayers = [];
     const count = key => { counts.checks[key] = (counts.checks[key] || 0) + 1; };
     const skip = key => { counts.skipped[key] = (counts.skipped[key] || 0) + 1; };
     function fail(certificate, subject, detail) {
@@ -144,6 +147,17 @@ function createIntraTurnOracle(report, options = {}) {
                 const offset = index * STRIDE_OBJ;
                 const before = board.objects.slice(offset, offset + STRIDE_OBJ);
                 const changed = original.call(this, board, currentRule, index);
+                // Check after each replacement, before a later row can undo
+                // a temporary stack on the same board cell.
+                for (const { id, members } of exclusiveLayers) {
+                    let occupied = false;
+                    count('layer.layer_exclusivity_proved');
+                    for (const member of members) {
+                        if (!(board.objects[offset + (member >> 5)] & (1 << (member & 31)))) continue;
+                        if (occupied) fail('layer.layer_exclusivity_proved', staticRule.id, `multiple occupants of layer ${id} at cell ${index}`);
+                        occupied = true;
+                    }
+                }
                 for (const [key, mask, additions] of [
                     ['object.may_be_created', noCreate, true], ['object.may_be_destroyed', noDestroy, false],
                 ]) {
@@ -325,6 +339,9 @@ function createIntraTurnOracle(report, options = {}) {
         reset();
         mappings = new Map(); groups = new Map();
         noCreate = Array(runtimeState.STRIDE_OBJ).fill(0); noDestroy = noCreate.slice();
+        exclusiveLayers = report.ps_tagged.collision_layers
+            .filter(layer => layer.tags.layer_exclusivity_proved && layer.canonical_objects.length > 1)
+            .map(layer => ({ id: layer.id, members: layer.canonical_objects.map(name => runtimeState.objects[name].id) }));
         for (const object of report.ps_tagged.objects) {
             const actual = runtimeState.objects[object.canonical_name];
             if (!actual) { skip('unmapped_object'); continue; }
@@ -349,11 +366,29 @@ function createIntraTurnOracle(report, options = {}) {
                     const original = rule.tryApply;
                     rule.tryApply = function (currentLevel) {
                         if (suspended) return original.call(this, currentLevel);
+                        if (!textMode && !titleScreen && blockedByLevel.get(curlevel)?.has(staticRule.id)) {
+                            count('level.unmatchable_on_level');
+                            if (this.findMatches(currentLevel).length) {
+                                fail('level.unmatchable_on_level', staticRule.id, `matched on level ${curlevel}`);
+                            }
+                            return original.call(this, currentLevel);
+                        }
                         if (!this.hasReplacements) { skip('no_replacement'); return original.call(this, currentLevel); }
                         if (this.findMatches(currentLevel).length === 0) { skip('no_matches'); return original.call(this, currentLevel); }
                         if (!budget()) return original.call(this, currentLevel);
                         const result = probeRule(this, staticRule);
                         const changed = original.call(this, currentLevel);
+                        if (staticRule.tags.exhaustive_clear) {
+                            for (const name of staticRule.exhaustive_clear_analysis.objects) {
+                                const id = runtimeState.objects[name.toLowerCase()].id;
+                                count('rule.exhaustive_clear');
+                                for (let tile = 0; tile < currentLevel.n_tiles; tile++) {
+                                    if (currentLevel.getCell(tile).get(id)) {
+                                        fail('rule.exhaustive_clear', staticRule.id, `${name} survived at cell ${tile}`);
+                                    }
+                                }
+                            }
+                        }
                         if (!result.skipped) {
                             count('runtime.rule_reference_parity');
                             if (changed !== result.changed || !same(runtimeSnapshot(), result.snapshot)) {

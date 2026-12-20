@@ -158,7 +158,7 @@ function retirementOptions(rule, local, guards, idempotent, index) {
     return options;
 }
 
-function tagSetupRules(psTagged) {
+function tagSetupRules(psTagged, overlapWriteConflicts) {
     const entries = entriesOf(psTagged);
     const index = buildIndex(psTagged, entries);
     const rigidGroups = new Set(entries.filter(({ rule }) => rule.rigid).map(({ group }) => group.id));
@@ -169,17 +169,19 @@ function tagSetupRules(psTagged) {
         if (rule.commands.length > 0) executionBlockers.push('rule_has_commands');
         if (group.random) executionBlockers.push('random_rule_group');
         if (rigidGroups.has(group.id)) executionBlockers.push('rigid_rule_group');
-        // Concrete object replacements are assignments. Without new matches,
-        // an exhaustive invocation leaves only already-assigned tuples (or
-        // consumed tuples); another invocation cannot change the board.
+        // A later tuple can undo an earlier assignment, then itself become
+        // ineligible. The surviving tuple can redo that write on a second
+        // invocation even when no new matches were enabled.
+        const conflicts = overlapWriteConflicts(rule);
+        rule.tags.overlap_write_conflict = conflicts.length > 0;
         const idempotent = local.blockers.length === 0 && executionBlockers.length === 0
-            && !rule.tags.may_enable_other_matches;
+            && !rule.tags.may_enable_other_matches && !rule.tags.overlap_write_conflict;
         rule.tags.self_disabling = local.disablers.length > 0;
         rule.tags.persistent_guard = guards.some(guard => guard.persistent);
         rule.tags.idempotent_effect = idempotent;
         rule.tags.setup_only = false;
         return {
-            rule, local, guards, executionBlockers,
+            rule, local, guards, executionBlockers, conflicts,
             options: retirementOptions(rule, local, guards, idempotent, index),
             chosen: null,
         };
@@ -205,9 +207,10 @@ function tagSetupRules(psTagged) {
     }
 
     for (const analysis of analyses) {
-        const { rule, local, guards, executionBlockers, options, chosen } = analysis;
+        const { rule, local, guards, executionBlockers, conflicts, options, chosen } = analysis;
         const blockers = [...local.blockers, ...executionBlockers];
         if (!rule.tags.setup_only) {
+            if (rule.tags.overlap_write_conflict) blockers.push('overlap_write_conflict');
             if (options.length === 0) blockers.push('no_persistent_retirement_condition');
             for (const option of options) {
                 blockers.push(...option.blockers);
@@ -230,6 +233,7 @@ function tagSetupRules(psTagged) {
         }
         rule.setup_analysis = {
             guards,
+            overlap_write_conflicts: conflicts,
             setup_dependencies: chosen ? sorted(chosen.dependencies) : [],
             retirement: rule.tags.setup_only ? 'after_setup_quiescence' : null,
             scope: 'forward_play_between_state_restorations',
@@ -242,7 +246,7 @@ function tagSetupRules(psTagged) {
 function deriveRuleSetupFacts(psTagged) {
     return entriesOf(psTagged).map(({ rule }) => {
         const { blockers, evidence, ...value } = rule.setup_analysis;
-        const tags = Object.fromEntries(['self_disabling', 'persistent_guard', 'idempotent_effect', 'setup_only']
+        const tags = Object.fromEntries(['self_disabling', 'persistent_guard', 'overlap_write_conflict', 'idempotent_effect', 'setup_only']
             .map(name => [name, rule.tags[name]]));
         return {
             family: 'rule_setup', id: `${rule.id}_setup`,

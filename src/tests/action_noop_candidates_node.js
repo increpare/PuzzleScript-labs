@@ -21,8 +21,15 @@ assert.ok(report.summary.rejected_candidate_targets > 0, 'focus report should ex
 
 const dollyban = report.targets.find(target => target.game === 'dollyban.txt' && target.level === 3);
 assert.ok(dollyban, 'report should include dollyban focus target');
-assert.strictEqual(dollyban.action_unnecessary.status, 'candidate');
-assert.strictEqual(dollyban.classification, 'candidate_action_unnecessary');
+assert.strictEqual(dollyban.action_unnecessary.status, 'rejected');
+assert.strictEqual(dollyban.classification, 'candidate_transient_object_mutation');
+assert.ok(dollyban.blocker_rules.some(rule => rule.late && rule.reasons.includes('semantic_command')),
+    'late [ player temp ] -> cancel still observes the temporary marker');
+
+const wand = report.targets.find(target => target.game === 'Wand Spinner.txt' && target.level === 29);
+assert.ok(wand, 'report should include Wand Spinner focus target');
+assert.strictEqual(wand.action_unnecessary.status, 'candidate');
+assert.strictEqual(wand.classification, 'candidate_action_unnecessary');
 
 const elephant = report.targets.find(target => target.game === 'Put the logs in the water, elephant.txt' && target.level === 7);
 assert.ok(elephant, 'report should include elephant focus target');

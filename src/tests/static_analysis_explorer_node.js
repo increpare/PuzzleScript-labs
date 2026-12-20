@@ -290,6 +290,8 @@ assert.ok(game.source_lines.some(row =>
     row.rule_summaries.some(rule => rule.group === 'early_group_1') &&
     row.annotations.some(annotation => annotation.kind === 'rulegroup' && annotation.label === 'early_group_1')
 ));
+assert.ok(game.source_lines.some(row => row.text === 'P#Rhvdab'
+    && row.annotations.some(a => a.kind === 'level' && a.label.startsWith('count_bounds'))));
 assert.strictEqual(model.totals.mergable_objects, 2);
 assert.strictEqual(model.totals.temporary_objects, 0);
 assert.strictEqual(model.totals.cosmetic_rules, 4);

@@ -243,8 +243,7 @@ function groupQuantityContracts(report) {
         .filter(contract => contract.neverIncreases || contract.neverDecreases);
 }
 
-// Objects and legend OR properties claimed to be at most one, exactly one or
-// exactly zero (exactly zero implies at most one).
+// Objects and OR properties with a global lower or upper cardinality bound.
 function cardinalityContracts(report) {
     const tagged = report.ps_tagged || {};
     const subjects = (tagged.objects || [])
@@ -253,13 +252,15 @@ function cardinalityContracts(report) {
             .filter(property => property.kind === 'property')
             .map(property => ({ kind: 'property', name: property.name, objects: property.members.slice(), tags: property.tags })));
     return subjects
-        .filter(subject => subject.tags && subject.tags.quantity && subject.tags.quantity.at_most_one === true)
+        .filter(subject => subject.tags?.quantity?.at_most_one || subject.tags?.quantity?.at_least_one)
         .map(subject => ({
             kind: subject.kind,
             name: subject.name,
             objects: subject.objects,
             exactlyOne: subject.tags.quantity.exactly_one === true,
             exactlyZero: subject.tags.quantity.exactly_zero === true,
+            atMostOne: subject.tags.quantity.at_most_one === true,
+            atLeastOne: subject.tags.quantity.at_least_one === true,
         }));
 }
 
@@ -441,7 +442,7 @@ function staticContractForSource(source, testName, options = {}) {
     const sourcePath = `testdata:${testName}`;
     const report = options.report || analyzeSource(source, {
         sourcePath,
-        familyFilter: options.allFacts ? undefined : ['count_layer_invariants', 'linear_count_invariants', 'transient_boundary', 'movement_action', 'per_level_object_universe', 'mergeability', 'winflow', 'certified_wake_masks'],
+        familyFilter: options.allFacts ? undefined : ['count_layer_invariants', 'linear_count_invariants', 'transient_boundary', 'movement_action', 'per_level_object_universe', 'level_invariants', 'mergeability', 'winflow', 'certified_wake_masks'],
     });
     const unavailableReason = expectedAnalysisUnavailable(report, testName, sourcePath);
     if (unavailableReason) {
@@ -1106,7 +1107,8 @@ function firstCardinalityViolation(contracts) {
         const count = objectSumSnapshot(contract.objects);
         const claim = contract.exactlyZero && count !== 0 ? 'quantity.exactly_zero'
             : contract.exactlyOne && count !== 1 ? 'quantity.exactly_one'
-                : count > 1 ? 'quantity.at_most_one' : null;
+                : contract.atLeastOne && count < 1 ? 'quantity.at_least_one'
+                    : contract.atMostOne !== false && count > 1 ? 'quantity.at_most_one' : null;
         if (claim) return Object.assign({ count, claim }, contract);
     }
     return null;
@@ -1265,6 +1267,46 @@ function evaluateWincondition(wincondition) {
 function winconditionTruthSnapshot() {
     if (!canSnapshotBoard() || !state || !Array.isArray(state.winconditions)) return [];
     return state.winconditions.map(evaluateWincondition);
+}
+
+// Check the original runtime board, including starts, reloads and transitions.
+// The tagged board is only the source of the claims being tested.
+function levelInvariantChecker(report, testName) {
+    const byLevel = new Map();
+    const properties = new Map((report?.ps_tagged?.properties || [])
+        .filter(p => p.kind === 'property').map(p => [p.name, p.members]));
+    for (const fact of report?.facts?.level_invariants || []) {
+        if (fact.status === 'proved') byLevel.set(fact.value.level_index, fact.value);
+    }
+    return function check(boundary) {
+        if (!cardinalityBoardAvailable()) return 0;
+        const claims = byLevel.get(curlevel);
+        if (!claims) return 0;
+        let checks = 0;
+        function verify(key, condition, detail) {
+            checks++;
+            if (!condition) throw new Error(`${testName}: level invariant violated: ${key} on level ${curlevel} at ${boundary}, ${detail}`);
+        }
+        for (const q of claims.quantity) {
+            const actual = objectSumSnapshot(properties.get(q.name) || [q.name]);
+            if (q.min_count !== undefined) verify('min_count', actual >= q.min_count, `${q.name} ${actual} < ${q.min_count}`);
+            if (q.max_count !== undefined) verify('max_count', actual <= q.max_count, `${q.name} ${actual} > ${q.max_count}`);
+        }
+        for (const clause of claims.constant_win_truth) {
+            const wc = state.winconditions[Number(clause.id.slice(4))];
+            verify('constant_win_truth', evaluateWincondition(wc) === clause.value, clause.id);
+            if (clause.vacuous_all) {
+                // NO subject (without a target) must hold, even if ALL would
+                // also be satisfied by a nonempty subject on its target.
+                const noSubject = Array.from({ length: level.n_tiles }, (_, i) => i).every(i => {
+                    const bits = level.getCell(i).data;
+                    return wc[4] ? !wc[1].bitsSetInArray(bits) : wc[1].bitsClearInArray(bits);
+                });
+                verify('vacuous_all', wc[0] === 1 && noSubject, clause.id);
+            }
+        }
+        return checks;
+    };
 }
 
 function currentBoundaryIsTerminalWin() {
@@ -2025,6 +2067,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
     const quantityContracts = staticContract.quantityContracts;
     const groupQuantity = staticContract.groupQuantityContracts || [];
     const cardinality = staticContract.cardinalityContracts || [];
+    const checkLevel = levelInvariantChecker(staticContract.staticAnalysisReport, testName);
     const linearCountInvariants = staticContract.linearCountInvariants;
     const temporaryObjects = staticContract.temporaryObjectNames;
     const neverAppearsObjects = staticContract.neverAppearsObjectNames;
@@ -2069,6 +2112,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
     let inertLayerBoundaryChecks = 0;
     let quantityBoundaryChecks = 0;
     let cardinalityBoundaryChecks = 0;
+    let levelInvariantChecks = 0;
     let linearCountInvariantChecks = 0;
     let temporaryBoundaryChecks = 0;
     let neverAppearsBoundaryChecks = 0;
@@ -2172,6 +2216,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
         const initialCardinalityDiff = firstCardinalityViolation(cardinality);
         if (initialCardinalityDiff) throw cardinalityViolationError(testName, 'boundary: initial', initialCardinalityDiff);
         if (cardinalityBoardAvailable()) cardinalityBoundaryChecks += cardinality.length;
+        levelInvariantChecks += checkLevel('start');
         const initialBoundaryIsTerminalWin = currentBoundaryIsTerminalWin();
         if (!initialBoundaryIsTerminalWin && probeAction) {
             const restartBoundaryBeforeProbe = restartBoundaryTriggered;
@@ -2261,6 +2306,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
                 throw cardinalityViolationError(testName, `input ${inputIndex}: ${tokenLabel(inputToken)}`, cardinalityDiff);
             }
             if (cardinalityBoardAvailable()) cardinalityBoundaryChecks += cardinality.length;
+            levelInvariantChecks += checkLevel(`input ${inputIndex}`);
 
             if (resetBoundary) {
                 currentIdentity = nextIdentity;
@@ -2577,6 +2623,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
             inertLayerBoundaryChecks,
             quantityBoundaryChecks,
             cardinalityBoundaryChecks,
+            levelInvariantChecks,
             linearCountInvariantChecks,
             temporaryBoundaryChecks,
             neverAppearsBoundaryChecks,
@@ -2612,7 +2659,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
         if (!error.certificate && failureClaims.length) error.certificate = failureClaims[0];
         error.runtimeCoverage = {
             objectBoundaryChecks, staticLayerBoundaryChecks, inertLayerBoundaryChecks,
-            quantityBoundaryChecks, cardinalityBoundaryChecks, linearCountInvariantChecks, temporaryBoundaryChecks,
+            quantityBoundaryChecks, cardinalityBoundaryChecks, levelInvariantChecks, linearCountInvariantChecks, temporaryBoundaryChecks,
             neverAppearsBoundaryChecks, perLevelObjectUniverseChecks, cosmeticProjectionChecks,
             cosmeticRuleProjectionChecks, inertCommandRuleSuppressionChecks, mergeProjectionChecks,
             actionUnnecessaryBoundaryChecks, tickNoopBoundaryChecks, noAgainBoundaryChecks,
@@ -2676,6 +2723,7 @@ function runAll(options = {}) {
     let inertLayerBoundaryChecks = 0;
     let quantityBoundaryChecks = 0;
     let cardinalityBoundaryChecks = 0;
+    let levelInvariantChecks = 0;
     let linearCountInvariantChecks = 0;
     let temporaryBoundaryChecks = 0;
     let neverAppearsBoundaryChecks = 0;
@@ -2771,6 +2819,7 @@ function runAll(options = {}) {
             inertLayerBoundaryChecks += result.inertLayerBoundaryChecks;
             quantityBoundaryChecks += result.quantityBoundaryChecks;
             cardinalityBoundaryChecks += result.cardinalityBoundaryChecks;
+            levelInvariantChecks += result.levelInvariantChecks;
             linearCountInvariantChecks += result.linearCountInvariantChecks;
             temporaryBoundaryChecks += result.temporaryBoundaryChecks;
             neverAppearsBoundaryChecks += result.neverAppearsBoundaryChecks;
@@ -2825,6 +2874,7 @@ function runAll(options = {}) {
         inertLayerBoundaryChecks,
         quantityBoundaryChecks,
         cardinalityBoundaryChecks,
+        levelInvariantChecks,
         linearCountInvariantChecks,
         temporaryBoundaryChecks,
         neverAppearsBoundaryChecks,
@@ -2864,7 +2914,7 @@ function main() {
     }
 
     console.log(
-        `static_analysis_runtime_contracts: ok (${result.caseCount} cases, ${result.analysisUnavailableCount} analysis-unavailable, ${result.casesWithStaticObjects} with static objects, ${result.casesWithStaticLayers} with static layers, ${result.casesWithInertLayers} with inert layers, ${result.casesWithConstantQuantityObjects} with constant-quantity objects, ${result.casesWithLinearCountInvariants} with linear count invariants, ${result.casesWithTemporaryObjects} with temporary objects, ${result.casesWithNeverAppearsObjects} with never-appears objects, ${result.casesWithPerLevelObjectUniverse} with per-level object universes, ${result.casesWithCosmeticObjects} with projectable cosmetic objects, ${result.casesWithCosmeticRules} with cosmetic rules, ${result.casesWithInertCommandRules} with inert command rules, ${result.casesWithMergeAliases} with merge aliases, ${result.casesWithActionUnnecessary} with action-unnecessary, ${result.casesWithTickNoop} with tick-noop, ${result.casesWithNoAgain} with no-again, ${result.casesWithNoRandomReplayChecks} with no-random replay checks, ${result.casesWithWinflowCleanChecks} with winflow clean checks, ${result.casesWithCertifiedWakeMasks} with certified wake masks, ${result.objectBoundaryChecks} object-boundary checks, ${result.staticLayerBoundaryChecks} static-layer-boundary checks, ${result.inertLayerBoundaryChecks} inert-layer-boundary checks, ${result.quantityBoundaryChecks} quantity-boundary checks, ${result.cardinalityBoundaryChecks} cardinality-boundary checks, ${result.linearCountInvariantChecks} linear-count-invariant checks, ${result.temporaryBoundaryChecks} temporary-boundary checks, ${result.neverAppearsBoundaryChecks} never-appears-boundary checks, ${result.perLevelObjectUniverseChecks} per-level object-universe checks, ${result.cosmeticProjectionChecks} cosmetic-projection checks, ${result.cosmeticRuleProjectionChecks} cosmetic-rule-projection checks, ${result.cosmeticRuleOptimizerProjectionChecks} cosmetic-rule-optimizer checks, ${result.inertCommandRuleSuppressionChecks} inert-command-rule-suppression checks, ${result.mergeProjectionChecks} merge-projection checks, ${result.winflowBoundaryChecks} winflow-boundary checks, ${result.winflowCleanWinconditionChecks} winflow-clean-wincondition checks, ${result.certifiedWakeMaskChecks} certified wake-mask checks, ${result.actionUnnecessaryBoundaryChecks} action-unnecessary-boundary checks, ${result.tickNoopBoundaryChecks} tick-noop-boundary checks, ${result.noAgainBoundaryChecks} no-again checks, ${result.noRandomReplayChecks} no-random replay checks)`
+        `static_analysis_runtime_contracts: ok (${result.caseCount} cases, ${result.analysisUnavailableCount} analysis-unavailable, ${result.casesWithStaticObjects} with static objects, ${result.casesWithStaticLayers} with static layers, ${result.casesWithInertLayers} with inert layers, ${result.casesWithConstantQuantityObjects} with constant-quantity objects, ${result.casesWithLinearCountInvariants} with linear count invariants, ${result.casesWithTemporaryObjects} with temporary objects, ${result.casesWithNeverAppearsObjects} with never-appears objects, ${result.casesWithPerLevelObjectUniverse} with per-level object universes, ${result.casesWithCosmeticObjects} with projectable cosmetic objects, ${result.casesWithCosmeticRules} with cosmetic rules, ${result.casesWithInertCommandRules} with inert command rules, ${result.casesWithMergeAliases} with merge aliases, ${result.casesWithActionUnnecessary} with action-unnecessary, ${result.casesWithTickNoop} with tick-noop, ${result.casesWithNoAgain} with no-again, ${result.casesWithNoRandomReplayChecks} with no-random replay checks, ${result.casesWithWinflowCleanChecks} with winflow clean checks, ${result.casesWithCertifiedWakeMasks} with certified wake masks, ${result.objectBoundaryChecks} object-boundary checks, ${result.staticLayerBoundaryChecks} static-layer-boundary checks, ${result.inertLayerBoundaryChecks} inert-layer-boundary checks, ${result.quantityBoundaryChecks} quantity-boundary checks, ${result.cardinalityBoundaryChecks} cardinality-boundary checks, ${result.levelInvariantChecks} level-invariant checks, ${result.linearCountInvariantChecks} linear-count-invariant checks, ${result.temporaryBoundaryChecks} temporary-boundary checks, ${result.neverAppearsBoundaryChecks} never-appears-boundary checks, ${result.perLevelObjectUniverseChecks} per-level object-universe checks, ${result.cosmeticProjectionChecks} cosmetic-projection checks, ${result.cosmeticRuleProjectionChecks} cosmetic-rule-projection checks, ${result.cosmeticRuleOptimizerProjectionChecks} cosmetic-rule-optimizer checks, ${result.inertCommandRuleSuppressionChecks} inert-command-rule-suppression checks, ${result.mergeProjectionChecks} merge-projection checks, ${result.winflowBoundaryChecks} winflow-boundary checks, ${result.winflowCleanWinconditionChecks} winflow-clean-wincondition checks, ${result.certifiedWakeMaskChecks} certified wake-mask checks, ${result.actionUnnecessaryBoundaryChecks} action-unnecessary-boundary checks, ${result.tickNoopBoundaryChecks} tick-noop-boundary checks, ${result.noAgainBoundaryChecks} no-again checks, ${result.noRandomReplayChecks} no-random replay checks)`
     );
     return 0;
 }
