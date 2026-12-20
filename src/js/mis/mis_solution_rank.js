@@ -24,10 +24,14 @@ const MISSolutionRank = (function () {
 		return best;
 	}
 
-	function choose(rows, validate, different) {
+	function choose(rows, validate, different, repeats) {
 		if (rows.length > MAX_CARDS) throw new RangeError('Too many finalists');
-		const conflicts = rows.map((row, i) => rows.slice(0, i).map(other =>
-			sharedPrefix(row, other) || !different(row.board, other.board)));
+		const conflicts = rows.map((row, i) => rows.slice(0, i).map(other => {
+			// A small board distance alone is no evidence of route overlap.
+			if (!sharedPrefix(row, other)) return !different(row.board, other.board);
+			if (repeats) repeats.add(row.index);
+			return true;
+		}));
 		// Defer expensive cross-replays until a pair could reach the front.
 		// A conflict removes an edge permanently. Reconsider earlier choices
 		// so a high-ranked outlier cannot prevent a larger compatible set.
@@ -38,7 +42,10 @@ const MISSolutionRank = (function () {
 			outer: for (let i = 1; i < indices.length; i++) for (let j = 0; j < i; j++) {
 				const a = indices[i], b = indices[j], key = MAX_CARDS * a + b;
 				if (checked.has(key)) continue;
-				if (validate(rows[a], rows[b]) !== false || validate(rows[b], rows[a]) !== false) {
+				const first = validate(rows[a], rows[b]);
+				const conflict = first === false ? validate(rows[b], rows[a]) : first;
+				if (conflict !== false) {
+					if (repeats && conflict === true) repeats.add(rows[a].index);
 					conflicts[a][b] = true;
 					retry = true;
 					break outer;
@@ -102,7 +109,7 @@ const MISSolutionRank = (function () {
 		function identity(board) {
 			return board.w + 'x' + board.h + '|' + core.cellsKey(board.cells);
 		}
-		return function rank(cards, seed) {
+		return function rank(cards, seed, feedback) {
 			if (cards.length > MAX_CARDS) throw new RangeError('Too many finalists');
 			const next = new Map(), nextTraces = new Map();
 			const key = seed && identity(seed.board);
@@ -151,14 +158,19 @@ const MISSolutionRank = (function () {
 					(original && replay(row, original) !== false)) similar.push(row.index);
 				else eligible.push(row);
 			}
+			// Only confirmed conflicts witnessed during selection feed back
+			// into sampling. No additional cross-replays are needed.
+			const repeats = feedback && seed ? new Set() : null;
 			const picks = choose(eligible, (a, b) => overlaps(a.changes, b.changes) || replay(a, b),
 				(a, b) => a.w === b.w && a.h === b.h &&
-					core.boardDiffCount(a, b, model.stride) >= Math.max(2, Math.ceil(a.w * a.h * 0.02)));
+					core.boardDiffCount(a, b, model.stride) >= Math.max(2, Math.ceil(a.w * a.h * 0.02)), repeats);
 			cache = next;
 			traces = nextTraces;
 			const indices = picks.map(i => eligible[i].index);
 			const order = [...new Set([...indices, ...eligible.map(r => r.index), ...similar, ...visits.map(v => v.index)])];
-			return { indices, order, checked: rows.length, visits, similar };
+			const result = { indices, order, checked: rows.length, visits, similar };
+			if (repeats) result.bias = feedback(seed.board, model.stride, cards, { ...result, repeats });
+			return result;
 		};
 	}
 	return { create, choose, overlaps, MAX_CARDS };

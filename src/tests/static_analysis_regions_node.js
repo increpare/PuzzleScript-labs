@@ -3,6 +3,7 @@
 
 const assert = require('node:assert/strict');
 const { analyzeSource } = require('./ps_static_analysis');
+const { generationBounds } = require('../js/static_analysis');
 const { loadPuzzleScript } = require('./js_oracle/lib/puzzlescript_node_env');
 const { ensureRuleProbeState } = require('./lib/static_analysis_intra_turn_oracle');
 
@@ -62,6 +63,20 @@ function kinds(source, name = 'Token') {
     return facts(source).filter(f => f.subjects.objects.includes(name)).map(f => f.value.invariant).sort();
 }
 
+function generationReport(source, options = {}) {
+    const report = analyzeSource(source, {
+        arbitraryBoards: true,
+        familyFilter: ['mergeability', 'win_relevance', 'count_layer_invariants'],
+        ...options,
+    });
+    assert.equal(report.status, 'ok', JSON.stringify(report.errors));
+    return report;
+}
+
+function bound(source, object = 'Token') {
+    return generationBounds(generationReport(source)).find(entry => entry.object === object);
+}
+
 const row = 'row_count_preserved', column = 'column_count_preserved', component = 'component_count_preserved';
 const multiple = sourceFor(push, board + '\n\nmessage hello\n\nP.T.\n....');
 const records = facts(multiple);
@@ -81,8 +96,29 @@ assert.deepEqual(kinds(playerProperty), [component], 'a player property member c
 assert.deepEqual(kinds(multiple, 'Fence'), [], 'static objects need no regional label');
 assert.deepEqual(facts(multiple, true).map(f => f.value), [{ invariant: row, levels: [] }]);
 
+// A generator must be able to use these directions and barriers on boards
+// with completely different counts, even when the authored map lacks them.
+const arbitrary = generationReport(multiple);
+const originalReport = JSON.stringify(arbitrary);
+const limits = generationBounds(arbitrary);
+assert.equal(JSON.stringify(arbitrary), originalReport);
+assert.deepEqual(limits, generationBounds(generationReport(sourceFor(push, 'P'))));
+assert.deepEqual(limits.filter(entry => entry.object !== 'Background'), [
+    { object: 'Player', fixed: false, row: false, column: false, adjacent: true, barriers: ['Fence'] },
+    { object: 'Token', fixed: false, row: true, column: false, adjacent: true, barriers: ['Fence'] },
+    { object: 'Fence', fixed: true, row: true, column: true, adjacent: true, barriers: [] },
+]);
+assert.deepEqual(generationBounds(generationReport(multiple, { arbitraryBoards: false })), []);
+assert.deepEqual(generationBounds(generationReport(multiple, { familyFilter: 'win_relevance' })), []);
+assert.deepEqual(generationBounds(generationReport(multiple, { includePsTagged: false })), []);
+assert.deepEqual(generationBounds(JSON.parse(originalReport)), [], 'a serialized copy has no live scope provenance');
+arbitrary.facts.count_layer_invariants.find(f => f.id === 'object_Fence_count_preserved').status = 'candidate';
+assert(generationBounds(arbitrary).every(entry => entry.object !== 'Fence' && !entry.barriers.includes('Fence')));
+
 const fall = sourceFor('[ Token ] -> [ down Token ]');
 assert.deepEqual(kinds(fall), [column, component]);
+assert.equal(bound(fall).column, true);
+assert.equal(bound(fall).row, false);
 assert.deepEqual(facts(fall).find(f => f.value.invariant === column).value.levels,
     [{ level_index: 0, counts: [1, 1, 0, 1] }]);
 assert.deepEqual(kinds(sourceFor('[ Token ] -> [ randomdir Token ]')), [component]);
@@ -94,16 +130,25 @@ assert.deepEqual(kinds(sourceFor(push, 'T#\n#P')), [component, row], 'diagonal c
 
 const horizontal = 'right [ Token | no Piece no Fence ] -> [ | stationary Token ]';
 assert.deepEqual(kinds(sourceFor(horizontal)), [component, row]);
+assert.equal(bound(sourceFor(horizontal)).adjacent, true);
+assert.equal(bound(sourceFor(horizontal)).row, true);
+assert.equal(bound(sourceFor('[ Token ] [ no Piece no Fence ] -> [ ] [ stationary Token ]')), undefined);
+assert.equal(bound(sourceFor('[ Token ] [ Token ] -> [ ] [ Token ]')), undefined);
+const stacked = sourceFor('[ Token no Other ] -> [ Token random Other ]')
+    .replace('Piece =', 'Other = Player or Fence\nPiece =');
+assert(generationBounds(generationReport(stacked)).every(entry => entry.object === 'Background'));
 assert.deepEqual(kinds(sourceFor(horizontal.replace('right', 'down'))), [column, component]);
 assert.deepEqual(kinds(sourceFor('[ Token ] [ no Piece no Fence ] -> [ ] [ stationary Token ]')), [],
     'independent patterns can teleport between arbitrary cells');
 for (const gap of ['', '...']) {
     const leap = `right [ Token | ${gap} | no Piece no Fence ] -> [ | ${gap} | stationary Token ]`;
     assert.deepEqual(kinds(sourceFor(leap)), [row], 'a gap can cross a barrier');
+    assert.equal(bound(sourceFor(leap)).adjacent, false);
 }
 for (const overwrite of ['[ Background ] -> [ Background Fence ]', '[ Background ] -> [ Background no Token ]',
     '[ Fence ] -> [ random Piece ]', '[ Player ] -> [ Token ]']) {
     assert.deepEqual(kinds(sourceFor(push + '\n' + overwrite)), [], overwrite);
+    assert.equal(bound(sourceFor(push + '\n' + overwrite)), undefined, overwrite);
 }
 
 loadPuzzleScript({ messageSink: [] });
@@ -129,6 +174,7 @@ assert(level.getCell(2).get(state.objects.token.id));
 for (const [output, expectedCell, expectedKinds] of [['Token', 3, []], ['stationary Token', 2, [row]]]) {
     const source = sourceFor(`right [ Token | Player ] -> [ | ${output} ]`, 'TP.\n...');
     assert.deepEqual(kinds(source), expectedKinds);
+    assert.equal(bound(source).row, expectedKinds.includes(row));
     compileRules(source);
     assert(processInput(2));
     assert(level.getCell(expectedCell).get(state.objects.token.id));
@@ -140,6 +186,7 @@ const inherited = sourceFor(`[ Fence ] -> [ randomdir Fence ]
 right [ Token | Fence ] -> [ | Token ]
 [ vertical Token ] -> win`, 'T#P\n...', 'Player\nToken, Fence');
 assert.deepEqual(kinds(inherited), []);
+assert.equal(bound(inherited).row, false);
 assert.deepEqual(kinds(inherited.replace('[ | Token ]', '[ | stationary Token ]')), [row]);
 const [randomize, transfer, vertical] = compileRules(inherited);
 assert(randomize.tryApply(level));
@@ -158,6 +205,7 @@ for (const [remove, leavesMovement] of [
     const source = sourceFor(remove + '\n[ Token ] -> [ right Token ]', 'TP.\n...')
         .replace('Piece =', 'Duo = Player or Fence\nPiece =');
     assert.deepEqual(kinds(source), leavesMovement ? [] : [row], remove);
+    assert.equal(bound(source).row, !leavesMovement, remove);
     compileRules(source);
     assert(processInput(2));
     assert(level.getCell(leavesMovement ? 3 : 2).get(state.objects.token.id), remove);

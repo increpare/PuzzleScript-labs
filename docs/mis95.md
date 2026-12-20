@@ -396,8 +396,8 @@ generator from engine to product, and what changed as a result).
 ## Generator
 
 `src/js/mis/mis_generator.js` is shared by the workers and
-`src/tests/mis_generator_profile_node.js`. For each candidate it runs one
-assessment: a primary search, plus the difficulty lanes only when the candidate
+`src/tests/mis_generator_profile_node.js`. For each candidate that passes
+the goal checks, it runs a primary search plus the difficulty lanes only when the candidate
 could make the shortlist. The generator doesn't prove shortest solutions: the
 app proves the suggestion cards on screen instead, on its background worker,
 and shows ≈ until then. Each candidate's solver budget starts at 7× the current level's own
@@ -418,6 +418,35 @@ and scaling `choose` counts respectively; the web application enables neither.
 The app runs `hardwareConcurrency − 1` generator workers (`?genWorkers=N`)
 and pauses level-health checks while generating.
 
+### Ruling out impossible edits
+
+The generator can skip a search when a win condition contradicts a proved
+constraint. It counts objects and computes reachable regions **on the edited
+board**. A wall added by the transform can cut off a crate. Removing the
+same wall can put a target back in reach.
+
+* With `all Target on Crate`, every target needs a distinct crate. Spare
+  crates are fine. With `all Crate on Target`, every crate needs somewhere
+  to go. The check can also spot two targets competing for one reachable
+  crate, even when there are enough crates elsewhere on the board.
+* If a crystal can split into two shards and `2 × Crystal + Shard` stays
+  constant, one crystal can supply two shards. A total of one rules out a
+  goal requiring two separate tiles covered by shards.
+* If the only way to remove shards consumes pairs, an odd count rules out
+  `no Shard`. An even count still needs a solver.
+
+The meter includes these rejections in the unsolvable count. Hover over
+**ruled out before solving** for an example with the win-condition line.
+The current level gets its own explanation when the solver reports it
+unsolvable and a proof applies. Checks use the original game. Random games,
+rules that can issue `win`, and unsupported cases go through ordinary search.
+
+For suitable coverage goals, half of **Auto** can also try moving one
+misplaced object to an unlocked, empty tile. The new placement must pass
+all applicable goal checks and preserve any active structure constraints.
+If that fails, Auto can sample a different edit. Individual presets and
+written transforms keep their specified edits.
+
 ### Keeping multi-cell pieces together
 
 **Auto** can learn the shape of a piece from repeated placements in the
@@ -427,11 +456,44 @@ irregular 15-cell footprint and uses several of its parts more than once.
 These are conventions of the starting layouts. The rules can still pull the
 parts apart during play.
 
-When there are applicable hints, half of Auto's search jobs use the ordinary
-presets. The other half can translate a whole piece, or sample a preset and
-keep only edits preserving the active shapes and count constraints. Both
-searches have independent histories. An odd worker alternates between them.
-They use the same solver, rule goals and replay checks.
+Sponge also has 24 groups of four Target tiles across its ten levels.
+Each group has the same 2×2 footprint as a crate. Auto can move a whole
+goal independently of a crate. For example, it can move a goal from under
+one crate to another. This changes which crate the player must deliver.
+Touching goals still count as separate groups.
+
+Auto looks for this pattern when a win condition requires every fixed
+marker to be covered by one of the parts of a moving piece. At least two
+playable starts must show the pattern. Every start must have complete
+groups and the same number of pieces and goals. If an edit breaks that
+pattern, the next run drops the goal hint and can still use intact pieces.
+The solver works with the game's actual win conditions throughout.
+
+When a single multi-cell player fills most of a room, it can have no
+alternative starting position until something else moves. For a single
+`all Marker on Mover` goal (or its reverse), Auto can move a marker, a
+movable object, or two of the same kind within the room. It can also
+slide an isolated interior obstacle one square or shift the player one
+square while relocating up to two markers or movable objects in the way.
+For example, the elephant can start one row higher if a log goes into
+the space it leaves behind. These edits preserve each object count.
+
+Auto finds the room by following connected floor through the player,
+markers and movable objects. It keeps unfamiliar stacks and outer walls
+in place during these edits. A lock on the player still allows changes
+elsewhere. You can apply one variation and run Auto again to change a
+second part of the layout. The [Elephant results](benchmarks/2026-12-20-mis-goal-feasibility.md#tight-rooms-in-elephant)
+also show how a longer solution can lead back to the original puzzle.
+
+When hints apply, half of Auto's search jobs use the ordinary presets.
+The other half can translate whole pieces over several cells. They take
+turns trying different pieces and sample placements without replacement
+within a batch. When matching goals apply, the guided jobs first try intact
+layouts, favouring moves of uncovered pieces and transfers of filled goals.
+They then sample presets and keep edits that preserve the active shapes
+and count constraints. Both searches have independent histories. An odd
+worker alternates between them. They use the same solver, rule goals and
+replay checks.
 
 Each run binds the hints to the board you are editing. It skips an incomplete
 shape and keeps the number of copies of each complete shape. A locked part
@@ -440,14 +502,81 @@ only if that pairing already occurs in the starting layout. This keeps the
 elephant out of walls even though walls occupy another collision layer.
 Weighted totals and residues are computed from
 the current counts when a term is present. For Sponge these include
-`2 × thick + thin` and the parity of `thin`. With no applicable hints Auto
-uses ordinary presets throughout.
+`2 × thick + thin` and the parity of `thin`. These help preserve the design
+of a Sponge level. Its win condition concerns crates covering targets, so
+changing the amount of sponge alone does not prove a level impossible.
+Auto uses ordinary presets throughout when neither structure hints nor
+goal guidance apply.
 
 **Structure kept** marks suggestions from either search that pass those
 checks. **Structure first** ranks these by difficulty ahead of the remaining
 cards. **Hardest** stays the default. The meter counts retained matching
 boards that beat the starting effort, or all matching boards while there is
 no starting score. Different boards can have identical solutions.
+
+### Comparing solutions
+
+Choose **Rank by → Different solutions** to look for different ways to
+solve the puzzle. A separate worker replays up to 24 unpinned suggestions
+at a time under the original rules, starting with intact structures and
+higher effort. It keeps the previous picks in contention while bringing
+in up to eight untested suggestions per batch. Within each batch it looks
+for the largest group of up to four suggestions that pass the following
+checks, breaking ties in that order.
+
+- Each saved solution wins its own board and fails on every other board
+  in the group. Each pair of boards differs on at least two tiles and
+  at least 2% of the grid.
+- A solution that reaches the original starting board gets a label
+  showing when it happened. The comparison uses the board after
+  `run_rules_on_level_start` and `again` have settled. It also checks
+  whether the candidate solution wins the original level and, when
+  available, whether the original solution wins the candidate.
+- Two routes count as similar if a consecutive run of identical object
+  additions and removals at the same locations covers at least four moves
+  and 75% of the shorter route. This also applies to the original route
+  when available. Moving a static decoration cannot disguise the same
+  sequence of pushes. Inputs that leave the board unchanged are skipped.
+
+The worker marks a group only when it finds at least two qualifying
+suggestions. Other cards remain available in the usual list. Pinned
+cards keep their positions. The check runs again when a shortest-path
+proof changes a solution. Random games and checks that exceed the
+worker budget keep the structure and effort ordering without marks.
+
+These are comparisons of specific routes. Other winning routes may exist.
+On [Elephant 8](benchmarks/2026-12-20-mis-goal-feasibility.md#ranking-saved-solutions)
+the four varied routes included three easier levels. **Hardest** remains
+the default and the comparison never changes solver effort.
+
+### Using solution diversity during generation
+
+Select **Auto** and **Different solutions**. You can change the ranking
+while generation is running. Look for **solution-guided** in the meter.
+The ordinary Auto search continues. The guided search tries other edits
+first when a particular kind of edit keeps producing familiar routes.
+For example, moving the player may keep adding a walk back to the original
+start. Auto can try moving a crate or a goal sooner.
+
+The generator groups edits by which object types changed position or
+count. It defers a group when verified repeats outnumber other checked
+edits in that group by at least two in the current batch. It uses the
+replay checks above, including conflicts between suggestions. Simply
+missing a place in the top four doesn't count as a repeat.
+
+Each producer looks ahead at most four draws at a time and keeps up to
+eight deferred boards. The oldest waiting board gets a turn at least
+once every four draws. Locks, the feasibility checks and the solver
+still apply to every selected proposal. A replay preference cannot
+establish that a board is unsolvable.
+
+Running levels share one replay worker and learn separately, even in the
+background. Switching away from **Different solutions** stops the feedback.
+Written transforms and single presets keep their usual sampling. Guidance
+requires a valid Auto transform certificate, deterministic rules and room
+for two boards within the 32 KiB queue per producer.
+See the [paired generation measurements](benchmarks/2026-12-20-mis-goal-feasibility.md#feeding-solution-comparisons-back-into-auto)
+for the tradeoff between variety and solver effort.
 
 ### Transform analysis
 
@@ -563,6 +692,7 @@ thesis's findings.
   scripts.
 - `src/tests/mis_core_node.js`: Node checks for the core and the native adapter.
 - `src/js/mis/mis_generator.js`: instrumented generation loop (adaptive step size).
+- `src/js/mis/mis_feasibility.js` and `mis_spatial.js` check goal bounds and reachable placements. `mis_guided.js` samples structure-preserving edits and tries single-object repairs. `mis_room.js` coordinates changes around a single player assembly. See the [rejection and generation benchmarks](benchmarks/2026-12-20-mis-goal-feasibility.md).
 - `src/js/mis/mis_transform_analysis.js`: transform analysis and the session certificate; checks in `src/tests/mis_transform_analysis_node.js`.
 - `src/tests/mis_backend_bench_node.js`: JS vs wasm solver benchmark (`--dump-grids` feeds `native/wasm/mis_wasm_bench_native.cpp` for x86).
 - `src/tests/mis_generator_profile_node.js`: per-phase / per-state / harder-per-minute generator profile (`make mis_generator_profile`).

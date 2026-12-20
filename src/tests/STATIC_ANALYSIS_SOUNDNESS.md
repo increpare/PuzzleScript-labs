@@ -133,6 +133,48 @@ and after inputs, including restores. It independently checks barrier
 occupancy and connectivity. Focused examples and counterexamples live in
 `static_analysis_{deltas,conservation,regions}_node.js`.
 
+### Rejecting generated boards
+
+The MIS95 generator uses the original compiled win masks, including both
+aggregate flags. A rejection proves a necessary condition false. An accepted
+board still needs search. Any rule that can win directly, including a late
+rule, disables goal proofs for the whole game. Random games also bypass them.
+
+* `generationBounds` accepts a live analysis made with `arbitraryBoards`.
+  Authored counts and connected components have no authority over edits.
+  The generator checks the candidate's representation, including layer
+  occupancy and background, and recomputes counts and positions. The
+  transport analysis considers inactive replacements, implicit clears,
+  overlapping writes, player input and inherited movement. Uncertain
+  transfers lose their bounds. Permanent obstacles must share the moving
+  object's collision layer.
+* For `all A on B`, compare a lower bound on occupied A tiles with an
+  upper bound on occupied B tiles. An empty A succeeds. With a fixed A,
+  match every distinct A tile to a conserved B instance. With a fixed B
+  and moving A, require a distinct B tile per A instance only if A occupies
+  one exclusive layer. A union across layers can share a tile. A fixed
+  aggregate uses the intersection of its members' positions.
+* A matching edge means a placement might be possible. It ignores pushing
+  geometry, the order of moves and competition for floor space. A mobile
+  object constrained to a row or column cannot detour off that axis. For
+  jumps, check only the axis and destination obstacles. Group units and
+  destinations with identical choices. A failed augmenting search proves
+  that a set of required tiles has fewer reachable places than its size.
+  Exceeding the graph or work limits abandons the proof.
+* For an exact positive sum `S` that covers every alternative on a side,
+  each occupied tile costs at least the smallest coefficient among those
+  alternatives. This gives an upper bound. If every term of the sum
+  belongs to that side, each tile can hold at most the sum of the largest
+  coefficients per collision layer. This gives a lower bound. A nonzero
+  residue also gives a lower bound because the weights are positive.
+  Residues alone never provide an upper bound. These formulas apply to
+  unions, excluding multi-object AND masks.
+
+`make mis_tests` exercises the worker, the desktop dispatch paths, weighted
+and modular examples with original-game BFS, and 2,000 comparisons against
+an independent exhaustive assignment oracle. See the [benchmark protocol](../../docs/benchmarks/2026-12-20-mis-goal-feasibility.md)
+for corpus sampling and cross-replay checks.
+
 ## Multi-cell pieces in authored levels
 
 `authored_composites` is a candidate family. A shared legend property,
@@ -158,6 +200,40 @@ layout candidates. The preset builder uses a separate pass over real
 starting boards. See `static_analysis_composites_node.js`,
 `mis_structures_node.js` and `mis_guided_node.js` for inference, exact
 tiling and cross-backend checks.
+
+The worker can supply another layout hint in `structure.goals`. The shape
+export alone has no compiled win masks. With those masks, MIS checks
+`all Marker on Body` for one fixed marker and an OR of the moving parts
+of one multi-cell body on a single layer. Each cell has one part. The
+marker must occupy a different layer. Across every authored start the
+marker tiles must decompose into the same number of translated footprints
+as the bodies. At least two starts must contain examples. An edited seed
+must pass the tiling and multiplicity checks again.
+
+Within one shape, two copies may touch but must never share a tile, even
+when the colliding parts occupy different layers. Two objects at the same
+offset of a single copy may travel together. The marker footprint and body
+are independent shapes, so a change can leave them partially overlapping.
+This only affects guided sampling and the structure indicator. The goal
+checker never relies on a body remaining rigid during play. See
+`mis_goal_shapes_node.js` for positive and negative examples.
+
+The optional `structure.room` hint uses one compiled ALL/ON relation
+between a static marker and a moving object, in either order. Both masks
+must identify single non-player objects on different, non-background
+layers. The mover can be created or destroyed. In Elephant, picking up a
+log replaces it with a carried log, so the room hint applies even though
+the goal checker has no count bound for that relation.
+
+Room edits require one complete player assembly on separate tiles,
+plain floor and both loose roles in its component. They relocate
+individual bits after vacating all sources. Static obstacles on the
+mover's layer can slide only between isolated interior positions.
+This notion of a room describes permissible starting edits. The solver
+can still visit overlaps or regions absent from those edits. An infeasible
+room proposal is skipped because the general regional repair could
+move a target across a decorative boundary. See `mis_structures_node.js`
+for a regression with a horizontal mover and three words per tile.
 
 ## Movement, random replacements and collision layers
 

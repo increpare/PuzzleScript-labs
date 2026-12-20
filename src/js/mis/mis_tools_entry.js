@@ -3,6 +3,8 @@
 const { createCanonicalizer } = require('../canonicalize_core');
 const { decanonicalizeSemantic } = require('../decanonicalize_core');
 const { createStructurePolicy } = require('./mis_structures');
+const { checkFeasibility } = require('./mis_feasibility');
+const { solutionLookahead } = require('./mis_solution_search');
 const canonicalizer = createCanonicalizer();
 
 function validate(source) {
@@ -56,4 +58,4 @@ function canonicalize(source, options = {}) {
     }
 }
 
-module.exports = { canonicalize, createStructurePolicy };
+module.exports = { canonicalize, createStructurePolicy, checkFeasibility, solutionLookahead };

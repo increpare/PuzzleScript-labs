@@ -54,7 +54,7 @@ function createStructurePolicy(model, board, structure, locked) {
         return true;
     }
 
-    const marks = [];
+    let marks;
     function compileShape(shape) {
         if (!Array.isArray(shape?.cells) || !shape.cells.length) return null;
         const parts = [];
@@ -79,15 +79,8 @@ function createStructurePolicy(model, board, structure, locked) {
         const anchor = parts[0];
         const copies = initial(anchor.id) / members.get(anchor.id);
         if (!Number.isInteger(copies)) return null;
-        const repeated = new Map();
         for (const [id, multiplicity] of members) {
             if (initial(id) !== copies * multiplicity) return null;
-            if (multiplicity > 1) {
-                // One reusable bit per tile for each repeated name. Unique
-                // members can never be shared by two distinct translations.
-                marks[repeated.size] ??= new Uint32Array(Math.ceil(size / 32));
-                repeated.set(id, marks[repeated.size]);
-            }
             if (!overlaps.has(id)) {
                 // Check both directions. A player part can cross a wall on
                 // another layer just as easily as a wall can cover a player.
@@ -100,6 +93,7 @@ function createStructurePolicy(model, board, structure, locked) {
                 overlaps.set(id, allowed);
             }
         }
+        const offsets = new Set();
         let minX = 0, minY = 0, maxX = w - 1, maxY = h - 1;
         for (const part of parts) {
             const x = part.dx - anchor.dx, y = part.dy - anchor.dy;
@@ -109,30 +103,33 @@ function createStructurePolicy(model, board, structure, locked) {
             minY = Math.max(minY, -y);
             maxY = Math.min(maxY, h - 1 - y);
             part.offset = x * h + y;
-            part.used = repeated.get(part.id);
+            // Same-copy companions on separate layers share one footprint tile.
+            part.firstAtOffset = !offsets.has(part.offset);
+            offsets.add(part.offset);
         }
-        return { anchor, parts, copies, members, repeated, minX, maxX, minY, maxY };
+        marks ??= new Uint32Array(Math.ceil(size / 32));
+        return { anchor, parts, copies, members, minX, maxX, minY, maxY };
     }
 
     // With translation only, the first unconsumed anchor bit must start a
-    // copy. Check every member, consuming repeated names exactly once. The
+    // copy. Check every member, consuming each footprint tile exactly once. The
     // seed multiplicities then exclude orphans, extras and missing copies.
     function tiles(b, shape, visit) {
         const { anchor, parts, minX, maxX, minY, maxY } = shape;
-        for (const used of shape.repeated.values()) used.fill(0);
+        marks.fill(0);
         let copies = 0;
         for (let tile = 0; tile < size; tile++) {
-            if (!has(b, tile, anchor.id) || (anchor.used && (anchor.used[tile >>> 5] & (1 << (tile & 31))))) continue;
+            if (!has(b, tile, anchor.id) || (marks[tile >>> 5] & (1 << (tile & 31)))) continue;
             const x = Math.floor(tile / h), y = tile % h;
             if (x < minX || x > maxX || y < minY || y > maxY) return false;
             let movable = true;
-            for (const { id, offset, used } of parts) {
+            for (const { id, offset, firstAtOffset } of parts) {
                 const dest = tile + offset;
                 if (!has(b, dest, id) || !compatible(b, dest, id)) return false;
-                if (used) {
+                if (firstAtOffset) {
                     const bit = 1 << (dest & 31);
-                    if (used[dest >>> 5] & bit) return false;
-                    used[dest >>> 5] |= bit;
+                    if (marks[dest >>> 5] & bit) return false;
+                    marks[dest >>> 5] |= bit;
                 }
                 if (frozen && frozen[dest]) movable = false;
             }
@@ -149,6 +146,25 @@ function createStructurePolicy(model, board, structure, locked) {
         if (!shape || !tiles(board, shape)) continue;
         shapes.push(shape);
         for (const id of shape.members.keys()) fixed.add(id);
+    }
+    // Rebind the authored marker patterns to this edited seed. A partial
+    // group or a different number of bodies disables just the marker hint.
+    let goalCount = 0;
+    for (const spec of structure.goals || []) {
+        if (!Array.isArray(spec?.covers) || !spec.covers.length) continue;
+        const ids = new Set(spec.covers.map(resolve));
+        const body = shapes.find(s => !s.body && !s.goal && s.members.size === ids.size &&
+            [...s.members.keys()].every(id => ids.has(id)));
+        if (!body) continue;
+        const goal = compileShape(spec);
+        if (!goal || goal.members.size !== 1 || fixed.has(goal.anchor.id) || goal.copies !== body.copies ||
+            goal.parts.length !== body.parts.length || !tiles(board, goal)) continue;
+        goal.body = body;
+        body.goal = goal;
+        goal.blockers = siblings.get(objects[body.anchor.id].layer).filter(id => !ids.has(id));
+        shapes.push(goal);
+        goalCount++;
+        fixed.add(goal.anchor.id);
     }
     const sums = [];
     function total(terms, modulus, getCount) {
@@ -199,57 +215,135 @@ function createStructurePolicy(model, board, structure, locked) {
         return true;
     }
 
-    function move(parent, rng) {
-        if (!shapes.length) return null;
-        // Sample a bounded reservoir, never the source/destination product.
+    const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+    function write(b, shape, origin, on) {
+        for (const { id, offset } of shape.parts) {
+            const index = (origin + offset) * stride + (id >>> 5);
+            if (on) b.cells[index] |= 1 << (id & 31);
+            else b.cells[index] &= ~(1 << (id & 31));
+        }
+    }
+
+    // The source is already vacant. Adjacent shifts can reuse its cells
+    // without replacing other occupants or moving the floor underneath.
+    function fitsAt(b, shape, origin) {
+        for (const { id, offset } of shape.parts) {
+            const tile = origin + offset;
+            if (frozen?.[tile] || has(b, tile, id) || !compatible(b, tile, id)) return false;
+            if (shape.blockers?.some(other => has(b, tile, other))) return false;
+        }
+        return true;
+    }
+
+    function placements(b, source, sources, rng) {
+        const { shape, tile } = source;
+        const { minX, minY, maxX, maxY } = shape;
+        const tried = new Set([tile]);
+        const nearby = [], distant = [], aligned = new Set();
+        function tryAt(x, y, list) {
+            if (x < minX || y < minY || x > maxX || y > maxY) return;
+            const dest = x * h + y;
+            if (tried.has(dest)) return;
+            tried.add(dest);
+            if (fitsAt(b, shape, dest)) list.push(dest);
+        }
+        // Walk the space of intact translations. This is a way of sampling
+        // layouts, not a claim that the rules can move the piece this way.
+        const first = Math.floor(rng() * 4);
+        for (let i = -1; i < nearby.length && nearby.length < 16; i++) {
+            const t = i < 0 ? tile : nearby[i];
+            for (let j = 0; j < 4; j++) {
+                const [dx, dy] = directions[(first + j) % 4];
+                tryAt(Math.floor(t / h) + dx, t % h + dy, nearby);
+            }
+        }
+        // A goal can move independently of the piece that covers it. Give
+        // the player a different piece to deliver, or offset the goal by
+        // one step so it is only partially covered.
+        if (shape.body) for (const other of sources) {
+            if (other.shape !== shape.body || other.covered) continue;
+            const x = Math.floor(other.tile / h) + shape.anchor.dx - shape.body.anchor.dx;
+            const y = other.tile % h + shape.anchor.dy - shape.body.anchor.dy;
+            tryAt(x, y, nearby);
+            aligned.add(x * h + y);
+            for (const [dx, dy] of directions) tryAt(x + dx, y + dy, nearby);
+        }
+        // Include disconnected and farther placements without scanning the
+        // board for every copy. Sample both axes, even on very tall boards.
+        for (let i = 0; i < 16; i++) {
+            tryAt(minX + Math.floor(rng() * (maxX - minX + 1)),
+                minY + Math.floor(rng() * (maxY - minY + 1)), distant);
+        }
+        return { nearby, distant, aligned };
+    }
+
+    function batch(parent, scratch, rng) {
+        // Bound both the number of sources and the placements per source.
+        // Store offsets only. A second worker may have a different order.
         const sources = [];
         let seen = 0;
         if (!inspect(parent, (shape, tile) => {
             seen++;
             const index = seen <= 12 ? seen - 1 : Math.floor(rng() * seen);
-            if (index < 12) sources[index] = { shape, tile };
-        }) || !sources.length) return null;
+            if (index >= 12) return;
+            const covered = shape.goal && shape.parts.every(p => has(parent, tile + p.offset, shape.goal.anchor.id));
+            const emptyGoal = shape.body && !shape.parts.some(p =>
+                shape.body.parts.some(part => has(parent, tile + p.offset, part.id)));
+            sources[index] = { shape, tile, covered, emptyGoal };
+        })) return [];
+        for (const source of sources) {
+            const { shape, tile } = source;
+            write(scratch, shape, tile, false);
+            Object.assign(source, placements(scratch, source, sources, rng));
+            write(scratch, shape, tile, true);
+        }
+        // Give each piece a turn before repeating one. Prefer to keep the
+        // initial number of filled goals by transferring an occupied goal
+        // to an unmarked body. Save partial overlaps for later rounds.
+        const moves = [];
+        for (const { shape, tile, nearby, distant, covered, emptyGoal, aligned } of sources) {
+            const rounds = [0, 0];
+            while (nearby.length) {
+                const dest = nearby.splice(Math.floor(rng() * nearby.length), 1)[0];
+                // Empty goal to filled body would sometimes solve the board
+                // outright. Moving a marker off a body can strand that body.
+                const tier = covered || (shape.body && (emptyGoal || !aligned.has(dest))) ? 1 : 0;
+                moves.push({ shape, tile, dest, tier, round: rounds[tier]++, order: rng() });
+            }
+            for (const [round, dest] of distant.entries()) moves.push({ shape, tile, dest, tier: 2, round, order: rng() });
+        }
+        return moves.sort((a, b) => b.tier - a.tier || b.round - a.round || b.order - a.order);
+    }
+
+    // Desktop producers share a job's program but each owns its RNG. Never
+    // share a cursor or an elite parent's placements between producers.
+    const pending = new WeakMap();
+    function move(parent, rng, firstBatchOnly = false) {
+        if (!shapes.length || !fits(parent)) return null;
+        let moves = parent === board && pending.get(rng);
+        if (firstBatchOnly && moves && !moves.length) return null;
         const next = { w, h, cells: new Int32Array(parent.cells) };
-        let attempts = 0;
-        while (sources.length) {
-            const { shape, tile } = sources.splice(Math.floor(rng() * sources.length), 1)[0];
-            const { parts, minX, minY, maxX, maxY } = shape;
-            function write(origin, on) {
-                for (const { id, offset } of parts) {
-                    const index = (origin + offset) * stride + (id >>> 5);
-                    if (on) next.cells[index] |= 1 << (id & 31);
-                    else next.cells[index] &= ~(1 << (id & 31));
-                }
-            }
-            // Vacate all members first, so a one-cell shift may reuse a
-            // source tile without losing the previous member or its overlays.
-            write(tile, false);
-            const width = maxX - minX + 1, height = maxY - minY + 1;
-            const area = width * height, start = Math.floor(rng() * area);
-            const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-            const first = Math.floor(rng() * 4);
-            for (let i = 0; i < 4 + Math.min(area, 16); i++) {
-                const [dx, dy] = dirs[(first + i) % 4];
-                const pos = (start + i - 4) % area;
-                const x = i < 4 ? Math.floor(tile / h) + dx : minX + Math.floor(pos / height);
-                const y = i < 4 ? tile % h + dy : minY + pos % height;
-                const dest = x * h + y;
-                if (dest === tile || x < minX || x > maxX || y < minY || y > maxY) continue;
-                if (parts.some(({ id, offset }) => {
-                    const target = dest + offset;
-                    return (frozen && frozen[target]) || has(next, target, id) || !compatible(next, target, id);
-                })) continue;
-                write(dest, true);
-                if (inspect(next)) return next;
-                if (++attempts >= 12) return null;
-                write(dest, false);
-            }
-            write(tile, true);
+        if (!moves?.length) {
+            moves = batch(parent, next, rng);
+            if (parent === board) pending.set(rng, moves);
+        }
+        for (let i = 0; i < 12 && moves.length; i++) {
+            const { shape, tile, dest } = moves.pop();
+            write(next, shape, tile, false);
+            write(next, shape, dest, true);
+            if (inspect(next)) return next;
+            write(next, shape, dest, false);
+            write(next, shape, tile, true);
         }
         return null;
     }
 
-    return { shapeCount: shapes.length, sumCount: sums.length, accepts: candidate => inspect(candidate), move };
+    const playerParts = structure.room && shapes.length === 1 && shapes[0].copies === 1 &&
+        [...fixed].every(id => players.has(id)) && [...players].every(id => fixed.has(id) || !initial(id))
+        ? shapes[0].parts.length : 0;
+    return { shapeCount: shapes.length, goalCount, sumCount: sums.length, playerParts,
+        accepts: candidate => inspect(candidate), move };
 }
 
 module.exports = { createStructurePolicy };

@@ -95,7 +95,7 @@ const MISGenerationPool = (function () {
 			const splits = new Map();
 			next.forEach(function (levels, i) {
 				for (const j of levels) {
-					if (j.payload.hybrid !== true) continue;
+					if (j.payload.hybrid !== true && j.solutionBias === null) continue;
 					if (!splits.has(j)) splits.set(j, []);
 					splits.get(j).push(i);
 				}
@@ -185,34 +185,43 @@ const MISGenerationPool = (function () {
 					slots.forEach(function (slot, i) {
 						if (destroyed) return;
 						const assigned = new Map(), levels = new Map();
+						let changed = false;
 						next[i].forEach(function (j) {
 							const split = splits.get(j);
 							function assign(guided) {
 								const jobId = guided ? split.guidedId : j.id;
 								const old = slot.assignments.get(jobId);
-								const a = old && old.revision === j.revision ? old : Object.assign({}, j.payload, {
-									jobId, revision: j.revision, generationEpoch: ++epoch,
-									seed: ((j.payload.seed >>> 0) + slot.index * 7919 + (guided ? 0x80000000 : 0)) >>> 0,
-								}, split ? { logicalJobId: j.id, guided } : {});
+								const reused = old && old.revision === j.revision;
+								let a = old;
+								if (!reused || (old.hybrid === true) !== !!split || (guided && old.solutionBias !== j.solutionBias)) {
+									// Refresh the wire snapshot without restarting a surviving search.
+									a = Object.assign({}, j.payload, {
+										jobId, revision: j.revision, generationEpoch: reused ? old.generationEpoch : ++epoch,
+										seed: ((j.payload.seed >>> 0) + slot.index * 7919 + (guided ? 0x80000000 : 0)) >>> 0,
+									}, split ? { hybrid: true, logicalJobId: j.id, guided } : {});
+									if (guided) a.solutionBias = j.solutionBias;
+									changed = true;
+								}
 								assigned.set(jobId, a);
 								if (!levels.has(j.id)) levels.set(j.id, a);
 							}
 							if (!split || !split.guided.has(i)) assign(false);
 							if (split && (split.guided.has(i) || split.both === i)) assign(true);
 						});
+						changed = changed || assigned.size !== slot.assignments.size;
 						slot.levels = levels;
 						slot.assignments = assigned;
-						post(slot);
+						if (changed || slot.h.dead) post(slot);
 					});
 				} while (balanceAgain && !destroyed);
 			} finally { balancing = false; }
 		}
 
 		return {
-			start: function (id, payload) {
+			start: function (id, payload, guideSolutions = false) {
 				if (destroyed) return;
 				const current = ++revision;
-				jobs.set(id, { id: id, revision: current, payload: Object.assign({}, payload) });
+				jobs.set(id, { id: id, revision: current, payload: Object.assign({}, payload), solutionBias: guideSolutions ? [] : null });
 				try { ensureWorkers(); }
 				catch (e) {
 					jobs.delete(id);
@@ -221,6 +230,18 @@ const MISGenerationPool = (function () {
 				rebalance();
 				if (!destroyed) notify();
 				return current;
+			},
+			setSolutionBias: function (id, bias) {
+				const j = jobs.get(id);
+				if (!j) return;
+				if (bias !== null && (!Array.isArray(bias) || !bias.every(s => typeof s === 'string'))) {
+					throw new TypeError('Expected an array of edit masks or null');
+				}
+				// An empty list enables the guided lane before its first examples arrive.
+				const old = j.solutionBias;
+				if (bias === null ? old === null : old && old.length === bias.length && bias.every((s, i) => s === old[i])) return;
+				j.solutionBias = bias && bias.slice();
+				rebalance();
 			},
 			pause: function (id) {
 				if (destroyed || !jobs.delete(id)) return;

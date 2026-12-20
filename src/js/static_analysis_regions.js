@@ -4,7 +4,7 @@
 // engine's subsequent one-cell movement. Neither phase may cross the region.
 // The global count and collision-layer proofs are prerequisites, not enough
 // on their own: a count-preserving replacement can teleport an object.
-function transportBounds(psTagged, helpers) {
+function transportBounds(psTagged, helpers, forGeneration = false) {
     const { playerObjectNameSet, movementBitsForName, lhsCellExcludesObject, cellObjectWrites } = helpers;
     const players = playerObjectNameSet(psTagged);
     const cardinal = movementBitsForName('orthogonal');
@@ -36,7 +36,14 @@ function transportBounds(psTagged, helpers) {
                 bound.evidence.add(rule.id);
             }
         }
-        if (!rule.tags.object_mutating) continue;
+        if (forGeneration) {
+            // Generation needs a proof for every legal placement. Inspect
+            // even identity and inactive replacements for implicit layer
+            // clears, and do not net conflicting writes across matches.
+            for (const { object } of helpers.ruleOverlapWriteConflicts(psTagged, rule)) {
+                bounds.get(object).known = false;
+            }
+        } else if (!rule.tags.object_mutating) continue;
         if (rule.lhs.length !== rule.rhs.length) return new Map();
         for (const [row, lhsRow] of rule.lhs.entries()) {
             const rhsRow = rule.rhs[row];
@@ -65,6 +72,11 @@ function transportBounds(psTagged, helpers) {
                     }
                     const delta = Number(sets.has(name)) - Number(present);
                     if (!delta) continue;
+                    if (forGeneration && !rule.tags.solver_state_active) {
+                        // The count proof did not include this replacement.
+                        bound.known = false;
+                        continue;
+                    }
                     if (delta > 0 && outputs[0].movement === null) bound.inherits = true;
                     if (!changes.has(name)) changes.set(name, []);
                     changes.get(name).push({ index, delta });
@@ -110,6 +122,43 @@ function transportBounds(psTagged, helpers) {
         }
     }
     return bounds;
+}
+
+// These constraints do not depend on the authored board or any of its
+// counts. The caller must establish one occupant per layer in the proposed
+// start and compute its own component labels from the permanent barriers.
+function deriveGenerationBounds(tagged, counts, helpers) {
+    const proved = new Map(counts.filter(item => item.family === 'count_layer_invariants'
+        && item.status === 'proved' && item.blockers.length === 0 && item.subjects.objects?.length === 1)
+        .map(item => [item.id, item.subjects.objects[0]]));
+    const bounds = transportBounds(tagged, helpers, true);
+    const eligible = [...bounds.values()].filter(({ object, known }) => {
+        const layer = tagged.collision_layers[object.layer];
+        return known && layer.tags.layer_exclusivity_proved === true
+            && layer.exclusivity_analysis.blockers.length === 0
+            && object.tags.quantity?.never_increases && object.tags.quantity.never_decreases
+            && proved.get(`object_${object.name}_count_preserved`) === object.name;
+    });
+    const fixedObjects = new Set(eligible.filter(({ object, directions, transferred }) =>
+        !directions && !transferred && object.tags.static === true
+        && proved.get(`object_${object.name}_static`) === object.name).map(bound => bound.object.name));
+    const horizontal = helpers.movementBitsForName('horizontal');
+    const vertical = helpers.movementBitsForName('vertical');
+    const results = [];
+    for (const { object, directions, adjacent } of eligible) {
+        const fixed = fixedObjects.has(object.name);
+        if (!fixed && !directions) continue;
+        results.push({
+            object: object.name,
+            fixed,
+            row: !(directions & vertical),
+            column: !(directions & horizontal),
+            adjacent,
+            barriers: tagged.collision_layers[object.layer].objects
+                .filter(name => name !== object.name && fixedObjects.has(name)),
+        });
+    }
+    return results;
 }
 
 function connectedRegions(level, barriers, cells) {
@@ -214,4 +263,4 @@ function deriveRegionalCountFacts(psTagged, state, helpers) {
     return results;
 }
 
-module.exports = { deriveRegionalCountFacts };
+module.exports = { deriveRegionalCountFacts, deriveGenerationBounds };

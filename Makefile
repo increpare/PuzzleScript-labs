@@ -1961,7 +1961,11 @@ mis_tests:
 	$(NODE) --test src/tests/mis_solution_rank_node.cjs
 	$(NODE) src/tests/mis_generation_pool_node.js
 	$(NODE) src/tests/mis_structures_node.js
+	$(NODE) src/tests/mis_goal_shapes_node.js
 	$(NODE) src/tests/mis_guided_node.js
+	$(NODE) src/tests/mis_spatial_node.js
+	$(NODE) src/tests/mis_feasibility_weighted_node.js
+	$(NODE) src/tests/mis_feasibility_node.js
 	$(NODE) --test src/tests/mis_recovery_node.cjs
 	$(NODE) src/tests/mis_core_node.js
 	$(NODE) src/tests/mis_transform_analysis_node.js

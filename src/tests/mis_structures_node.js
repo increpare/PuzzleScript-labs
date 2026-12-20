@@ -4,6 +4,8 @@
 const assert = require('node:assert/strict');
 const C = require('../js/mis/mis_core');
 const { createStructurePolicy } = require('../js/mis/mis_structures');
+const { guidedPrograms } = require('../js/mis/mis_guided');
+const { checkFeasibility } = require('../js/mis/mis_feasibility');
 
 // Use real MISCore operations and sparse IDs across both 32-bit boundaries.
 const model = {
@@ -55,8 +57,27 @@ assert.equal(make(board(2, 1, [31], [32]), [], [{ terms: [term('Head', 1), term(
     assert.ok(!policy.accepts({ ...seed, cells: seed.cells.subarray(1) }));
 }
 
-// Repeated names use one bit per occurrence. Two translated masks cannot
-// share the middle Paint while leaving another Paint orphaned.
+// Different layers can share a tile within a copy, but not between copies.
+// The counts and each Head's offset to its Paint still match after overlap.
+{
+    const layered = { cells: [cell(0, 0, 'Head', 'Dot'), cell(1, 0, 'Paint')] };
+    const seed = board(4, 1, [31, 65], [63], [31, 65], [63]);
+    const overlap = board(4, 1, [31, 65], [31, 65, 63], [63]);
+    const policy = make(seed, [layered]);
+    assert.ok(policy.accepts(seed));
+    assert.ok(!policy.accepts(overlap));
+    assert.equal(make(overlap, [layered]), null);
+    assert.equal(policy.move(seed, () => 0), null);
+    assert.ok(policy.accepts(seed));
+
+    // Both anchors remain clear, but the two arms cross at (1, 1).
+    const corner = { cells: [cell(0, 0, 'Head'), cell(0, 1, 'Dot'), cell(1, 0, 'Paint')] };
+    const corners = make(board(4, 3, [31], [65], [], [63], [], [], [31], [65], [], [63]), [corner]);
+    assert.ok(!corners.accepts(board(4, 3, [], [31], [65], [31], [63, 65], [], [63])));
+}
+
+// Two translated masks cannot share the middle Paint while leaving
+// another Paint orphaned.
 {
     const badges = { cells: [cell(0, 0, 'Head', 'Paint'), cell(1, 0, 'Paint')] };
     const seed = board(5, 1, [31, 63], [63], [31, 63], [63]);
@@ -119,6 +140,60 @@ assert.equal(make(board(2, 1, [31], [32]), [], [{ terms: [term('Head', 1), term(
     assert.deepEqual(make(tall, [vertical]).move(tall, () => 0), board(2, 2, [], [], [31], [32]));
 }
 
+// Even when a one-cell shift is available, a single piece can explore
+// every nearby translation. Two generators sharing a job have independent
+// cursors, and alternating them doesn't perturb either seeded sequence.
+{
+    const seed = board(8, 1, [31], [32]);
+    const policy = make(seed, [pair]);
+    const a = C.makeRng(31), b = C.makeRng(31), visited = new Set();
+    for (let i = 0; i < 6; i++) {
+        const next = policy.move(seed, a, true);
+        assert(policy.accepts(next));
+        assert.deepEqual(next, policy.move(seed, b, true));
+        visited.add(C.cellsKey(next.cells));
+    }
+    assert.equal(visited.size, 6);
+    assert.equal(policy.move(seed, a, true), null);
+    assert(policy.move(seed, a), 'ordinary sampling can draw another batch');
+}
+
+// Two bodies, two goals, one initially covered. Move an entire occupied
+// goal onto the other body, leaving both bodies where they started.
+{
+    const goal = { cells: [cell(0, 0, 'Target'), cell(1, 0, 'Target')], covers: ['Head', 'Tail'] };
+    const seed = board(10, 1, [31, 3], [32, 3], [4], [], [31], [32], [], [], [3], [3]);
+    const swapped = board(10, 1, [31], [32], [4], [], [31, 3], [32, 3], [], [], [3], [3]);
+    const hints = { shapes: [pair], goals: [goal] };
+    const policy = createStructurePolicy(model, seed, hints);
+    assert.equal(policy.goalCount, 1);
+    assert(policy.accepts(swapped));
+    const rng = C.makeRng(7);
+    const samples = [];
+    for (let i = 0; i < 32; i++) {
+        const next = policy.move(seed, rng, true);
+        if (!next) break;
+        assert(policy.accepts(next));
+        assert(!C.hasBit(next.cells, 2, 3, model.stride), 'never put a goal under a wall');
+        samples.push(next);
+    }
+    assert(samples.slice(0, 2).some(b => C.boardsEqual(b, swapped)));
+    const split = C.cloneBoard(seed);
+    C.clearBit(split.cells, 8, 3, model.stride);
+    C.setBit(split.cells, 7, 3, model.stride);
+    assert(!policy.accepts(split));
+    const rebound = createStructurePolicy(model, split, hints);
+    assert.equal(rebound.goalCount, 0);
+    assert.equal(rebound.shapeCount, 1);
+    assert(rebound.accepts(split));
+    const locked = createStructurePolicy(model, seed, hints, [0, 1]);
+    assert(!locked.accepts(swapped));
+    for (let i = 0; i < 32; i++) {
+        const next = locked.move(seed, rng);
+        if (next) assert(C.hasBit(next.cells, 0, 3, model.stride) && C.hasBit(next.cells, 1, 3, model.stride));
+    }
+}
+
 // Candidate and move checks both respect collisions, locks and the seed's
 // observed player overlaps. Never delete an unrelated occupant to make room.
 for (const blocker of [4, 2, 64]) {
@@ -168,6 +243,31 @@ for (const blocker of [4, 2, 64]) {
     ]);
     assert.ok(mod.accepts(board(3, 1, [31], [31])));
     assert.ok(!mod.accepts(board(3, 1, [31])));
+}
+
+// The decorated column separates a room from its padding. It need not
+// block a horizontal-only mover in the rules. A generic regional repair
+// could therefore teleport a goal into the padding after a valid room edit.
+{
+    const m = { ...model, playerIds: [31, 32], layerCount: 6 };
+    const seed = board(7, 3);
+    for (const [x, id] of [31, 32, 64, 3].entries()) C.setBit(seed.cells, x * 3 + 1, id, m.stride);
+    for (let t = 12; t < 15; t++) C.setBit(seed.cells, t, 65, m.stride);
+    const structure = { shapes: [pair], room: { marker: 'target', mover: 'body', blockers: [] } };
+    const side = (id, fixed) => ({ ids: [id], fixed, conserved: true, oneLayer: true,
+        expressions: [], label: m.objects[id].name });
+    const plan = { totals: [], goals: [{ line: 7, q: 1, left: side(3, true), right: side(64, false) }],
+        transport: { 64: { fixed: false, row: true, adjacent: true, barriers: [] }, 3: { fixed: true, barriers: [] } } };
+    const [{ program }] = guidedPrograms(C, m, seed, null, structure, [], plan);
+    const rng = C.makeRng(1);
+    let changed = 0;
+    for (let i = 0; i < 60; i++) {
+        const next = C.runTransform(m, program, seed, null, rng);
+        assert.deepEqual(next.cells.slice(12 * m.stride), seed.cells.slice(12 * m.stride));
+        assert.equal(checkFeasibility(m, plan, next), null);
+        if (!C.boardsEqual(next, seed)) changed++;
+    }
+    assert(changed > 0);
 }
 
 console.log('mis_structures_node: ok');

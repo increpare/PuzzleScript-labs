@@ -3,9 +3,12 @@
 // Bundled for classic Web Workers by scripts/build-mis-optimizer.mjs. The
 // compiler-global semantic prefix is loaded alongside the normal JS engine.
 const { createCanonicalizer } = require('../canonicalize_core');
-const { analyzeCompiledState, generationStructure } = require('../static_analysis');
+const { analyzeCompiledState, generationStructure, generationBounds } = require('../static_analysis');
 const { decanonicalizeSemantic } = require('../decanonicalize_core');
 const { guidedPrograms } = require('./mis_guided');
+const { solutionBias } = require('./mis_solution_search');
+const { goalShapes, roomRoles } = require('./mis_goal_shapes');
+const { compileGoalPlan, checkFeasibility, createCheckedGenerator } = require('./mis_feasibility');
 const optimizer = require('../../tests/solver_static_opt');
 const canonicalizer = createCanonicalizer();
 
@@ -49,7 +52,7 @@ function prepare(source, originalModel, options = {}) {
     let solverState = originalState, solverModel = originalModel, solverSource = source;
     let idMap = Int32Array.from({ length: originalModel.objectCount }, (_, id) => id);
     const telemetry = { enabled: false, scope: 'arbitrary_boards', replayChecks: 0, replayRejected: 0 };
-    let ruleTags = null, ruleQuantity = null, presetFacts = null;
+    let ruleTags = null, ruleQuantity = null, presetFacts = null, goalPlan = null;
     try {
         if (options.enabled === false) throw new Error('disabled');
         if (options.hasErrors) throw new Error('source has compile errors');
@@ -62,6 +65,11 @@ function prepare(source, originalModel, options = {}) {
         // Cosmetic/merge projection is only replay-validated for deterministic
         // forward search. Preserve the existing random-game backend unchanged.
         if (report.ps_tagged.game.tags.has_random) throw new Error('random mechanics');
+        goalPlan = compileGoalPlan(originalModel, originalState, report, generationBounds(report), presetFacts.structure.sums);
+        const goals = goalShapes(originalModel, presetFacts.structure, goalPlan);
+        if (goals.length) presetFacts.structure.goals = goals;
+        const room = !goals.length && roomRoles(originalModel, originalState, presetFacts);
+        if (room) presetFacts.structure.room = room;
         ruleTags = ruleLineTags(report);
         const passes = optimizer.effectiveSolverPassesForHook(report, optimizer.parseSolverOptPassList('all'));
         const optimized = psCompileSemantic(source, true, { staticAnalysisReport: report, passes }, optimizer);
@@ -126,7 +134,7 @@ function prepare(source, originalModel, options = {}) {
     }
 
     return {
-        source: solverSource, model: solverModel, originalModel, idMap, telemetry, project, ruleTags, ruleQuantity, presetFacts,
+        source: solverSource, model: solverModel, originalModel, idMap, telemetry, project, ruleTags, ruleQuantity, presetFacts, goalPlan,
         activateOriginal() { activate(originalState); },
         activateSolver() { activate(solverState); },
     };
@@ -269,4 +277,4 @@ function createBackend(prepared, native, options = {}) {
     return backend;
 }
 
-module.exports = { prepare, presetFacts, createBackend, hasRuleReductions, guidedPrograms };
+module.exports = { prepare, presetFacts, createBackend, hasRuleReductions, guidedPrograms, solutionBias, checkFeasibility, createCheckedGenerator };

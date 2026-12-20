@@ -2,7 +2,7 @@
 
 const { tagSetupRules, deriveRuleSetupFacts } = require('./static_analysis_setup');
 const { deriveConservationFacts } = require('./static_analysis_conservation');
-const { deriveRegionalCountFacts } = require('./static_analysis_regions');
+const { deriveRegionalCountFacts, deriveGenerationBounds } = require('./static_analysis_regions');
 const { deriveCompositeFacts, findAuthoredComposites } = require('./static_analysis_composites');
 
 const SCHEMA = 'ps-static-analysis-v1';
@@ -4271,6 +4271,10 @@ function summarizeFacts(facts) {
     return summary;
 }
 
+// Generation accepts only live, arbitrary-board analyses. Keep provenance
+// private so a missing level count or a serialized report cannot opt in.
+const arbitraryBoardReports = new WeakSet();
+
 function analyzeCompiledState(state, options = {}) {
     const sourceInfo = { path: options.sourcePath || '<memory>' };
     if (options.includeSourceText === true && typeof options.sourceText === 'string') {
@@ -4292,7 +4296,16 @@ function analyzeCompiledState(state, options = {}) {
     if (options.includePsTagged === false) {
         delete report.ps_tagged;
     }
+    if (options.arbitraryBoards === true) arbitraryBoardReports.add(report);
     return report;
+}
+
+function generationBounds(report) {
+    if (!arbitraryBoardReports.has(report) || report.status !== 'ok' || !report.ps_tagged
+        || !Array.isArray(report.facts?.count_layer_invariants)) return [];
+    return deriveGenerationBounds(report.ps_tagged, report.facts.count_layer_invariants, {
+        playerObjectNameSet, movementBitsForName, lhsCellExcludesObject, cellObjectWrites, ruleOverlapWriteConflicts,
+    });
 }
 
 // Project only the patterns and expressions. The actual generator seed
@@ -4317,4 +4330,4 @@ function generationStructure(report, authoredState) {
     };
 }
 
-module.exports = { SCHEMA, analyzeCompiledState, emptyFacts, generationStructure };
+module.exports = { SCHEMA, analyzeCompiledState, emptyFacts, generationStructure, generationBounds };

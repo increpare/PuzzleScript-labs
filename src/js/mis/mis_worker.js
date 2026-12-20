@@ -77,7 +77,7 @@ self.onmessage = function (e) {
 				if (original.usesRandom || MISCore.compiledRuleLines().random) throw new Error('Random rules');
 				rankSolutions = MISSolutionRank.create(original, MISCore);
 			}
-			reply({ type: 'rankedSolutions', id: msg.id, result: rankSolutions(msg.cards, msg.seed) });
+			reply({ type: 'rankedSolutions', id: msg.id, result: rankSolutions(msg.cards, msg.seed, msg.feedback && MISOptimizer.solutionBias) });
 		} else if (msg.type === 'init') {
 			assignGeneration([]);
 			const res = misCompile(msg.source);
@@ -87,7 +87,7 @@ self.onmessage = function (e) {
 			solverBackend = preparation ? MISOptimizer.createBackend(preparation) : null;
 			if (!model || msg.backend === 'js') {
 				backendNote = msg.backend === 'js' ? 'JS solver (chosen)' : '';
-				reply({ type: 'ready', ok: !!model, errors: res.errors, backend: 'js', note: backendNote, optimization: preparation && preparation.telemetry, ruleTags: preparation && preparation.ruleTags, ruleQuantity: preparation && preparation.ruleQuantity, presetFacts: preparation && preparation.presetFacts });
+				reply({ type: 'ready', ok: !!model, errors: res.errors, backend: 'js', note: backendNote, optimization: preparation && preparation.telemetry, ruleTags: preparation && preparation.ruleTags, ruleQuantity: preparation && preparation.ruleQuantity, goalPlan: preparation?.goalPlan, presetFacts: preparation && preparation.presetFacts });
 				return;
 			}
 			loadNative().then(function (M) {
@@ -108,7 +108,7 @@ self.onmessage = function (e) {
 					else backendNote = attached.reason + ' — using JS';
 				}
 				solverBackend = MISOptimizer.createBackend(preparation, native, { originalNative });
-				reply({ type: 'ready', ok: true, errors: res.errors, backend: native ? 'native' : 'js', note: backendNote, optimization: preparation.telemetry, ruleTags: preparation.ruleTags, ruleQuantity: preparation.ruleQuantity, presetFacts: preparation.presetFacts });
+				reply({ type: 'ready', ok: true, errors: res.errors, backend: native ? 'native' : 'js', note: backendNote, optimization: preparation.telemetry, ruleTags: preparation.ruleTags, ruleQuantity: preparation.ruleQuantity, goalPlan: preparation.goalPlan, presetFacts: preparation.presetFacts });
 			});
 		} else if (msg.type === 'assess') {
 			const r = backend.assess(boardFrom(msg.board), Object.assign({ verifyOriginalJS: true }, msg.opts));
@@ -228,7 +228,11 @@ function assignGeneration(jobs) {
 	const nextId = generationTurns[generationCursor]?.id;
 	generationJobs = jobs.map(function (msg) {
 		const old = previous.get(msg.jobId);
-		if (old && old.msg.revision === msg.revision && (msg.generationEpoch === undefined || old.epoch === msg.generationEpoch)) return old;
+		if (old && old.msg.revision === msg.revision && (msg.generationEpoch === undefined || old.epoch === msg.generationEpoch)) {
+			// The sampler reads the original message for the lifetime of this context.
+			if (old.msg.guided) old.msg.solutionBias = msg.solutionBias ?? null;
+			return old;
+		}
 		const epoch = msg.generationEpoch === undefined ? ++generationEpoch : msg.generationEpoch;
 		generationEpoch = Math.max(generationEpoch, epoch);
 		return { msg: msg, epoch: epoch, gen: null, lastStats: 0 };
@@ -315,10 +319,11 @@ function createGeneration(msg) {
 		});
 	const frozen = msg.frozen ? new Uint8Array(msg.frozen) : null;
 	if (msg.guided && programs && certificate.ok) {
-		programs = MISOptimizer.guidedPrograms(MISCore, model, base, frozen, msg.structure || preparation.presetFacts?.structure, programs);
+		programs = MISOptimizer.guidedPrograms(MISCore, model, base, frozen, msg.structure || preparation.presetFacts?.structure,
+			programs, preparation.goalPlan, () => msg.solutionBias);
 		program = programs[0].program;
 	}
-	return MISGenerator.create({
+	const options = {
 		gate: MISTransformAnalysis.gate(model, certificate),
 		model: model, backend: backend, program: program, programs: programs, base: base, baseEffort: baseEffort, seedPrimaryMs: seedPrimaryMs, adaptive: msg.adaptive === true, parents: msg.parents,
 		frozen: frozen, seed: msg.seed, keep: msg.keep || 8,
@@ -327,7 +332,9 @@ function createGeneration(msg) {
 		pipeline: msg.pipeline, maxSeen: msg.maxSeen,
 		accept: msg.goals && (msg.goals.need.length || msg.goals.ban.length)
 			? goalFilter(msg.goals, { timeMs: 2000, maxExpanded: 200000 }) : null,
-	});
+	};
+	return certificate.ok && preparation?.goalPlan
+		? MISOptimizer.createCheckedGenerator(MISGenerator, options, preparation.goalPlan) : MISGenerator.create(options);
 }
 
 function generationStats(context, force) {

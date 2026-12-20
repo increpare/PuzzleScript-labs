@@ -33,7 +33,7 @@ async function handle(r){
  }
  assert(prepared&&r.revision===revision,'Stale MIS game revision');
  if(r.op==='validation_stats')return {...validationStats,entries:validationCache.size};
- if(r.op==='generation_model')return {model,ruleQuantity:prepared.ruleQuantity,ruleTags:prepared.ruleTags,structure:prepared.presetFacts?.structure};
+ if(r.op==='generation_model')return {model,ruleQuantity:prepared.ruleQuantity,ruleTags:prepared.ruleTags,structure:prepared.presetFacts?.structure,goalPlan:prepared.goalPlan};
  if(r.op==='check_board')return board(r.board);
  if(r.op==='project'){const b=prepared.project(board(r.board));return {w:b.w,h:b.h,cells:Array.from(b.cells,n=>n>>>0)};}
  if(r.op==='grid'){

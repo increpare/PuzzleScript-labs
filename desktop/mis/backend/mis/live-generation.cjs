@@ -10,13 +10,19 @@ class LiveGeneration extends GenerationSession {
  async initialize(source){const r=await super.initialize(source);this.gpuReady.then(i=>{this.gpuAvailable=i.available;this.kick();});return r;}
  emit(job,event){this.onEvent?.({owner:job.owner,...event,jobId:job.originalId,revision:job.msg.revision,generationEpoch:job.msg.generationEpoch});}
  assign(owner,messages){assert(!this.closing&&typeof owner==='string'&&owner.length<=128&&Array.isArray(messages)&&messages.length<=1024);const copy=structuredClone(messages);const change=this.edits.then(()=>this.edit(owner,copy));this.edits=change.catch(()=>{});return change;}
- async edit(owner,messages){assert(!this.closed);const ids=new Set(),next=[];
+ async edit(owner,messages){assert(!this.closed);const ids=new Set(),next=[],biasUpdates=[];
   // Validate replacements completely before changing any existing assignment.
   for(const m of messages){assert((typeof m.jobId==='string'&&m.jobId.length<=128||Number.isSafeInteger(m.jobId))&&!ids.has(m.jobId),'Unique live job identity');ids.add(m.jobId);const id=JSON.stringify([owner,typeof m.jobId,m.jobId]),old=this.entries.get(id);
-   if(old&&old.msg.revision===m.revision&&old.msg.generationEpoch===m.generationEpoch){next.push(old);continue;}
+   if(m.solutionBias!=null)assert(Array.isArray(m.solutionBias)&&m.solutionBias.every(s=>typeof s==='string'),'Invalid solution bias');
+   if(old&&old.msg.revision===m.revision&&old.msg.generationEpoch===m.generationEpoch){
+    if(old.msg.guided)biasUpdates.push([old,m.solutionBias??null]);
+    next.push(old);continue;
+   }
    const job=await this.createJob({...m,id});Object.assign(job,{owner,originalId:m.jobId,version:++this.version,controller:new AbortController(),tasks:new Set(),contexts:[]});setMaxListeners(2048,job.controller.signal);next.push(job);
   }
   assert(this.entries.size-[...this.entries.values()].filter(j=>j.owner===owner).length+next.length<=1024,'Live job capacity1024');
+  // Commit only after every replacement validates. Live samplers keep this message.
+  for(const [job,bias] of biasUpdates)job.msg.solutionBias=bias;
   const retain=new Set(next),removed=[...this.entries.values()].filter(j=>j.owner===owner&&!retain.has(j));
   for(const j of removed){this.entries.delete(j.msg.id);this.lastStats.delete(j.msg.id);j.controller.abort();}
   await Promise.allSettled(removed.flatMap(j=>[...j.tasks]));for(const j of next)this.entries.set(j.msg.id,j);
@@ -44,7 +50,7 @@ class LiveGeneration extends GenerationSession {
    this.active[role].add(task);c.job.tasks.add(task);
   }
  }}
- mergeStats(target,source){for(const[k,v]of Object.entries(source))if(typeof v==='number')target[k]=k==='budgetMs'?Math.max(target[k]||0,v):(target[k]||0)+v;}
+ mergeStats(target,source){if(source.goalReason)target.goalReason=source.goalReason;for(const[k,v]of Object.entries(source))if(typeof v==='number')target[k]=k==='budgetMs'?Math.max(target[k]||0,v):(target[k]||0)+v;}
  archive(job,c){if(c.archived||!c.gen)return;c.archived=true;this.mergeStats(job.retiredStats??={},c.gen.stats());this.mergeStats(job.retiredProfile??={},c.gen.profile());}
  emitStats(job){const stats={...job.retiredStats},profile={...job.retiredProfile};let exhausted=true;for(const c of job.contexts){if(!c.gen)continue;this.mergeStats(stats,c.gen.stats());this.mergeStats(profile,c.gen.profile());exhausted&&=c.gen.exhausted();}this.emit(job,{type:'stats',stats,profile,arms:job.contexts[0]?.gen?.arms()||[],transforms:job.contexts[0]?.gen?.transforms()||[],exhausted});}
  close(){if(this.closing)return this.closing;this.closing=(async()=>{await this.edits;for(const j of this.entries.values())j.controller.abort();this.controller.abort();await Promise.allSettled([...this.active.cpu,...this.active.gpu]);await super.close();this.entries.clear();this.contexts={cpu:[],gpu:[]};})();return this.closing;}

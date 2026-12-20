@@ -81,6 +81,60 @@ test('hybrid levels split their workers evenly and share the odd worker', () => 
 	}
 });
 
+test('solution bias temporarily splits a plain level and updates only guided workers', () => {
+	const { pool, handles, received } = fixture(3);
+	const revision = pool.start('a', { seed: 51, hybrid: false });
+	const original = handles.map(h => assignments(h)[0]);
+	pool.setSolutionBias('a', []);
+	const split = handles.flatMap(assignments);
+	assert.deepStrictEqual(split.map(a => a.guided), [false, true, false, true]);
+	assert(split.every(a => a.hybrid && a.revision === revision));
+	assert(split.filter(a => !a.guided).every(a => !('solutionBias' in a)));
+	assert.deepStrictEqual(split.filter(a => a.guided).map(a => a.solutionBias), [[], []]);
+	const posts = handles.map(h => h.messages.length), paths = ['123'];
+	pool.setSolutionBias('a', paths);
+	paths.push('4');
+	pool.setSolutionBias('a', ['123']);
+	assert.deepStrictEqual(handles.map((h, i) => h.messages.length - posts[i]), [0, 1, 1]);
+	handles.flatMap(assignments).forEach((a, i) => {
+		assert.strictEqual(a.generationEpoch, split[i].generationEpoch);
+		assert.strictEqual(a.seed, split[i].seed);
+		if (a.guided) assert.deepStrictEqual(a.solutionBias, ['123']);
+	});
+	pool.setSolutionBias('a', null);
+	assert(handles.every(h => assignments(h).length === 1 && !assignments(h)[0].hybrid));
+	for (const i of [0, 2]) assert.deepStrictEqual(assignments(handles[i])[0], original[i]);
+	handles[1].onMessage(response(split[1]));
+	handles[2].onMessage(response(original[2]));
+	assert.strictEqual(received.length, 1, 'only the surviving ordinary context can reply');
+	pool.destroy();
+});
+
+test('guided bias survives readiness and rebalancing, and clears without disabling default hybrid', () => {
+	const { pool, handles } = fixture(2, { spawn() {
+		const h = { ready: false, messages: [] };
+		h.w = { postMessage(m) { h.messages.push(m); }, terminate() {} };
+		handles.push(h);
+		return h;
+	} });
+	pool.start('a', { hybrid: true });
+	pool.setSolutionBias('a', []);
+	pool.setSolutionBias('a', ['31']);
+	assert(handles.every(h => !h.messages.length));
+	handles.forEach(h => h.onReady({ ok: true }));
+	const guided = () => handles.flatMap(assignments).find(a => a.guided);
+	assert.deepStrictEqual(guided().solutionBias, ['31']);
+	pool.start('b', {});
+	const shared = guided();
+	assert.deepStrictEqual(shared.solutionBias, ['31']);
+	pool.setSolutionBias('a', null);
+	assert.strictEqual(guided().generationEpoch, shared.generationEpoch);
+	assert.strictEqual(guided().solutionBias, null);
+	pool.pause('b');
+	assert.strictEqual(guided().solutionBias, null);
+	pool.destroy();
+});
+
 test('splitting a level retains surviving lanes and rejects stale replies when a lane returns', () => {
 	const { pool, handles, received } = fixture(3);
 	pool.start('a', { hybrid: true });
@@ -332,6 +386,17 @@ test('a shared worker gives each level one turn and alternates its hybrid modes 
 	});
 	assert.strictEqual(f.created.length, 3);
 	pool.destroy();
+});
+
+test('a live worker sampler sees changes and removal on its original job message', () => {
+	const f = workerFixture(), work = { ...job(1, 4, 8), guided: true, solutionBias: [] };
+	const send = msg => { f.send({ type: 'generationJobs', jobs: [msg] }); f.tick(); };
+	send(work);
+	send({ ...work, solutionBias: ['03'] });
+	assert.deepStrictEqual(work.solutionBias, ['03']);
+	send({ ...job(1, 4, 8), guided: true });
+	assert.strictEqual(work.solutionBias, null);
+	assert.deepStrictEqual(f.created, [1]);
 });
 
 test('worker reshuffling preserves contexts and rejects changed assignments with a new epoch', () => {

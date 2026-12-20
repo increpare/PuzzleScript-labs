@@ -131,7 +131,7 @@
 		$('transform-level').textContent = 'Level ' + (countPlayableBefore(app.levelIndex) + 1);
 	}
 	function invalidateWorkspace(ws, clearPins) {
-		if (solutionCheck && solutionCheck.ws === ws) stopSolutionCheck();
+		forgetSolutions(ws);
 		const running = ws.gen && ws.gen.running;
 		if (ws.restartTransform) { clearTimeout(ws.restartTransform); ws.restartTransform = null; }
 		if (ws.gen) ws.gen.running = false;
@@ -158,7 +158,13 @@
 				handle.ready = true;
 				handle.backend = m.backend;
 				if (m.ok && handle === focusWorker) showBackend(m.backend, m.note, w.handle);
-				if (m.ok && (handle === focusWorker || handle === ruleWorker)) { app.ruleTags = m.ruleTags || {}; app.ruleQuantity = m.ruleQuantity || null; renderRuleGutter(); usePresetFacts(m.presetFacts); }
+				if (m.ok && (handle === focusWorker || handle === ruleWorker)) {
+					app.ruleTags = m.ruleTags || {};
+					app.ruleQuantity = m.ruleQuantity || null;
+					app.goalPlan = m.goalPlan || null;
+					renderRuleGutter();
+					usePresetFacts(m.presetFacts && { ...m.presetFacts, goalGuidance: !!app.goalPlan?.canRepair });
+				}
 				if (handle.onReady) handle.onReady(m);
 				pump(handle);
 				return;
@@ -275,6 +281,7 @@
 			app.ruleTags = {};
 			app.ruleQuantity = null;
 			app.presetFacts = null;
+			app.goalPlan = null;
 			transformCM.setGameSource(text);
 			ensureWorkers(true);
 			buildPalette();
@@ -1176,6 +1183,7 @@
 		solveButton.textContent = solving ? 'Stop solver' : 'Retry solve';
 		$('watch-btn').style.display = 'none';
 		eff.innerHTML = '';
+		eff.title = '';
 		dot.className = 'dot';
 		const lv = currentLevel();
 		if (!lv) { text.textContent = 'No level'; return; }
@@ -1208,7 +1216,9 @@
 		} else if (r.status === 'unsolvable') {
 			dot.className = 'dot bad';
 			text.textContent = 'Unsolvable';
-			eff.innerHTML = '<span class="faint">Tip: lock what you like and let the transformer find a working version.</span>';
+			const issue = app.goalPlan && MISTools.checkFeasibility(app.model, app.goalPlan, app.board);
+			if (issue) { eff.textContent = issue.message; eff.title = issue.message; }
+			else eff.innerHTML = '<span class="faint">Tip: lock what you like and let the transformer find a working version.</span>';
 		} else if (r.status === 'error') {
 			dot.className = 'dot warn';
 			text.textContent = 'Solver error';
@@ -1668,7 +1678,8 @@
 		facts = facts || null;
 		if (!app.model || JSON.stringify(facts) === JSON.stringify(app.presetFacts)) return;
 		const old = app.presets || [], oldAuto = old.length > 1 ? autoText(old) : null;
-		const structureChanged = JSON.stringify(app.presetFacts?.structure) !== JSON.stringify(facts?.structure);
+		const structureChanged = JSON.stringify(app.presetFacts?.structure) !== JSON.stringify(facts?.structure)
+			|| app.presetFacts?.goalGuidance !== facts?.goalGuidance;
 		app.presetFacts = facts;
 		renderPresets(C.derivePresets(app.model, facts));
 		const next = app.presets, nextAuto = next.length > 1 ? autoText(next) : null;
@@ -1692,8 +1703,10 @@
 	}
 	function autoHint() {
 		const hints = app.presetFacts?.structure;
+		if (hints?.goals?.length) return 'Try all presets. Half the search can also move whole pieces and matching goal shapes independently.';
 		return hints?.shapes.length || hints?.sums.length
 			? 'Try all presets. Half the search also keeps any inferred shapes and totals that fit this board.'
+			: app.presetFacts?.goalGuidance ? 'Try all presets. Half the search can also reposition a misplaced piece to put the goals within reach.'
 			: 'Try each preset and favour whichever finds harder levels on this level.';
 	}
 	function markPresets() {
@@ -1855,6 +1868,9 @@
 		// Treat inferred assemblies as a preference for Auto. Bind totals and
 		// complete shapes to this particular edited board and snapshot its locks.
 		const frozen = Array.from(app.locks[index] || []);
+		session.canGuideSolutions = !!(programs && session.certificate?.ok && !app.model.usesRandom && !app.rules?.random &&
+			MISTools.solutionLookahead(base) >= 2);
+		session.solutionBias = session.canGuideSolutions && $('rank-select').value === 'solutions' ? [] : null;
 		session.structure = programs && session.certificate?.ok && app.presetFacts?.structure
 			? MISTools.createStructurePolicy(app.model, session.base, app.presetFacts.structure, frozen) : null;
 		ws.gen = session; ws.boardKey = baseKey;
@@ -1868,7 +1884,8 @@
 
 		const selectedGoals = index === app.levelIndex ? goalLines() : goalsForLevel(index);
 		ensureGenerationPool().start(ws.id, {
-			type: 'generate', base: packBoard(base), frozen, hybrid: !!session.structure,
+			type: 'generate', base: packBoard(base), frozen,
+			hybrid: !!session.structure || !!(programs && session.certificate?.ok && app.presetFacts?.goalGuidance),
 			// A worker can outlive a level-only source edit. Share one snapshot
 			// from the compiler that supplied this session's Auto presets.
 			structure: session.structure ? app.presetFacts.structure : undefined,
@@ -1876,12 +1893,20 @@
 			transforms: programs ? programs.map(function (p) { return { id: p.id, text: p.text }; }) : undefined,
 			baseEffort: r && r.status === 'solved' ? r.effort : undefined,
 			goals: selectedGoals,
-		});
+		}, !!session.solutionBias);
+		if (session.solutionBias && ws.cards.length) scheduleCards();
 		updateGenButton(); updateGenerationIndicators();
 		if (index === app.levelIndex) { renderCards(); updateMeter(); }
 		checkpointSoon();
 	}
 	let nextGenerationSeed = 1;
+	// Only the guided half of Auto changes. The other half continues
+	// searching with the original presets, budget, RNG and dedupe history.
+	function updateSolutionBias(session, bias) {
+		if (!session?.running || !session.canGuideSolutions) return;
+		session.solutionBias = $('rank-select').value === 'solutions' ? bias : null;
+		app.generationPool.setSolutionBias(session.id, session.solutionBias);
+	}
 	function goalsForLevel(index) {
 		const goals = app.ruleGoals[index] || {}, out = { need: [], ban: [] };
 		if (app.rules && !app.rules.random) Object.keys(goals).forEach(function (key) { const line = app.rules.lineOf.get(key); if (line && !app.ruleTags[line]) out[goals[key]].push(line); });
@@ -1935,13 +1960,14 @@
 		b.title = (on ? 'Pause generation for' : 'Generate suggestions for') + ' Level ' + (countPlayableBefore(app.levelIndex) + 1) + ' (G)';
 	}
 
-	function retainCards(cards, limit) {
+	function retainCards(ws, limit) {
+		const cards = ws.cards;
 		const ranked = cards.slice().sort(function (a, b) { return b.result.effort - a.result.effort; });
 		// Keep a full row for Structure first even when ordinary edits score higher.
 		const kept = new Set(ranked.filter(function (c) { return c.keepsStructure; }).slice(0, SHOWN_CARDS));
 		// Different solutions can find a distinct route below that row.
 		// Protect its picks when trimming live cards or saving a checkpoint.
-		const last = solutionCheck?.last;
+		const last = ws.comparison?.last;
 		if (last) for (const i of last.result.indices) {
 			const card = last.cards[i];
 			if (cards.includes(card) && card.result.solution === last.paths[i]) kept.add(card);
@@ -1961,7 +1987,7 @@
 		// Count that board once even when both searches rediscover it.
 		if (session.seen.has(key) || ws.cards.some(c => c.key === key)) return;
 		const keepsStructure = !!session.structure && session.structure.accepts(board);
-		if (guided && !keepsStructure) return;
+		if (guided && session.structure && !keepsStructure) return;
 		session.seen.add(key);
 		if (session.seen.size > Math.max(32, Math.min(10000, Math.floor(1048576 / Math.max(16, session.base.cells.byteLength))))) session.seen.delete(session.seen.values().next().value);
 		const cur = session.baseEffort || 0;
@@ -1970,14 +1996,21 @@
 			id: key, key: key, board: board, result: result, keepsStructure, baseKey: session.baseKey, levelIndex: ws.levelIndex,
 			objects: C.countObjects(app.model, board), diff: C.boardDiffCount(session.base, board, app.model.stride),
 		});
-		if (ws.cards.length > 200) ws.cards = retainCards(ws.cards, 100);
-		if (ws.levelIndex === app.levelIndex) scheduleCards();
+		if (ws.cards.length > 200) ws.cards = retainCards(ws, 100);
+		if (ws.levelIndex === app.levelIndex || session.solutionBias) scheduleCards();
 		updateGenerationIndicators(); checkpointSoon();
 	}
 
 	function scheduleCards() {
 		if (scheduleCards.t) return;
-		scheduleCards.t = setTimeout(function () { scheduleCards.t = null; renderCards(true); }, 200);
+		scheduleCards.t = setTimeout(function () {
+			scheduleCards.t = null;
+			// A hovered card freezes display updates, never the running search.
+			for (const ws of Object.values(app.workspaces)) {
+				if (ws.gen?.running && ws.gen.solutionBias) compareSolutions(ws, unpinned(ws));
+			}
+			renderCards(true);
+		}, 200);
 	}
 	let meterTimer = null;
 	function scheduleMeter() {
@@ -1986,7 +2019,7 @@
 	}
 
 	function totals(session) {
-		const t = { generated: 0, duplicates: 0, unchanged: 0, solved: 0, unsolvable: 0, timeout: 0, offGoal: 0, budgetMs: 0, gateChecked: 0, gatePassed: 0, gateFailed: 0 };
+		const t = { generated: 0, duplicates: 0, unchanged: 0, solved: 0, unsolvable: 0, timeout: 0, offGoal: 0, budgetMs: 0, gateChecked: 0, gatePassed: 0, gateFailed: 0, goalRejected: 0 };
 		session.stats.forEach(function (s) {
 			if (!s) return;
 			Object.keys(t).forEach(function (k) { t[k] = k === 'budgetMs' ? Math.max(t[k], s[k]) : t[k] + (s[k] || 0); });
@@ -2001,6 +2034,7 @@
 		const t = totals(s);
 		const secs = Math.max(1, (Date.now() - s.started) / 1000);
 		const tried = t.solved + t.unsolvable + t.timeout;
+		const example = t.goalRejected && s.stats.find(stats => stats?.goalReason);
 		const samples = t.generated + t.duplicates + t.unchanged;
 		const repeatFrac = samples ? (t.duplicates + t.unchanged) / samples : 0;
 		const pct = function (n) { return tried ? (100 * n / tried).toFixed(1) : 0; };
@@ -2012,13 +2046,19 @@
 		el.innerHTML =
 			(running ? '<span class="dot busy"></span>' : '<span class="dot"></span>') +
 			'<span><b>' + tried.toLocaleString() + '</b> tried · <b>' + (tried / secs).toFixed(1) + '</b>/s</span>' +
+			(example ? '<span title="' + escapeHtml('Included in the unsolvable count. Example from a rejected board — ' + example.goalReason) +
+				'"><b>' + t.goalRejected.toLocaleString() + '</b> ruled out before solving</span>' : '') +
 			'<span class="outcome-bar" title="solved / unsolvable / solver timed out"><i class="s" style="width:' + pct(t.solved) + '%"></i><i class="u" style="width:' + pct(t.unsolvable) + '%"></i><i class="t" style="width:' + pct(t.timeout) + '%"></i></span>' +
 			'<span><span style="color:var(--good)">✓' + t.solved + '</span> <span style="color:var(--bad)">✗' + t.unsolvable + '</span> <span style="color:var(--warn)">⏱' + t.timeout + '</span></span>' +
 			(t.offGoal ? '<span title="Solvable levels that missed this level\u2019s rule goals">' + t.offGoal.toLocaleString() + ' missed rule goals</span>' : '') +
 			'<span title="Samples that repeated one already seen, or changed nothing">repeats ' + (100 * repeatFrac).toFixed(0) + '%</span>' +
+			(running && s.solutionBias ? '<span title="Part of Auto tries other edits first when moving the same kinds of pieces often leads to a familiar solution. The ordinary search continues.">solution-guided · ' +
+				(s.solutionBias.length ? s.solutionBias.length + ' edit ' + (s.solutionBias.length === 1 ? 'type' : 'types') + ' deferred' : 'learning') + '</span>' : '') +
 			'<span class="interesting" title="Suggestions the solver rates harder than your current level, per minute (the MIS thesis\'s usefulness measure)"><b>' + s.interesting + '</b> harder than current · <b>' + perMin.toFixed(1) + '</b>/min</span>' +
 			(s.structure ? '<span title="Auto splits search between ordinary edits and edits keeping ' +
-				s.structure.shapeCount + ' inferred shapes and ' + s.structure.sumCount + ' count constraints. Both searches contribute. Choose Structure first to see these cards.">' +
+				s.structure.shapeCount + ' inferred shapes' + (s.structure.goalCount ? ' (including ' + s.structure.goalCount +
+				(s.structure.goalCount === 1 ? ' goal shape)' : ' goal shapes)') : '') + ' and ' + s.structure.sumCount +
+				' count constraints. Both searches contribute. Choose Structure first to see these cards.">' +
 				'<b>' + faithful + '</b> ' + (benchmark ? 'harder ' : '') + 'with structure kept</span>' : '') +
 			'<span title="Per-candidate solver time budget; grows as harder levels turn up">budget ' + (t.budgetMs / 1000).toFixed(1) + 's</span>' +
 			stepSizeLabel(s) + favouredTransformLabel(s) + certificateLabel(s, t) +
@@ -2086,9 +2126,9 @@
 			scales.map(function (k) { return '×' + k + ' ' + Math.round(100 * byScale[k] / Math.max(1, total)) + '%'; }).join(', ') + ')">step size <b>' + label + '</b> (' + share + '%)</span>';
 	}
 
-	function rankCards() {
+	function rankCards(ws) {
 		const mode = $('rank-select').value;
-		const cards = app.cards.filter(function (c) { return c.baseKey === (app.gen ? app.gen.baseKey : c.baseKey); });
+		const cards = ws.cards.filter(c => !ws.gen || c.baseKey === ws.gen.baseKey);
 		if (mode === 'hard') cards.sort(function (a, b) { return b.result.effort - a.result.effort; });
 		else if (mode === 'structure' || mode === 'solutions') cards.sort(function (a, b) { return Number(!!b.keepsStructure) - Number(!!a.keepsStructure) || b.result.effort - a.result.effort; });
 		else if (mode === 'long') cards.sort(function (a, b) { return b.result.length - a.result.length || b.result.effort - a.result.effort; });
@@ -2112,94 +2152,144 @@
 		return cards;
 	}
 
-	// One replay worker for the selected level only. Coalesce streaming
-	// updates while it works, then reconsider the latest cards on completion.
-	let solutionCheck = null;
+	function unpinned(ws) {
+		return rankCards(ws).filter(c => !ws.pinned.some(p => p.key === c.key));
+	}
+
+	// All generating levels share one original-rules replay worker. Allow one
+	// outstanding request per workspace so a fast producer can't flood it.
+	const comparisons = new Map();
+	let replayWorker = null, comparing = null;
+	function forgetSolutions(ws) {
+		comparisons.delete(ws);
+		ws.comparison = null;
+	}
 	function stopSolutionCheck() {
-		if (!solutionCheck) return;
-		clearTimeout(solutionCheck.timer);
-		solutionCheck.worker?.terminate();
-		solutionCheck = null;
+		comparisons.clear();
+		for (const ws of Object.values(app.workspaces)) ws.comparison = null;
+		clearTimeout(comparing?.timer);
+		replayWorker?.terminate();
+		replayWorker = comparing = null;
+	}
+
+	function originalSolution(ws, base) {
+		const r = ws === workspace() && C.boardsEqual(base, app.board) ? currentResult : app.assessCache.get(cacheKey(base));
+		return r?.status === 'solved' ? r.solution : null;
+	}
+
+	function pumpComparisons() {
+		if (comparing || !comparisons.size) return;
+		const [ws, job] = comparisons.entries().next().value;
+		comparisons.delete(ws);
+		comparing = job;
+		const { state, base, originalPath, cards, paths } = job;
+		function finish(result) {
+			if (comparing !== job) return;
+			clearTimeout(job.timer);
+			comparing = null;
+			if (!result) {
+				replayWorker?.terminate();
+				replayWorker = null;
+			}
+			if (ws.comparison === state) {
+				state.busy = false;
+				if (!result) {
+					state.failed = true;
+					updateSolutionBias(ws.gen, null);
+				} else if (originalPath === originalSolution(ws, base) && cards.every((c, i) =>
+					ws.cards.includes(c) && c.result.solution === paths[i] && !ws.pinned.some(p => p.key === c.key))) {
+					state.last = { cards, paths, result };
+					cards.forEach((c, i) => state.tried.set(c, paths[i]));
+					updateSolutionBias(ws.gen, result.bias);
+				}
+				// Reconsider any arrivals, proof replacements or pins during replay.
+				scheduleCards();
+			}
+			pumpComparisons();
+		}
+		try {
+			const fresh = !replayWorker;
+			if (fresh) replayWorker = new Worker(WORKER_URL);
+			replayWorker.onmessage = e => finish(e.data.type === 'rankedSolutions' ? e.data.result : null);
+			replayWorker.onerror = () => finish(null);
+			job.timer = setTimeout(() => finish(null), 8000);
+			replayWorker.postMessage({ type: 'rankSolutions', source: fresh ? app.compiledText : undefined,
+				feedback: true, seed: { board: base, solution: originalPath },
+				cards: cards.map((c, i) => ({ board: c.board, solution: paths[i] })) });
+		} catch (err) { finish(null); }
+	}
+
+	function compareSolutions(ws, cards) {
+		if (cards.length < 2) {
+			forgetSolutions(ws);
+			updateSolutionBias(ws.gen, []);
+			return null;
+		}
+		const base = ws.gen?.base || app.board, originalPath = originalSolution(ws, base);
+		let state = ws.comparison;
+		if (!state || state.baseKey !== ws.boardKey || state.originalPath !== originalPath) {
+			forgetSolutions(ws);
+			state = ws.comparison = { baseKey: ws.boardKey, originalPath, tried: new WeakMap() };
+			updateSolutionBias(ws.gen, []);
+		}
+		if (state.failed) {
+			updateSolutionBias(ws.gen, null);
+			return null;
+		}
+		const last = state.last;
+		const valid = last && last.cards.every((c, i) => cards.includes(c) && c.result.solution === last.paths[i]);
+		updateSolutionBias(ws.gen, valid ? last.result.bias : []);
+		if (state.busy) return valid ? last : null;
+		// Once the first 24 have been compared, retain the winners and
+		// bring in up to a row of untested routes, even below the effort cut.
+		const fresh = cards.filter(c => !state.tried.has(c) || state.tried.get(c) !== c.result.solution);
+		if (valid && !fresh.length) return last;
+		const keep = new Set(fresh.slice(0, SHOWN_CARDS));
+		if (last) for (const i of last.result.indices) if (cards.includes(last.cards[i])) keep.add(last.cards[i]);
+		for (const c of cards) {
+			if (keep.size >= 3 * SHOWN_CARDS) break;
+			keep.add(c);
+		}
+		const shelf = cards.filter(c => keep.has(c));
+		state.busy = true;
+		comparisons.set(ws, { state, base, originalPath, cards: shelf, paths: shelf.map(c => c.result.solution) });
+		pumpComparisons();
+		return valid ? last : null;
 	}
 
 	function rankSolutions(cards) {
-		const status = $('solution-status');
-		const enabled = $('rank-select').value === 'solutions' && cards.length >= 2 && !!app.board;
-		const ws = workspace();
-		const random = app.model?.usesRandom || app.rules?.random;
-		if (!enabled || random || (solutionCheck && (solutionCheck.ws !== ws || solutionCheck.baseKey !== ws.boardKey))) stopSolutionCheck();
-		status.hidden = !enabled;
+		const status = $('solution-status'), ws = workspace();
+		const enabled = $('rank-select').value === 'solutions' && !!app.board;
+		status.hidden = !enabled || cards.length < 2;
 		if (!enabled) return null;
-		if (random) {
+		if (app.model?.usesRandom || app.rules?.random) {
 			status.textContent = 'Random rules prevent reliable solution checks.';
 			return null;
 		}
-		const unavailable = 'Solution check unavailable. Showing the original order.';
-		if (solutionCheck?.failed) {
-			status.textContent = unavailable;
+		const last = compareSolutions(ws, cards);
+		if (!last) {
+			status.textContent = ws.comparison?.failed ? 'Solution check unavailable. Showing the original order.' : 'Comparing saved solutions…';
 			return null;
 		}
-		// Looking beyond the visible row matters when all of the leading
-		// solutions converge on the same board after a few moves.
-		const shelf = cards.slice(0, 3 * SHOWN_CARDS);
-		const base = app.gen?.base || app.board;
-		const originalPath = currentResult?.status === 'solved' && C.boardsEqual(base, app.board)
-			? currentResult.solution : null;
-		// A shortest-path proof replaces the inputs on an existing card.
-		// Compare both identities before applying any asynchronous result.
-		const last = solutionCheck && solutionCheck.last;
-		if (last && last.originalPath === originalPath && shelf.length === last.cards.length && shelf.every((c, i) =>
-			c === last.cards[i] && c.result.solution === last.paths[i])) {
-			const { indices, checked, order, visits, similar } = last.result;
-			const summary = ['Checked ' + checked, indices.length >= 2 ? indices.length + ' marked' : 'No distinct pair'];
-			if (visits.length) summary.push(visits.length + (visits.length === 1 ? ' reaches' : ' reach') + ' the original start');
-			if (similar.length) summary.push(similar.length + ' similar to the original');
-			status.textContent = summary.join(' · ');
-			const notes = new Map();
-			for (const { index, step } of visits) notes.set(shelf[index], {
-				label: step ? 'Original at move ' + step : 'Original at start',
-				title: step ? 'The saved solution reaches the original starting board at move ' + step + '.' :
-					'The starting rules produce the original board before the first move.',
-			});
-			for (const index of similar) notes.set(shelf[index], {
-				label: 'Similar to original',
-				title: 'A saved solution wins both boards, or the routes share most of the shorter route’s board changes.',
-			});
-			const sorted = order.map(i => shelf[i]);
-			cards.splice(0, shelf.length, ...sorted, ...shelf.filter(c => !sorted.includes(c)));
-			return { picks: indices.length >= 2 ? indices.map(i => shelf[i]) : [], notes };
-		}
-		status.textContent = 'Comparing saved solutions…';
-		if (solutionCheck && solutionCheck.busy) return null;
-		const fresh = !solutionCheck;
-		if (fresh) solutionCheck = { ws, baseKey: ws.boardKey };
-		const state = solutionCheck;
-		const paths = shelf.map(c => c.result.solution);
-		state.busy = true;
-		function finish(result) {
-			if (state !== solutionCheck || !state.busy) return;
-			clearTimeout(state.timer);
-			state.busy = false;
-			if (result) state.last = { cards: shelf, paths, originalPath, result };
-			else {
-				state.failed = true;
-				state.worker?.terminate();
-			}
-			renderCards(true);
-		}
-		try {
-			if (fresh) state.worker = new Worker(WORKER_URL);
-			state.worker.onmessage = e => finish(e.data.type === 'rankedSolutions' ? e.data.result : null);
-			state.worker.onerror = () => finish(null);
-			state.timer = setTimeout(() => finish(null), 8000);
-			state.worker.postMessage({ type: 'rankSolutions', source: fresh ? app.compiledText : undefined,
-				seed: { board: base, solution: originalPath },
-				cards: shelf.map(c => ({ board: c.board, solution: c.result.solution })) });
-		} catch (err) {
-			stopSolutionCheck();
-			status.textContent = unavailable;
-		}
-		return null;
+		const shelf = last.cards;
+		const { indices, checked, order, visits, similar } = last.result;
+		const summary = ['Checked ' + checked, indices.length >= 2 ? indices.length + ' marked' : 'No distinct pair'];
+		if (visits.length) summary.push(visits.length + (visits.length === 1 ? ' reaches' : ' reach') + ' the original start');
+		if (similar.length) summary.push(similar.length + ' similar to the original');
+		status.textContent = summary.join(' · ');
+		const notes = new Map();
+		for (const { index, step } of visits) notes.set(shelf[index], {
+			label: step ? 'Original at move ' + step : 'Original at start',
+			title: step ? 'The saved solution reaches the original starting board at move ' + step + '.' :
+				'The starting rules produce the original board before the first move.',
+		});
+		for (const index of similar) notes.set(shelf[index], {
+			label: 'Similar to original',
+			title: 'A saved solution wins both boards, or the routes share most of the shorter route’s board changes.',
+		});
+		const sorted = order.map(i => shelf[i]);
+		cards.splice(0, cards.length, ...sorted, ...cards.filter(c => !sorted.includes(c)));
+		return { picks: indices.length >= 2 ? indices.map(i => shelf[i]) : [], notes };
 	}
 
 	function renderCards(deferWhileInteracting) {
@@ -2213,7 +2303,7 @@
 		const list = [];
 		if (app.special && app.special.levelIndex === app.levelIndex) list.push(app.special);
 		app.pinned.filter(function (c) { return c.levelIndex === app.levelIndex; }).forEach(function (c) { list.push(c); });
-		const ranked = rankCards().filter(function (c) { return !app.pinned.some(function (p) { return p.key === c.key; }); });
+		const ranked = unpinned(workspace());
 		const comparison = rankSolutions(ranked);
 		list.push(...ranked.slice(0, SHOWN_CARDS));
 		proveShown(list);
@@ -2299,7 +2389,11 @@
 			proving = null;
 			c.proofTried = true;
 			if (m.type === 'proved' && m.result.solution) {
-				c.result = Object.assign({}, c.result, { solution: m.result.solution, length: m.result.solution.length, optimal: true });
+				// Proofs often confirm exactly the saved route. Keep its identity
+				// so the comparison stays valid and a card doesn't jump mid-click.
+				const old = c.result.solution, proof = m.result.solution;
+				const same = old?.length === proof.length && proof.every((input, i) => input === old[i]);
+				c.result = Object.assign({}, c.result, { solution: same ? old : proof, length: proof.length, optimal: true });
 			}
 			scheduleCards();
 		});
@@ -2307,7 +2401,12 @@
 
 	function togglePin(c) {
 		const i = app.pinned.findIndex(function (p) { return p.key === c.key; });
-		if (i >= 0) app.pinned.splice(i, 1);
+		if (i >= 0) {
+			app.pinned.splice(i, 1);
+			// A comparison may have finished without this card while pinned.
+			// Reconsider the original, not the separate pinned copy.
+			workspace().comparison?.tried.delete(app.cards.find(card => card.key === c.key));
+		}
 		else app.pinned.push(Object.assign({}, c, { pinnedCard: true, levelIndex: app.levelIndex }));
 		renderCards(); checkpointSoon();
 	}
@@ -2602,7 +2701,7 @@
 		Object.entries(app.workspaces).forEach(function (entry) {
 			const ws = entry[1], gen = ws.gen;
 			spaces[entry[0]] = { transform: ws.transform, presetId: ws.presetId,
-				cards: retainCards(ws.cards, 64).map(savedCard),
+				cards: retainCards(ws, 64).map(savedCard),
 				pinned: ws.pinned.slice(-64).map(savedCard),
 				gen: gen ? { base: packBoard(gen.base), baseKey: gen.baseKey, started: gen.started, interesting: gen.interesting, stats: gen.stats, wasRunning: gen.running } : null };
 		});
@@ -2834,7 +2933,13 @@
 	$('undo-btn').onclick = doUndo;
 	$('redo-btn').onclick = doRedo;
 	$('gen-btn').onclick = function () { if ((app.gen && app.gen.running) || workspace().restartTransform) stopGeneration(); else startGeneration(); };
-	$('rank-select').onchange = renderCards;
+	$('rank-select').onchange = function () {
+		stopSolutionCheck();
+		for (const ws of Object.values(app.workspaces)) updateSolutionBias(ws.gen, []);
+		if (hasGeneration()) scheduleCards();
+		renderCards();
+		updateMeter();
+	};
 	$('clear-cards').onclick = function () { app.cards = []; if (app.gen) app.gen.seen.clear(); renderCards(); updateGenerationIndicators(); checkpointSoon(); };
 	$('peek-btn').onclick = peekSample;
 	$('watch-btn').onclick = function () { const result = currentResult || provisional; if (result && result.solution) watch(app.board, result.solution); };

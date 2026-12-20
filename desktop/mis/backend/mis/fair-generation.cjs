@@ -11,7 +11,7 @@ class FairGeneration extends GenerationSession {
   const signal=this.signalFor(c.job);let abort;const cancelled=new Promise(resolve=>{abort=()=>resolve(null);signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();});
   let baseline;try{baseline=await Promise.race([c.job.baselineReady,cancelled]);}finally{signal.removeEventListener('abort',abort);}if(!baseline)return null;
   const msg=c.job.msg;
-  c.gen=this.adapted.generator.create({...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs,
+  c.gen=this.createGenerator(c.job,{...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs,
    backend:{assess:(board,options)=>{if(this.observeScoringState){const s=c.gen.scoringState(),t=this.thresholdStats;t.requests++;t.privateEliteFull+=+s.eliteFull;t.localShortlistFull+=+s.localFull;t.globalShortlistFull+=+(c.job.top.length>=(c.job.msg.keep||8));t.eliteCounts[Math.min(16,s.eliteCount)]++;t.localFloorBins[s.localFloor?Math.min(31,1+Math.floor(Math.log2(s.localFloor))):0]++;}return this.stopped(c.job)?Promise.resolve(stopped()):this.auxiliary(c.job,board,options,c.index);},solve:()=>{throw Error('GPU discovery cannot provide shortest-path proofs');}},
    gate:this.analysis.gate(this.model,c.job.certificate),...baseline,seed:c.seed,frozen:msg.frozen?Uint8Array.from(msg.frozen):null,maxSeen:c.maxSeen,shard:msg.shardCount>1?{index:msg.shardIndex,count:msg.shardCount}:null});return c.gen;
  }

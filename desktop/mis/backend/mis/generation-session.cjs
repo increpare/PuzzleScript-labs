@@ -33,7 +33,7 @@ class GenerationSession {
  }
  async initialize(source){
   this.source=source;const start=performance.now();this.prepared=await this.engineClient.request({op:'compile',source});
-  const data=await this.engineClient.request({op:'generation_model',revision:this.prepared.revision});this.model=data.model;this.ruleQuantity=data.ruleQuantity;this.structure=data.structure;
+  const data=await this.engineClient.request({op:'generation_model',revision:this.prepared.revision});this.model=data.model;this.ruleQuantity=data.ruleQuantity;this.structure=data.structure;this.goalPlan=data.goalPlan;
   const opts={count:this.workers,engineClient:this.engineClient,prepared:this.prepared,source,directory:this.directory,exe:this.nativeExe,validation:this.validation,gridMode:this.gridMode};
   this.pool=this.backend==='native'?new NativePool(opts):Object.assign(new WasmPool(opts),{engine:this.engine});
   this.gpuReady=this.useGpu?(async()=>{try{
@@ -63,6 +63,7 @@ class GenerationSession {
   return {jobs:this.jobs.length,cpu_contexts:cpuCount,gpu_contexts:this.useGpu?gpuCount:0,retained_capacity:512};
  }
  async createJob(msg){
+   msg=structuredClone(msg);
    assert(!msg.goals?.need?.length&&!msg.goals?.ban?.length,'Rule-goal generation requires the existing MIS JavaScript worker');
    assert(!msg.workClock||msg.pipeline!=='legacy','Work clock needs lazy generation');
    const base=await this.engineClient.request({op:'check_board',revision:this.prepared.revision,board:packed(msg.base)});
@@ -72,9 +73,9 @@ class GenerationSession {
    // Compile once for the job. CPU producers and CUDA discovery streams
    // share only immutable input and synchronous sampling, never rewards.
    const selected=msg.guided&&msg.transforms?.length&&certificate.ok
-    ? require(path.join(this.engine,'src/js/mis/mis_guided.js')).guidedPrograms(this.core,this.model,base,msg.frozen,msg.structure||this.structure,programs)
+    ? require(path.join(this.engine,'src/js/mis/mis_guided.js')).guidedPrograms(this.core,this.model,base,msg.frozen,msg.structure||this.structure,programs,this.goalPlan,()=>msg.solutionBias)
     : programs;
-   let baselineNotify;const baselineReady=new Promise(r=>{baselineNotify=r;});return {msg:structuredClone(msg),base,programs:selected,certificate,top:[],protectedTop:[],baseline:null,baselineReady,baselineNotify};
+   let baselineNotify;const baselineReady=new Promise(r=>{baselineNotify=r;});return {msg,base,programs:selected,certificate,top:[],protectedTop:[],baseline:null,baselineReady,baselineNotify};
  }
  signalFor(job){return job?.controller?.signal||this.controller?.signal;}
  baseline(job){
@@ -84,13 +85,18 @@ class GenerationSession {
   })().then(r=>{job.baselineNotify(r);return r;},e=>{job.baselineNotify(null);throw e;});return job.baseline;
  }
  async prepare(){assert(this.jobs.length&&!this.running);const start=performance.now();await Promise.all(this.jobs.map(j=>this.baseline(j)));return {baseline_ms:performance.now()-start};}
+ createGenerator(job,options){
+  if(!job.certificate.ok||!this.goalPlan)return this.adapted.generator.create(options);
+  const {createCheckedGenerator}=require(path.join(this.engine,'src/js/mis/mis_feasibility.js'));
+  return createCheckedGenerator(this.adapted.generator,options,this.goalPlan);
+ }
  async context(c){if(c.gen)return c.gen;let b;if(c.role==='gpu'){
    // Discovery cannot enqueue another baseline ahead of protected producers.
    const signal=this.signalFor(c.job);let abort;const cancelled=new Promise(r=>{abort=()=>r(null);signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();});
    try{b=await Promise.race([c.job.baselineReady,cancelled]);}finally{signal.removeEventListener('abort',abort);}if(!b)return null;
   }else b=await this.baseline(c.job);const msg=c.job.msg;
   const call=(method,board,options)=>{if(this.stopped(c.job))return Promise.resolve(timeout());if(c.role==='cpu'){this.stats.cpu_assessments++;return this.pool.request(method,packed(board),options,{signal:this.signalFor(c.job),deadline:this.deadline});}assert(method==='assess','GPU discovery does not provide shortest-path proofs');return this.auxiliary(c.job,board,options);};
-  c.gen=this.adapted.generator.create({...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs,backend:{assess:(b,o)=>call('assess',b,o),solve:(b,o)=>call('solve',b,o)},gate:this.analysis.gate(this.model,c.job.certificate),...b,seed:c.seed,frozen:msg.frozen?Uint8Array.from(msg.frozen):null,maxSeen:c.maxSeen,shard:msg.shardCount>1?{index:msg.shardIndex,count:msg.shardCount}:null});return c.gen;
+  c.gen=this.createGenerator(c.job,{...msg,model:this.model,base:c.job.base,program:c.job.programs[0].program,programs:c.job.programs,backend:{assess:(b,o)=>call('assess',b,o),solve:(b,o)=>call('solve',b,o)},gate:this.analysis.gate(this.model,c.job.certificate),...b,seed:c.seed,frozen:msg.frozen?Uint8Array.from(msg.frozen):null,maxSeen:c.maxSeen,shard:msg.shardCount>1?{index:msg.shardIndex,count:msg.shardCount}:null});return c.gen;
  }
  stopped(job){return this.closed||this.controller?.signal.aborted||job?.controller?.signal.aborted||performance.now()>=this.deadline;}
  key(job,board){const cells=board.cells instanceof Int32Array?board.cells:Int32Array.from(board.cells);return JSON.stringify([typeof job.msg.id,job.msg.id,job.version??0])+'\0'+board.w+'x'+board.h+'\0'+this.core.cellsKey(cells);}
