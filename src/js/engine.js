@@ -2151,6 +2151,18 @@ CellPattern.prototype.generateReplaceFunction = function (OBJECT_SIZE, MOVEMENT_
 	const replace_randomDirMask_zero = this.replacement.randomDirMask.iszero()
 	let deterministic = replace_randomEntityMask_zero && replace_randomDirMask_zero;
 
+	if (!replace_randomEntityMask_zero) {
+		// Keep the original ascending ID order. The generated function may be
+		// shared across games with identical masks but different layer mappings.
+		const choices = [];
+		for (let id = 0; id < 32 * OBJECT_SIZE; id++) {
+			if (this.replacement.randomEntityMask.get(id)) {
+				choices.push({id, layer: state.objects[state.idDict[id]].layer});
+			}
+		}
+		this.replacement.randomEntityChoices = choices;
+	}
+
 	let key;
 	if (deterministic && !rule.rigid && !hasCoupledReplacements &&
 		!hasInferredAggregateBindings && !hasInferredPropertyBindings && !hasInferredPropertySources) {
@@ -2198,8 +2210,7 @@ CellPattern.prototype.generateReplaceFunction = function (OBJECT_SIZE, MOVEMENT_
 
 	let fn = `
 		let replace = this.replacement;
-		${IF_LAZY(!deterministic, () => `
-		const replace_RandomEntityMask = replace.randomEntityMask;
+		${IF_LAZY(!replace_randomDirMask_zero, () => `
 		const replace_RandomDirMask = replace.randomDirMask;
 		`)}
 		// Using IMPORT_COMPILE_TIME_ARRAY should make the following three declarations faster,
@@ -2318,18 +2329,9 @@ CellPattern.prototype.generateReplaceFunction = function (OBJECT_SIZE, MOVEMENT_
 		`)}
 
 		${IF_LAZY(!replace_randomEntityMask_zero,()=>`
-			const choices=[];
-			${FOR(0,(32*OBJECT_SIZE),i =>
-			`{
-				if (${this.replacement.randomEntityMask.get(i)}) {
-					choices.push(${i});
-				}
-			}`
-			)}
-			const rand = choices[Math.floor(level.randomGen.uniform() * choices.length)];
-			const n = state.idDict[rand];
-			const o = state.objects[n];
-			${IBITSET("objectsSet", "rand")}
+			const choices = replace.randomEntityChoices;
+			const o = choices[Math.floor(level.randomGen.uniform() * choices.length)];
+			${IBITSET("objectsSet", "o.id")}
 			${UNROLL("objectsClear |= state.layerMasks[o.layer]", OBJECT_SIZE)}
 			${ISHIFTOR("movementsClear", "0x1f", "(5 * o.layer)")}
 		`)}
@@ -3076,48 +3078,50 @@ function processOutputCommands(commands) {
 }
 
 function applyRandomRuleGroup(level, ruleGroup) {
-	let propagated = false;
-
-	let matches = [];
+	// Each rule contributes a contiguous range in the old flattened list.
+	// Count that range without allocating the Cartesian product of its rows.
+	const candidates = [];
+	let total = 0;
 	for (let ruleIndex = 0; ruleIndex < ruleGroup.length; ruleIndex++) {
-		let rule = ruleGroup[ruleIndex];
-		let ruleMatches = rule.findMatches(level);
-		if (ruleMatches.length > 0) {
-			if (ruleMatches.length === 1) {
-				const rowMatches = ruleMatches[0];
-				for (let j = 0; j < rowMatches.length; j++) {
-					matches.push([ruleIndex, [rowMatches[j]]]);
-				}
-			} else if (ruleMatches.length === 2) {
-				const row0 = ruleMatches[0];
-				const row1 = ruleMatches[1];
-				for (let row1Index = 0; row1Index < row1.length; row1Index++) {
-					for (let row0Index = 0; row0Index < row0.length; row0Index++) {
-						matches.push([ruleIndex, [row0[row0Index], row1[row1Index]]]);
-					}
-				}
-			} else {
-				let tuples = generateTuples(ruleMatches);
-				for (let j = 0; j < tuples.length; j++) {
-					let tuple = tuples[j];
-					matches.push([ruleIndex, tuple]);
-				}
-			}
-		}
+		const rule = ruleGroup[ruleIndex];
+		const matches = rule.findMatches(level);
+		if (matches.length === 0) continue;
+
+		let count = 1;
+		for (let i = 0; i < matches.length; i++) count *= matches[i].length;
+		if (count === 0) continue;
+		// Snapshot row entries before another matcher can reuse its buffers.
+		const rows = ruleIndex + 1 === ruleGroup.length ? matches : matches.map(row => row.slice());
+		candidates.push({rule, rows, start: total});
+		total += count;
 	}
 
-	if (matches.length === 0) {
-		return false;
+	if (total === 0) return false;
+	if (!Number.isSafeInteger(total)) {
+		throw new RangeError("Too many random rule matches to index exactly");
 	}
 
-	let match = matches[Math.floor(level.randomGen.uniform() * matches.length)];
-	let ruleIndex = match[0];
-	let rule = ruleGroup[ruleIndex];
-	let tuple = match[1];
-	let check = false;
+	const selected = Math.floor(level.randomGen.uniform() * total);
+	if (!(selected >= 0 && selected < total)) {
+		// An invalid draw used to fail the array lookup. Do not silently
+		// wrap it around to a valid tuple when taking the remainder below.
+		throw new TypeError("Random rule draw outside [0, 1)");
+	}
+	let index = candidates.length - 1;
+	while (candidates[index].start > selected) index--;
+	const {rule, rows, start} = candidates[index];
+	let offset = selected - start;
+	// generateTuples varies row zero fastest. An ellipsis match is itself
+	// an array, so select its complete entry just like a scalar tile index.
+	const tuple = new Array(rows.length);
+	for (let i = 0; i < rows.length; i++) {
+		const row = rows[i];
+		tuple[i] = row[offset % row.length];
+		offset = Math.floor(offset / row.length);
+	}
 	const direction = rule.direction;
 	const delta = (((direction >> 3) & 1) - ((direction >> 2) & 1)) * level.height + ((direction >> 1) & 1) - (direction & 1);
-	let modified = rule.applyAt(level, tuple, check, delta);
+	const modified = rule.applyAt(level, tuple, false, delta);
 
 	rule.queueCommands();
 

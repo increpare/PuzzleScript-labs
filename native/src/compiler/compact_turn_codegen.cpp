@@ -4601,7 +4601,11 @@ void emitCompactTurnCompilerSingleBody(
         << "#if defined(PS_GBA_PERF_TELEMETRY)\n"
         << "        ps_gba_perf_progress(1, perfSetupProbeBit | 15U);\n"
         << "#endif\n"
-        << "        if (seededInput) (void)compact_turn_rebuild_movement_derived_state_" << suffix << "(dimensions, scratch);\n"
+        // Seeding only adds bits to cleared movements. The per-cell writes
+        // already update the index and union masks. Intersections need a scan.
+        << "        if constexpr (compact_turn_needs_movement_row_all_masks_" << suffix << " || compact_turn_needs_movement_column_all_masks_" << suffix << ") {\n"
+        << "            if (seededInput) (void)compact_turn_rebuild_movement_derived_state_" << suffix << "(dimensions, scratch);\n"
+        << "        }\n"
         << "#if defined(PS_GBA_PERF_TELEMETRY)\n"
         << "        ps_gba_perf_progress(2, (static_cast<uint32_t>(rigidLoopCount) << 16U) | 0xffffU);\n"
         << "#endif\n"

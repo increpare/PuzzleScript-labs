@@ -94,7 +94,9 @@ function regenText(spritecanvas, spritectx) {
 var editor_s_grille = [[0, 1, 1, 1, 0], [1, 0, 0, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 1], [0, 1, 1, 1, 0]];
 
 var spriteimages;
+let renderedBoard = null;
 function regenSpriteImages() {
+    renderedBoard = null;
     if (textMode) {
         spriteimages = [];
         regenText();
@@ -310,6 +312,10 @@ var yoffset;
 window.addEventListener('resize', function () { canvasResize(); }, false);
 canvas = document.getElementById('gameCanvas');
 ctx = canvas.getContext('2d');
+canvas.addEventListener('contextrestored', function () {
+    renderedBoard = null;
+    redraw();
+});
 x = 0;
 y = 0;
 
@@ -324,6 +330,52 @@ function glyphCount() {
     return count;
 }
 
+function drawBoardCells(curlevel, mini, minj, maxi, maxj) {
+    // Keep the masks in screen order so panning, undo and in-place changes
+    // all use the same comparison. Overlays and transparent fills need the
+    // original full redraw because pixels can survive outside the cell art.
+    const width = maxi - mini;
+    const height = maxj - minj;
+    const cacheable = !levelEditorOpened && diffToVisualize === null &&
+        state.bgcolor !== "transparent" && width > 0 && height > 0;
+    const previous = renderedBoard;
+    renderedBoard = null;
+    const incremental = cacheable && previous && previous.width === width &&
+        previous.height === height && previous.stride === STRIDE_OBJ && previous.bgcolor === state.bgcolor;
+    ctx.fillStyle = state.bgcolor;
+    if (!incremental) ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const words = incremental ? previous.words :
+        cacheable ? new Int32Array(width * height * STRIDE_OBJ) : null;
+
+    let dest = 0;
+    for (let i = mini; i < maxi; i++) {
+        const x = xoffset + (i - mini) * cellwidth;
+        for (let j = minj; j < maxj; j++, dest += STRIDE_OBJ) {
+            const src = (j + i * curlevel.height) * STRIDE_OBJ;
+            const y = yoffset + (j - minj) * cellheight;
+            if (incremental) {
+                let w = 0;
+                while (w < STRIDE_OBJ && words[dest + w] === curlevel.objects[src + w]) w++;
+                if (w === STRIDE_OBJ) continue;
+                ctx.fillRect(x, y, cellwidth, cellheight);
+            }
+            for (let w = 0; w < STRIDE_OBJ; w++) {
+                let bits = curlevel.objects[src + w] | 0;
+                if (words) words[dest + w] = bits;
+                // Lowest set bit first preserves sprite order, including bit 31.
+                while (bits) {
+                    const id = w * 32 + 31 - Math.clz32(bits & -bits);
+                    if (id < state.objectCount) ctx.drawImage(spriteimages[id], x, y);
+                    bits &= bits - 1;
+                }
+            }
+        }
+    }
+    if (cacheable) {
+        renderedBoard = incremental ? previous : {width, height, stride: STRIDE_OBJ, bgcolor: state.bgcolor, words};
+    }
+}
+
 function redraw() {
     if (window.Mobile && Mobile.syncPlayerControls) {
         Mobile.syncPlayerControls();
@@ -336,6 +388,7 @@ function redraw() {
     }
 
     if (textMode) {
+        renderedBoard = null;
         ctx.fillStyle = state.bgcolor;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -356,9 +409,6 @@ function redraw() {
             curlevel.movements = diffToVisualize.movements;
             curlevel.rigidMovementAppliedMask = diffToVisualize.rigidMovementAppliedMask;
         }
-        ctx.fillStyle = state.bgcolor;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
         var mini = 0;
         var maxi = screenwidth;
         var minj = 0;
@@ -409,20 +459,7 @@ function redraw() {
             }
         }
 
-
-
-        for (var i = mini; i < maxi; i++) {
-            for (var j = minj; j < maxj; j++) {
-                var posIndex = j + i * curlevel.height;
-                var posMask = curlevel.getCellInto(posIndex, _o12);
-                for (var k = 0; k < state.objectCount; k++) {
-                    if (posMask.get(k) != 0) {
-                        var sprite = spriteimages[k];
-                        ctx.drawImage(sprite, xoffset + (i - mini) * cellwidth, yoffset + (j - minj) * cellheight);
-                    }
-                }
-            }
-        }
+        drawBoardCells(curlevel, mini, minj, maxi, maxj);
 
         // In level editor with flickscreen, draw grid lines at screen boundaries (#1106)
         if (levelEditorOpened && state.metadata.flickscreen !== undefined) {
@@ -613,6 +650,7 @@ var oldtextmode = -1;
 var oldfgcolor = -1;
 var forceRegenImages = false;
 function canvasResize(displaylevel) {
+    renderedBoard = null;
     displaylevel ||= level;
     screenwidth = displaylevel.width;
     screenheight = displaylevel.height;

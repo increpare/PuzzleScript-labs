@@ -467,6 +467,7 @@ function parseArgs(argv) {
         solverCertifiedWakePrune: false,
         solverWakePruneCounters: false,
         solverOptimizeStatic: false,
+        solverPrivateRandom: false,
         solverOptPasses: null,
         solverOptParity: false,
         forceNoaction: false,
@@ -557,6 +558,8 @@ function parseArgs(argv) {
             options.solverWakePruneCounters = true;
         } else if (arg === '--solver-optimize-static') {
             options.solverOptimizeStatic = true;
+        } else if (arg === '--solver-private-random') {
+            options.solverPrivateRandom = true;
         } else if (arg === '--solver-opt') {
             options.solverOptPasses = parseSolverOptPassList(args[++index]);
         } else if (arg === '--solver-opt-parity') {
@@ -600,7 +603,7 @@ function parseArgs(argv) {
 
 function usage(exitCode) {
     const message =
-        'Usage: node src/tests/run_solver_tests_js.js <solver_tests_dir> [--timeout-ms N|--no-timeout] [--strategy portfolio|bfs|weighted-astar|greedy|phase-split|naive|push-space] [--astar-weight N] [--solver-heuristic NAME] [--solver-novelty off|tiebreak] [--portfolio-bfs-ms N] [--portfolio-heuristics NAME[,NAME...]] [--solutions-dir DIR] [--no-solutions] [--progress-every N] [--progress-per-game] [--game NAME] [--level N] [--solver-focus-manifest PATH] [--solver-static-hash] [--solver-hash-projection] [--solver-hash-projection-parity] [--solver-certified-wake-prune] [--solver-wake-prune-counters] [--solver-optimize-static] [--solver-opt inert,cosmetic,cosmetic-rules,merge,action,win-relevance|all] [--solver-opt-parity] [--force-noaction] [--adaptive-step-cost] [--bench-store PATH --bench-slice NAME --bench-variant NAME [--bench-pair-id ID] [--bench-artifact PATH]] [--summary-only] [--quiet] [--json]\n' +
+        'Usage: node src/tests/run_solver_tests_js.js <solver_tests_dir> [--timeout-ms N|--no-timeout] [--strategy portfolio|bfs|weighted-astar|greedy|phase-split|naive|push-space] [--astar-weight N] [--solver-heuristic NAME] [--solver-novelty off|tiebreak] [--portfolio-bfs-ms N] [--portfolio-heuristics NAME[,NAME...]] [--solutions-dir DIR] [--no-solutions] [--progress-every N] [--progress-per-game] [--game NAME] [--level N] [--solver-focus-manifest PATH] [--solver-static-hash] [--solver-hash-projection] [--solver-hash-projection-parity] [--solver-certified-wake-prune] [--solver-wake-prune-counters] [--solver-optimize-static] [--solver-private-random] [--solver-opt inert,cosmetic,cosmetic-rules,merge,action,win-relevance|all] [--solver-opt-parity] [--force-noaction] [--adaptive-step-cost] [--bench-store PATH --bench-slice NAME --bench-variant NAME [--bench-pair-id ID] [--bench-artifact PATH]] [--summary-only] [--quiet] [--json]\n' +
         '  --strategy naive: PuzzleScriptPlus-style best-first search (wincondition distance score, objects-only snapshots).\n' +
         '  --strategy push-space: experimental push macro BFS for manually certified walking-inert pusher games.\n' +
         '  --astar-weight N (default 2): weighted-astar and portfolio; portfolio wa8 uses 4xN (default 8).\n' +
@@ -612,6 +615,7 @@ function usage(exitCode) {
         '  --solver-certified-wake-prune: opt into certified movement wake-mask pruning from static analysis facts.\n' +
         '  --solver-wake-prune-counters: copy opt-in incremental/certified wake-prune counters into solver JSON and bench-store rows.\n' +
         '  Static solver optimizations (off by default): --solver-optimize-static enables inert-command-only rule pruning. --solver-opt selects passes (inert, cosmetic, cosmetic-rules, merge, win-relevance, or all). The legacy action pass is disabled and accepted for compatibility.\n' +
+        '  --solver-private-random omits a proven isolated random animation during search, then replays wins with the original rules. Experimental, standalone only.\n' +
         '  --solver-opt-parity compares completed outcomes and BFS lengths against the unoptimized game, including before --force-noaction. Both parity modes cross-replay solutions and mark timeouts inconclusive.\n' +
         '  --force-noaction injects noaction metadata before compiling, for A/B candidate vetting.\n' +
         '  --adaptive-step-cost: after a small timing probe, bias expensive-step levels toward greedy search.\n';
@@ -1012,6 +1016,59 @@ function ruleGroupsUseRandom(groups) {
         }
     }
     return false;
+}
+
+// A single [Property] -> [random Property] on a private collision layer
+// cannot change the gameplay projection. The entire layer is disjoint from
+// player input and all remaining rules, and nothing else can draw from the
+// RNG. A turn that changes only this layer is a self-loop. In particular,
+// AGAIN or an enclosing loop could observe that change, so reject both.
+function privateRandomGroup(game) {
+    if (game.STRIDE_OBJ !== 1 || game.STRIDE_MOV !== 1 || game.LAYER_COUNT > 6 ||
+        game.rigid || game.winconditions.length || Object.keys(game.loopPoint).length ||
+        Object.keys(game.lateLoopPoint).length || 'run_rules_on_level_start' in game.metadata ||
+        'realtime_interval' in game.metadata || 'require_player_movement' in game.metadata) return null;
+
+    const groups = game.rules.concat(game.lateRules);
+    const consumers = groups.filter(group => group.some(ruleUsesRandom));
+    if (consumers.length !== 1 || consumers[0].length !== 1 || !game.rules.includes(consumers[0])) return null;
+    const [group] = consumers;
+    const [animation] = group;
+    if (animation.isRandom || animation.commands.length ||
+        animation.patterns.length !== 1 || animation.patterns[0].length !== 1) return null;
+    const cell = animation.patterns[0][0];
+    const replace = cell.replacement;
+    if (!replace || !replace.randomDirMask.iszero() || !replace.objectsSet.iszero() ||
+        !replace.movementsSet.iszero() || !cell.objectsPresent.iszero() || !cell.objectsMissing.iszero() ||
+        !cell.movementsPresent.iszero() || !cell.movementsMissing.iszero() || cell.anyMovementsPresent.length ||
+        cell.anyObjectsPresent.length !== 1) return null;
+    const choices = replace.randomEntityMask.data[0];
+    if (!choices || cell.anyObjectsPresent[0].data[0] !== choices) return null;
+    const layer = game.layerMasks.findIndex(mask => (mask.data[0] & choices) === choices);
+    if (layer < 0) return null;
+    const objects = game.layerMasks[layer].data[0];
+    const movements = 31 << (5 * layer);
+    if ((game.playerMask[1].data[0] & objects) || replace.objectsClear.data[0] !== objects ||
+        animation.writeObjects.data[0] !== objects || (animation.writeMovements.data[0] & ~movements)) return null;
+
+    // The compiler includes negative tests and property disjunctions in
+    // readObjects. Reject dynamic captures and coupled tests independently.
+    for (const rules of groups) {
+        for (const rule of rules) {
+            if (rule.aggregateBindingsArr || rule.propertyBindingsArr ||
+                rule.commands.some(([name]) => !/^(win|message|sfx[0-9]+)$/.test(name))) return null;
+            for (const row of rule.patterns) {
+                for (const pattern of row) {
+                    if (pattern.layerCoupledMovementMasks?.length ||
+                        pattern.replacement?.layerCoupledMovementReplacements.length) return null;
+                }
+            }
+            if (rule === animation) continue;
+            if (((rule.readObjects.data[0] | rule.writeObjects.data[0]) & objects) ||
+                ((rule.readMovements.data[0] | rule.writeMovements.data[0]) & movements)) return null;
+        }
+    }
+    return group;
 }
 
 function ruleGroupsUseCommand(groups, commandName) {
@@ -3991,6 +4048,32 @@ function attachSolverHashProjectionMetrics(result, solverOps) {
 }
 
 function solveLevel(game, levelIndex, timeoutMs, compileMs, options = {}) {
+    // Keep this experiment separate from compiler, wake and hash rewrites.
+    const standalone = options.solverPrivateRandom && !options.solverOptPasses && !options.solverOptimizeStatic &&
+        !options.solverCertifiedWakePrune && !options.solverStaticHash && !options.solverHashProjection && !options.forceNoaction;
+    const group = standalone && privateRandomGroup(state);
+    if (!group) return solveWithCurrentRules(game, levelIndex, timeoutMs, compileMs, options);
+
+    const original = state.rules;
+    let projected;
+    try {
+        state.rules = original.filter(rules => rules !== group);
+        projected = solveWithCurrentRules(game, levelIndex, timeoutMs, compileMs, options);
+    } finally {
+        state.rules = original;
+    }
+    projected.solver_private_random_line = group[0].lineNumber;
+    if (projected.status === 'solved') {
+        const start = performance.now();
+        const replay = replaySolutionOnCurrentCompiledState(game, levelIndex, projected.solution);
+        assertReplaySolved('private_random', game, levelIndex, projected.solution, replay);
+        projected.solver_private_random_replay_ms = performance.now() - start;
+        projected.elapsed_ms += projected.solver_private_random_replay_ms;
+    }
+    return projected;
+}
+
+function solveWithCurrentRules(game, levelIndex, timeoutMs, compileMs, options) {
     const result = createSolverResult(game, levelIndex, timeoutMs, compileMs);
     if (options.solverWakePruneCounters) {
         process.env.PUZZLESCRIPT_WAKE_PRUNE_COUNTERS = '1';
@@ -5213,6 +5296,7 @@ function withParityBaseline(opts, file, check) {
         ...opts,
         solverOptParityBaseline: true,
         solverOptParity: false,
+        solverPrivateRandom: false,
         solverOptimizeStatic: false,
         solverOptPasses: null,
         solverStaticHash: false,
@@ -5783,6 +5867,7 @@ function benchStoreConfig(options) {
         solver_certified_wake_prune: options.solverCertifiedWakePrune,
         solver_wake_prune_counters: options.solverWakePruneCounters,
         solver_optimize_static: options.solverOptimizeStatic,
+        solver_private_random: options.solverPrivateRandom,
         solver_opt_passes: options.solverOptPasses,
         solver_opt_parity: options.solverOptParity,
         force_noaction: options.forceNoaction,
@@ -5893,5 +5978,6 @@ module.exports = {
         createPushSpaceBlockingWords,
         computePushSpaceReachability,
         createSolverHashProjectionObjectWords,
+        privateRandomGroup,
     },
 };

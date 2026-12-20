@@ -804,8 +804,15 @@ window.console.log(psstring);*/
   let buffer_length = Math.ceil(env_total_length / summands);
   let buffer_complete = false;
 
+  // These choices stay fixed through every envelope stage and repeat.
+  const wave = ps.wave_type;
+  const useLowPass = ps.p_lpf_freq != 1.0;
+  const useVibrato = vib_amp > 0.0;
+  const useRepeat = rep_limit != 0;
+  const limitFrequency = ps.p_freq_limit > 0.0;
+  const upsample = ps.sample_rate < SoundEffect.MIN_SAMPLE_RATE;
   let sound;
-  if (ps.sample_rate < SoundEffect.MIN_SAMPLE_RATE) {
+  if (upsample) {
     // Assume 4x gets close enough to MIN_SAMPLE_RATE
     sound = new SoundEffect(4 * buffer_length, SoundEffect.MIN_SAMPLE_RATE);
   } else {
@@ -817,7 +824,7 @@ window.console.log(psstring);*/
   for (let t = 0;; ++t) {
 
     // Repeats
-    if (rep_limit != 0 && ++rep_time >= rep_limit)
+    if (useRepeat && ++rep_time >= rep_limit)
       repeat();
 
     // Arpeggio (single)
@@ -831,13 +838,13 @@ window.console.log(psstring);*/
     fperiod *= fslide;
     if (fperiod > fmaxperiod) {
       fperiod = fmaxperiod;
-      if (ps.p_freq_limit > 0.0)
+      if (limitFrequency)
         buffer_complete = true;
     }
 
     // Vibrato
     let rfperiod = fperiod;
-    if (vib_amp > 0.0) {
+    if (useVibrato) {
       vib_phase += vib_speed;
       rfperiod = fperiod * (1.0 + Math.sin(vib_phase) * vib_amp);
     }
@@ -886,38 +893,38 @@ window.console.log(psstring);*/
       phase++;
       if (phase >= period) {
         phase %= period;
-        if (ps.wave_type === NOISE)
+        if (wave === NOISE)
           for (let i = 0; i < 32; ++i)
             noise_buffer[i] = Math.random() * 2.0 - 1.0;
       }
 
       // Base waveform
       let fp = phase / period;
-      if (ps.wave_type === SQUARE) {
+      if (wave === SQUARE) {
         if (fp < square_duty)
           sub_sample = 0.5;
         else
           sub_sample = -0.5;
-      } else if (ps.wave_type === SAWTOOTH) {
+      } else if (wave === SAWTOOTH) {
         sub_sample = 1.0 - fp * 2;
-      } else if (ps.wave_type === SINE) {
+      } else if (wave === SINE) {
         sub_sample = Math.sin(fp * 2 * Math.PI);
-      } else if (ps.wave_type === NOISE) {
+      } else if (wave === NOISE) {
         sub_sample = noise_buffer[Math.floor(phase * 32 / period)];
-      } else if (ps.wave_type === TRIANGLE) {
+      } else if (wave === TRIANGLE) {
         sub_sample = Math.abs(1 - fp * 2) - 1;
-      } else if (ps.wave_type === BREAKER) {
+      } else if (wave === BREAKER) {
         sub_sample = Math.abs(1 - fp * fp * 2) - 1;
       } else {
-        throw new Exception('bad wave type! ' + ps.wave_type);
+        throw new Exception('bad wave type! ' + wave);
       }
 
       // Low-pass filter
       let pp = fltp;
-      fltw *= fltw_d;
-      if (fltw < 0.0) fltw = 0.0;
-      if (fltw > 0.1) fltw = 0.1;
-      if (ps.p_lpf_freq != 1.0) {
+      if (useLowPass) {
+        fltw *= fltw_d;
+        if (fltw < 0.0) fltw = 0.0;
+        if (fltw > 0.1) fltw = 0.1;
         fltdp += (sub_sample - fltp) * fltw;
         fltdp -= fltdp * fltdmp;
       } else {
@@ -955,7 +962,7 @@ window.console.log(psstring);*/
 
     buffer[buffer_i++] = sample;
 
-    if (ps.sample_rate < SoundEffect.MIN_SAMPLE_RATE) {
+    if (upsample) {
       buffer[buffer_i++] = sample;
       buffer[buffer_i++] = sample;
       buffer[buffer_i++] = sample;
@@ -970,7 +977,7 @@ window.console.log(psstring);*/
 
     buffer[buffer_i++] = sample;
 
-    if (ps.sample_rate < SoundEffect.MIN_SAMPLE_RATE) {
+    if (upsample) {
       buffer[buffer_i++] = sample;
       buffer[buffer_i++] = sample;
       buffer[buffer_i++] = sample;

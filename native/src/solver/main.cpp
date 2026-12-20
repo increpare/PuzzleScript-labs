@@ -1718,6 +1718,17 @@ struct SolverEdgeStep {
     std::string oracleError;
     // The turn was interrupted (TurnInterruptScope): the search must stop.
     bool interrupted = false;
+
+    // The interpreted child is valid until the next edge. Compare it in
+    // place and copy its board only if the visited table accepts this node.
+    const PersistentLevelState& stateForLookup() const {
+        return compactTurn.handled ? compactTurn.state : child->levelState;
+    }
+
+    PersistentLevelState takeAcceptedState(Timing& timing) {
+        return compactTurn.handled ? std::move(compactTurn.state)
+                                   : persistentLevelStateWithTiming(*child, timing);
+    }
 };
 
 // While a search runs, lets the rule engine abandon a turn once the search
@@ -2672,68 +2683,37 @@ Result runSearch(
                 continue;
             }
 
-            PersistentLevelState childState = edge.compactTurn.handled
-                ? std::move(edge.compactTurn.state)
-                : persistentLevelStateWithTiming(*edge.child, result.timing);
+            const PersistentLevelState& childState = edge.stateForLookup();
             const StateKey key = persistentLevelStateKey(childState, result.timing, ignoredObjectBits);
             const uint32_t childDepth = parentDepth + 1;
             uint32_t childIndex = static_cast<uint32_t>(nodes.size());
             int32_t childHeuristic = 0;
-            if (exactStateKeys) {
-                bool shouldStore = false;
-                {
-                    DetailTimer timer(result.timing.visitedInsertNs);
-                    shouldStore = greedyPermanentClose
-                        ? bestDepth.insertIfNew(key, childState, childDepth, childIndex, nodes)
-                        : bestDepth.insertOrAssignIfBetter(key, childState, childDepth, childIndex, nodes);
-                    result.uniqueStates = bestDepth.size();
-                }
-                if (!shouldStore) {
-                    ++result.duplicates;
-                    continue;
-                }
-                if (mode != SearchMode::Bfs) {
-                    DetailTimer timer(result.timing.heuristicNs);
-                    childHeuristic = heuristicContext.score(childState.board.objects.data());
-                }
-                std::unique_ptr<FullState> ownedChild;
-                if (!compactNodeStorage) {
-                    DetailTimer timer(result.timing.cloneNs);
-                    ownedChild = snapshotSolverNodeFullState(*edge.child, true, copyRestartSnapshot);
-                }
-                {
-                    DetailTimer timer(result.timing.nodeStoreNs);
-                    nodes.push_back(Node{std::move(ownedChild), std::move(childState), key, static_cast<int32_t>(entry.nodeIndex), input, childDepth, childHeuristic});
-                    recordPersistentLevelStateStorage(result.timing, nodes.back().state);
-                }
-            } else {
-                bool shouldStore = false;
-                {
-                    DetailTimer timer(result.timing.visitedInsertNs);
-                    shouldStore = greedyPermanentClose
-                        ? bestDepth.insertIfNew(key, childState, childDepth, 0, nodes)
-                        : bestDepth.insertOrAssignIfBetter(key, childState, childDepth, 0, nodes);
-                    result.uniqueStates = bestDepth.size();
-                }
-                if (!shouldStore) {
-                    ++result.duplicates;
-                    continue;
-                }
-                if (mode != SearchMode::Bfs) {
-                    DetailTimer timer(result.timing.heuristicNs);
-                    childHeuristic = heuristicContext.score(childState.board.objects.data());
-                }
-                childIndex = static_cast<uint32_t>(nodes.size());
-                std::unique_ptr<FullState> ownedChild;
-                if (!compactNodeStorage) {
-                    DetailTimer timer(result.timing.cloneNs);
-                    ownedChild = snapshotSolverNodeFullState(*edge.child, true, copyRestartSnapshot);
-                }
-                {
-                    DetailTimer timer(result.timing.nodeStoreNs);
-                    nodes.push_back(Node{std::move(ownedChild), std::move(childState), key, static_cast<int32_t>(entry.nodeIndex), input, childDepth, childHeuristic});
-                    recordPersistentLevelStateStorage(result.timing, nodes.back().state);
-                }
+            bool shouldStore = false;
+            {
+                DetailTimer timer(result.timing.visitedInsertNs);
+                shouldStore = greedyPermanentClose
+                    ? bestDepth.insertIfNew(key, childState, childDepth, exactStateKeys ? childIndex : 0, nodes)
+                    : bestDepth.insertOrAssignIfBetter(key, childState, childDepth, exactStateKeys ? childIndex : 0, nodes);
+                result.uniqueStates = bestDepth.size();
+            }
+            if (!shouldStore) {
+                ++result.duplicates;
+                continue;
+            }
+            if (mode != SearchMode::Bfs) {
+                DetailTimer timer(result.timing.heuristicNs);
+                childHeuristic = heuristicContext.score(childState.board.objects.data());
+            }
+            std::unique_ptr<FullState> ownedChild;
+            if (!compactNodeStorage) {
+                DetailTimer timer(result.timing.cloneNs);
+                ownedChild = snapshotSolverNodeFullState(*edge.child, true, copyRestartSnapshot);
+            }
+            PersistentLevelState accepted = edge.takeAcceptedState(result.timing);
+            {
+                DetailTimer timer(result.timing.nodeStoreNs);
+                nodes.push_back(Node{std::move(ownedChild), std::move(accepted), key, static_cast<int32_t>(entry.nodeIndex), input, childDepth, childHeuristic});
+                recordPersistentLevelStateStorage(result.timing, nodes.back().state);
             }
             {
                 DetailTimer timer(result.timing.frontierPushNs);
@@ -3086,9 +3066,7 @@ Result runAdaptivePortfolioSearch(
                 continue;
             }
 
-            PersistentLevelState childState = edge.compactTurn.handled
-                ? std::move(edge.compactTurn.state)
-                : persistentLevelStateWithTiming(*edge.child, result.timing);
+            const PersistentLevelState& childState = edge.stateForLookup();
             const StateKey key = persistentLevelStateKey(childState, result.timing, ignoredObjectBits);
             const uint32_t childDepth = parentDepth + 1;
             uint32_t childIndex = static_cast<uint32_t>(nodes.size());
@@ -3119,9 +3097,10 @@ Result runAdaptivePortfolioSearch(
                 DetailTimer timer(result.timing.cloneNs);
                 ownedChild = snapshotSolverNodeFullState(*edge.child, false, copyRestartSnapshot);
             }
+            PersistentLevelState accepted = edge.takeAcceptedState(result.timing);
             {
                 DetailTimer timer(result.timing.nodeStoreNs);
-                nodes.push_back(Node{std::move(ownedChild), std::move(childState), key, static_cast<int32_t>(entry.nodeIndex), input, childDepth, childHeuristic});
+                nodes.push_back(Node{std::move(ownedChild), std::move(accepted), key, static_cast<int32_t>(entry.nodeIndex), input, childDepth, childHeuristic});
                 expanded.push_back(0);
                 recordPersistentLevelStateStorage(result.timing, nodes.back().state);
             }

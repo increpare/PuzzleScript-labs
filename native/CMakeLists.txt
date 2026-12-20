@@ -2673,7 +2673,7 @@ if(PS_MASK_WORD_BITS STREQUAL "32")
 endif()
 
 # Recent solver/compiler contracts must be exercised by a normal clean build.
-foreach(test_name IN ITEMS solver_static_tags sparse_replacements solver_compiled_profiles interpreter_codegen interpreter_replacements)
+foreach(test_name IN ITEMS solver_static_tags sparse_replacements solver_compiled_profiles interpreter_codegen interpreter_replacements interpreter_random_matches)
   add_executable(${test_name} tests/${test_name}.cpp)
   target_include_directories(${test_name} PRIVATE src)
   target_link_libraries(${test_name} PRIVATE puzzlescript_compiler puzzlescript_native)

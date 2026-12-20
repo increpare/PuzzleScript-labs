@@ -1,6 +1,8 @@
 #pragma once
 
 #include <algorithm>
+#include <bit>
+#include <cstring>
 #include <cstdint>
 #include <cstddef>
 #include <limits>
@@ -55,6 +57,17 @@ inline void appendStateKeyValue(StateKey& key, uint64_t value) {
 }
 
 inline void appendStateKeyBytes(StateKey& key, const uint8_t* bytes, size_t size) {
+    // The state key packs little-endian words. Read complete words without
+    // alignment assumptions and keep the byte loop for tails and big endian.
+    if constexpr (std::endian::native == std::endian::little) {
+        while (size >= sizeof(uint64_t)) {
+            uint64_t word;
+            std::memcpy(&word, bytes, sizeof word);
+            appendStateKeyValue(key, word);
+            bytes += sizeof word;
+            size -= sizeof word;
+        }
+    }
     uint64_t packed = 0;
     uint32_t shift = 0;
     for (size_t index = 0; index < size; ++index) {

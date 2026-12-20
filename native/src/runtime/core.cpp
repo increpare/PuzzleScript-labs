@@ -11,6 +11,7 @@
 #include <map>
 #include <numeric>
 #include <sstream>
+#include <stdexcept>
 #include <thread>
 #include <tuple>
 #include <unordered_map>
@@ -852,12 +853,13 @@ uint8_t nextRandomByte(RandomState& state) {
 }
 
 double randomUniform(RandomState& state) {
-    double output = 0.0;
+    // The first six bytes fit exactly in a double. Round only after the
+    // seventh, matching the original sequence including halfway cases.
+    uint64_t output = 0;
     for (int idx = 0; idx < 7; ++idx) {
-        output *= 256.0;
-        output += nextRandomByte(state);
+        output = (output << 8) | nextRandomByte(state);
     }
-    return output / (std::pow(2.0, 56.0) - 1.0);
+    return static_cast<double>(output) / (std::pow(2.0, 56.0) - 1.0);
 }
 
 std::vector<int32_t> previewRandomBytes(const RandomState& state, int count) {
@@ -3553,6 +3555,11 @@ MovementResolveOutcome resolveMovements(FullState& session, TurnResult& out, std
         }
     }
 
+    // Only rigid rollback and cantmove sounds observe unresolved movements.
+    if (!session.game->rigid && (!emitAudio || session.game->sfxMovementFailureMasks.empty())) {
+        clearMovementState(session);
+        return outcome;
+    }
     const uint32_t failureMovementStride = static_cast<uint32_t>(session.game->strideMovement);
     for (int32_t tileIndex = 0; tileIndex < tileCount; ++tileIndex) {
         const MaskWord* movementMaskPtr2 = getCellMovementsPtr(session, tileIndex);
@@ -5679,126 +5686,92 @@ RuleApplyOutcome tryApplySimpleRule(FullState& session, const Rule& rule, Comman
     return RuleApplyOutcome{changed, changed};
 }
 
-bool collectRandomRuleMatches(FullState& session, const Rule& rule, std::vector<RuleMatch>& outMatches) {
-    // In JS, a "random rule group" runs random selection across *all* rules in the group,
-    // regardless of whether individual rules are marked random.
-    if (rule.patterns.empty()) {
-        return false;
-    }
-    if (!ruleCanPossiblyMatch(session, rule)) {
-        outMatches.clear();
-        return true;
-    }
+// Keep the row lists, not their Cartesian product. A plain row needs just
+// one tile index per match. Ellipsis rows also carry the gap lengths.
+struct RandomMatchRow {
+    std::vector<int32_t> starts;
+    std::vector<RowMatch> gaps;
 
+    size_t size() const { return starts.empty() ? gaps.size() : starts.size(); }
+    RowMatch at(size_t index) const {
+        return starts.empty() ? gaps[index] : RowMatch{starts[index]};
+    }
+};
+
+struct RandomRuleMatches {
+    const Rule* rule;
+    std::vector<RandomMatchRow> rows;
+    uint64_t count = 1;
+
+    RuleMatch tupleAt(uint64_t index) const {
+        // As in the JS enumeration, row zero varies fastest.
+        RuleMatch tuple;
+        tuple.reserve(rows.size());
+        for (const auto& row : rows) {
+            tuple.push_back(row.at(static_cast<size_t>(index % row.size())));
+            index /= row.size();
+        }
+        return tuple;
+    }
+};
+
+bool collectRandomRuleMatches(FullState& session, const Rule& rule, RandomRuleMatches& matches) {
+    if (rule.patterns.empty() || !ruleCanPossiblyMatch(session, rule)) return false;
     const auto [dx, dy] = directionMaskToDelta(rule.direction);
-    const int32_t delta = dx * currentLevelHeight(session) + dy;
-    if (delta == 0) {
-        return false;
-    }
+    if (dx * currentLevelHeight(session) + dy == 0) return false;
 
-    std::vector<std::vector<RowMatch>> rowMatches;
-    rowMatches.reserve(rule.patterns.size());
+    matches.rows.reserve(rule.patterns.size());
     for (size_t rowIndex = 0; rowIndex < rule.patterns.size(); ++rowIndex) {
-        if (rowIndex >= rule.ellipsisCount.size() || rule.patterns[rowIndex].empty()) {
-            return false;
-        }
+        if (rowIndex >= rule.ellipsisCount.size() || rule.patterns[rowIndex].empty()) return false;
         const auto& row = rule.patterns[rowIndex];
+        const Game& game = *session.game;
+        const MaskOffset rowObjectOffset = rowIndex < rule.cellRowMasksCount
+            ? game.cellRowMaskOffsets[rule.cellRowMasksFirst + rowIndex]
+            : rule.ruleMask;
+        const MaskWord* rowObjectMask = maskPtr(game, rowObjectOffset);
+        const MaskOffset rowMovementOffset = rowIndex < rule.cellRowMasksMovementsCount
+            ? game.cellRowMaskMovementsOffsets[rule.cellRowMasksMovementsFirst + rowIndex]
+            : kNullMaskOffset;
+        const MaskWord* rowMovementMask = maskPtr(game, rowMovementOffset);
+        const uint32_t rowMovementMaskWords = rowMovementMask != nullptr ? game.movementWordCount : 0;
+        const RowMaskPreconditions preconditions = rowMaskPreconditionsForRuleRow(
+            game,
+            rule,
+            rowIndex,
+            rowObjectMask,
+            game.wordCount,
+            rowMovementMask,
+            rowMovementMaskWords);
+        auto& found = matches.rows.emplace_back();
         if (rule.ellipsisCount[rowIndex] == 0) {
-            const Game& game = *session.game;
-            const MaskOffset rowObjectOffset = rowIndex < rule.cellRowMasksCount
-                ? game.cellRowMaskOffsets[rule.cellRowMasksFirst + rowIndex]
-                : rule.ruleMask;
-            const MaskWord* rowObjectMask = maskPtr(game, rowObjectOffset);
-            const MaskOffset rowMovementOffset = rowIndex < rule.cellRowMasksMovementsCount
-                ? game.cellRowMaskMovementsOffsets[rule.cellRowMasksMovementsFirst + rowIndex]
-                : kNullMaskOffset;
-            const MaskWord* rowMovementMask = maskPtr(game, rowMovementOffset);
-            const uint32_t rowMovementMaskWords = rowMovementMask != nullptr ? game.movementWordCount : 0;
-            const RowMaskPreconditions preconditions = rowMaskPreconditionsForRuleRow(
-                game,
-                rule,
-                rowIndex,
-                rowObjectMask,
-                game.wordCount,
-                rowMovementMask,
-                rowMovementMaskWords);
-            auto matches = collectRowMatches(session, row, rule.direction,
-                                             preconditions);
-            if (matches.empty()) {
-                outMatches.clear();
-                return true;
-            }
-            std::vector<RowMatch> wrappedMatches;
-            wrappedMatches.reserve(matches.size());
-            for (const int32_t startIndex : matches) {
-                wrappedMatches.push_back(RowMatch{startIndex});
-            }
-            rowMatches.push_back(std::move(wrappedMatches));
+            found.starts = collectRowMatches(session, row, rule.direction, preconditions);
         } else {
-            const Game& game = *session.game;
-            const MaskOffset rowObjectOffset = rowIndex < rule.cellRowMasksCount
-                ? game.cellRowMaskOffsets[rule.cellRowMasksFirst + rowIndex]
-                : rule.ruleMask;
-            const MaskWord* rowObjectMask = maskPtr(game, rowObjectOffset);
-            const MaskOffset rowMovementOffset = rowIndex < rule.cellRowMasksMovementsCount
-                ? game.cellRowMaskMovementsOffsets[rule.cellRowMasksMovementsFirst + rowIndex]
-                : kNullMaskOffset;
-            const MaskWord* rowMovementMask = maskPtr(game, rowMovementOffset);
-            const uint32_t rowMovementMaskWords = rowMovementMask != nullptr ? game.movementWordCount : 0;
-            const RowMaskPreconditions preconditions = rowMaskPreconditionsForRuleRow(
-                game,
-                rule,
-                rowIndex,
-                rowObjectMask,
-                game.wordCount,
-                rowMovementMask,
-                rowMovementMaskWords);
-            auto matches = collectEllipsisRowMatches(session, row, rule.direction,
-                                                     preconditions);
-            if (matches.empty()) {
-                outMatches.clear();
-                return true;
-            }
-            rowMatches.push_back(std::move(matches));
+            found.gaps = collectEllipsisRowMatches(session, row, rule.direction, preconditions);
         }
-    }
-
-    outMatches.assign(1, {});
-    for (const auto& matches : rowMatches) {
-        std::vector<RuleMatch> newTuples;
-        newTuples.reserve(outMatches.size() * matches.size());
-        for (const auto& match : matches) {
-            for (const auto& tuple : outMatches) {
-                RuleMatch newTuple = tuple;
-                newTuple.push_back(match);
-                newTuples.push_back(std::move(newTuple));
-            }
-        }
-        outMatches = std::move(newTuples);
+        if (found.size() == 0) return false;
     }
     return true;
 }
 
 bool applyRandomRuleGroup(FullState& session, const std::vector<Rule>& group, CommandState& commands) {
-    struct Candidate {
-        const Rule* rule = nullptr;
-        RuleMatch tuple;
-    };
-
-    std::vector<Candidate> candidates;
-    std::vector<RuleMatch> matches;
+    // All rules in a random group contribute, including those without a
+    // random prefix. Count only complete matches, with the JS exact range.
+    constexpr uint64_t maxCount = (uint64_t{1} << 53) - 1;
+    uint64_t total = 0;
+    std::vector<RandomRuleMatches> candidates;
     for (const auto& rule : group) {
-        if (!collectRandomRuleMatches(session, rule, matches)) {
-            continue;
+        RandomRuleMatches matches{&rule, {}};
+        if (!collectRandomRuleMatches(session, rule, matches)) continue;
+        for (const auto& row : matches.rows) {
+            if (matches.count > (maxCount - total) / row.size()) {
+                throw std::length_error("Too many random rule matches to index exactly");
+            }
+            matches.count *= row.size();
         }
-        for (const auto& tuple : matches) {
-            candidates.push_back(Candidate{&rule, tuple});
-        }
+        total += matches.count;
+        candidates.push_back(std::move(matches));
     }
-
-    if (candidates.empty()) {
-        return false;
-    }
+    if (total == 0) return false;
 
     const auto sessionHashFilter = randomDebugSessionHashFilter();
     const auto boardHashFilter = randomDebugBoardHashFilter();
@@ -5834,33 +5807,36 @@ bool applyRandomRuleGroup(FullState& session, const std::vector<Rule>& group, Co
     }
 
     const double randomValue = randomUniform(session.levelState.rng);
-    const size_t chosenIndex = std::min(
-        candidates.size() - 1,
-        static_cast<size_t>(std::floor(randomValue * static_cast<double>(candidates.size())))
-    );
-    const Candidate& chosen = candidates[chosenIndex];
+    const uint64_t chosenIndex = std::min(total - 1, static_cast<uint64_t>(randomValue * total));
+    uint64_t offset = chosenIndex;
+    size_t index = 0;
+    while (offset >= candidates[index].count) {
+        offset -= candidates[index++].count;
+    }
+    const auto& chosen = candidates[index];
+    const RuleMatch tuple = chosen.tupleAt(offset);
     if (shouldLogRandom) {
         std::ostringstream stream;
         stream << "group_line=" << group[0].lineNumber
-               << " candidate_count=" << candidates.size()
+               << " candidate_count=" << total
                << " random=" << randomValue
                << " chosen_index=" << chosenIndex;
-        for (size_t index = 0; index < candidates.size(); ++index) {
-            stream << " candidate[" << index << "]={line=" << candidates[index].rule->lineNumber << ",tuple=";
-            for (size_t tupleIndex = 0; tupleIndex < candidates[index].tuple.size(); ++tupleIndex) {
-                if (tupleIndex > 0) {
-                    stream << ",";
-                }
-                stream << "[";
-                for (size_t rowMatchIndex = 0; rowMatchIndex < candidates[index].tuple[tupleIndex].size(); ++rowMatchIndex) {
-                    if (rowMatchIndex > 0) {
-                        stream << "/";
+        uint64_t ordinal = 0;
+        for (const auto& candidate : candidates) {
+            for (uint64_t i = 0; i < candidate.count; ++i) {
+                stream << " candidate[" << ordinal++ << "]={line=" << candidate.rule->lineNumber << ",tuple=";
+                const auto entry = candidate.tupleAt(i);
+                for (size_t t = 0; t < entry.size(); ++t) {
+                    if (t) stream << ",";
+                    stream << "[";
+                    for (size_t j = 0; j < entry[t].size(); ++j) {
+                        if (j) stream << "/";
+                        stream << entry[t][j];
                     }
-                    stream << candidates[index].tuple[tupleIndex][rowMatchIndex];
+                    stream << "]";
                 }
-                stream << "]";
+                stream << "}";
             }
-            stream << "}";
         }
         randomDebugLog(stream.str());
     }
@@ -5875,17 +5851,17 @@ bool applyRandomRuleGroup(FullState& session, const std::vector<Rule>& group, Co
     capturePropertyBindingsForTuple(
         session,
         *chosen.rule,
-        chosen.tuple,
+        tuple,
         delta,
         session.scratch.propertyCaptures);
     captureAggregateBindingsForTuple(
         session,
         *chosen.rule,
-        chosen.tuple,
+        tuple,
         delta,
         session.scratch.aggregateCaptures,
         session.scratch.propertyCaptures);
-    for (size_t rowIndex = 0; rowIndex < chosen.tuple.size() && rowIndex < chosen.rule->patterns.size(); ++rowIndex) {
+    for (size_t rowIndex = 0; rowIndex < tuple.size() && rowIndex < chosen.rule->patterns.size(); ++rowIndex) {
         const int32_t ellipsisCount = rowIndex < chosen.rule->ellipsisCount.size()
             ? chosen.rule->ellipsisCount[rowIndex]
             : 0;
@@ -5894,15 +5870,15 @@ bool applyRandomRuleGroup(FullState& session, const std::vector<Rule>& group, Co
             *chosen.rule,
             chosen.rule->patterns[rowIndex],
             ellipsisCount,
-            chosen.tuple[rowIndex],
+            tuple[rowIndex],
             delta,
             false
         ) || changed;
     }
-    if (changed) {
+    if (changed && ruleDebugEnabled()) {
         std::ostringstream stream;
         stream << "line=" << chosen.rule->lineNumber
-               << " matched=1 changed=1 random=1 candidate_count=" << candidates.size();
+               << " matched=1 changed=1 random=1 candidate_count=" << total;
         ruleDebugLog(stream.str());
     }
     return changed;
@@ -5916,6 +5892,60 @@ bool maskWordsAllZero(const MaskWord* mask, size_t wordCount) {
         if (mask[word] != 0) {
             return false;
         }
+    }
+    return true;
+}
+
+// The first ordinary pass of [ Property ] -> [ random Property ] has
+// already cleared movement on the chosen layer. If every replacement
+// still matches, the remaining passes visit the same tiles in the same
+// order. Only the final layer values can be observed outside the group.
+bool finishRandomFill(FullState& session, const Rule& rule) {
+    const Game& game = *session.game;
+    if (rule.patterns.size() != 1 || rule.patterns[0].size() != 1) return false;
+    const Pattern& cell = rule.patterns[0][0];
+    if (!cell.replacement || !cell.replacement->hasRandomEntityMask) return false;
+    const Replacement& repl = *cell.replacement;
+    if (game.wordCount != 1 || game.movementWordCount != 1 ||
+        rule.rigid || !rule.commands.empty() || !rule.aggregateBindings.empty() || !rule.propertyBindings.empty() ||
+        cell.kind != Pattern::Kind::CellPattern || cell.anyObjectsCount != 1 || cell.anyMovementsCount ||
+        cell.hasObjectsPresent || cell.hasObjectsMissing || cell.hasMovementsPresent || cell.hasMovementsMissing ||
+        !cell.layerCoupledMovementMasks.empty() || repl.dynamic || repl.hasRandomDirMask ||
+        !game.sfxCreationMasks.empty() || !game.sfxDestructionMasks.empty() ||
+        runtimeCountersEnabled() || randomDebugEnabled() || ruleDebugEnabled() || rigidDebugEnabled()) return false;
+
+    const auto& choices = repl.randomEntityChoices;
+    if (choices.size() != 2 || choices[0] < 0 || choices[1] < 0 ||
+        choices[0] >= game.objectCount || choices[1] >= game.objectCount) return false;
+    const int32_t layer = game.objectsById[choices[0]].layer;
+    if (layer < 0 || static_cast<size_t>(layer) >= game.layerMaskOffsets.size() ||
+        game.objectsById[choices[1]].layer != layer) return false;
+    const MaskWord options[] = {maskBit(choices[0]), maskBit(choices[1])};
+    const auto mask = [&](MaskOffset offset) -> MaskWord {
+        return offset == kNullMaskOffset ? 0 : *maskPtr(game, offset);
+    };
+    const MaskWord layerMask = mask(game.layerMaskOffsets[layer]);
+    if (mask(game.anyObjectOffsets[cell.anyObjectsFirst]) != (options[0] | options[1]) ||
+        mask(repl.objectsClear) != layerMask || mask(repl.objectsSet) || mask(repl.movementsSet) ||
+        (!rule.forceAlwaysRun && !(mask(rule.readObjects) & mask(rule.writeObjects)))) return false;
+
+    const auto& tiles = session.scratch.singleRowMatchScratch;
+    MaskVector values;
+    values.reserve(tiles.size());
+    for (const int32_t tile : tiles) values.push_back(*getCellObjectsPtr(session, tile) & layerMask);
+    for (int pass = 1; pass < 200; ++pass) {
+        bool changed = false;
+        for (auto& value : values) {
+            const MaskWord next = options[randomUniform(session.levelState.rng) >= 0.5];
+            changed |= next != value;
+            value = next;
+        }
+        if (!changed) break;
+    }
+    for (size_t i = 0; i < tiles.size(); ++i) {
+        const MaskWord old = *getCellObjectsPtr(session, tiles[i]);
+        const MaskWord next = (old & ~layerMask) | values[i];
+        if (next != old) setCellObjectsFromWords(session, tiles[i], &next);
     }
     return true;
 }
@@ -6030,6 +6060,10 @@ bool applyRuleGroup(FullState& session, const std::vector<Rule>& group, CommandS
             }
             const RuleApplyOutcome outcome = tryApplySimpleRule(session, rule, commands, true);
             if (outcome.changed) {
+                if (groupLength == 1 && loopCount == 1 && finishRandomFill(session, rule)) {
+                    rebuildMasks(session);
+                    return true;
+                }
                 madeChange = true;
                 consecutiveFailures = 0;
                 if (rule.hasWriteObjects) {
