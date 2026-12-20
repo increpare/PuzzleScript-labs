@@ -140,7 +140,7 @@ class ScrewJoint:
             self.top_z = -(P.PCB_FRONT_Z + P.PCB_T)              # controller back
 
     # -- derived planes ----------------------------------------------------
-    def skin_range(self):
+    def uncut_skin_range(self):
         """(z_lo, z_hi) of the outer back over the head footprint.
 
         Samples the whole disc, not just the x-centreline. That was adequate
@@ -158,10 +158,26 @@ class ScrewJoint:
         zs = [side_arc.outer_back_z_at(px, py) for px, py in pts]
         return min(zs), max(zs)
 
+    def skin_range(self):
+        """Entry planes on the head footprint after any mouth chamfer."""
+        lo, hi = self.uncut_skin_range()
+        # A 45 degree entry on the deeper study rear starts the straight
+        # counterbore 0.05 mm inside the 2.30 mm limit. Keep the M2x10
+        # seat, bearing area and tip location for the lower controller screw.
+        if self.tail_entry:
+            start = -P.FACE_T + MIN_TIP_PROTRUSION - 10.0 - (MAX_HEAD_SEAT_DEPTH - 0.05)
+            return max(lo, start), max(hi, start)
+        return lo, hi
+
     @property
     def outer_back_z(self):
-        """Shallowest sampled outer surface beneath the whole head."""
+        """Shallowest start of the straight pocket under the screw head."""
         return self.skin_range()[1]
+
+    @property
+    def tail_entry(self):
+        return (P.DECK_TAIL_EXTRA > 0 and self.kind == "pcb"
+                and (self.x, self.y) == P.PCB_MOUNTS[1])
 
     @property
     def machine_screw(self):
@@ -175,18 +191,32 @@ class ScrewJoint:
     # -- geometry ----------------------------------------------------------
     def material(self) -> cq.Workplane:
         """Land: wide solid from below the skin to the functional top."""
-        z0 = self.skin_range()[0] - 1.0    # clipped to envelope later
+        z0 = self.uncut_skin_range()[0] - 1.0    # clipped to envelope later
         return (cq.Workplane("XY").circle(self.land_r)
                 .extrude(self.top_z - z0)
                 .translate((self.x, self.y, z0)))
 
     def voids(self) -> cq.Workplane:
         """Head pocket to the flat seat + bore up through the land."""
-        z_lo, _ = self.skin_range()
+        z_lo, _ = self.uncut_skin_range()
         seat = self.seat_z
         pocket = (cq.Workplane("XY").circle(self.head_r)
                   .extrude(seat - (z_lo - 2.0))
                   .translate((self.x, self.y, z_lo - 2.0)))
+        if self.tail_entry:
+            z = self.outer_back_z
+            # Check the slope of the skin out at the limiting radius.
+            # Sampling only the smaller head footprint misses the high
+            # side of the rim on this taper.
+            limit = min(self.land_r, HEAD_D / 2 + P.REAR_TEX_SCREW_CLEAR)
+            rim_z = z - (limit - self.head_r)
+            if any(side_arc.outer_back_z_at(self.x + limit * math.cos(a),
+                                            self.y + limit * math.sin(a)) <= rim_z
+                   for a in map(math.radians, range(0, 360, 5))):
+                raise ValueError("Check H2 entry against land and rear artwork")
+            flare = cq.Solid.makeCone(self.head_r + 1.0, self.head_r, 1.0,
+                                      (self.x, self.y, z - 1.0))
+            pocket = pocket.union(cq.Workplane(flare))
         bore = (cq.Workplane("XY").circle(self.bore_r)
                 .extrude((self.top_z + 2.0) - (seat - 0.1))
                 .translate((self.x, self.y, seat - 0.1)))

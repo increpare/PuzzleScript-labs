@@ -10,6 +10,7 @@ as a board outline.
 Run:  .venv/bin/python shell_back.py
 """
 import functools
+import math
 import os
 
 import cadquery as cq
@@ -93,7 +94,7 @@ def split_tongue():
     return outer.cut(inner).cut(cell_keepout())
 
 
-def lid():
+def lid(*, revised_interior=False):
     """Hollow tray: shaped outer band, WALL floor/sides, open at the split.
 
     Both the band and void span the lower deck's maximum depth.  The profiled
@@ -103,9 +104,118 @@ def lid():
     """
     body = side_arc.shaped_outer_band(DECK_Z0, LID_Z1, CORNER_R)
     # Void from above the floor through the open face (into the front a hair).
-    cav = side_arc.shaped_cavity_xy(P.WALL, P.DECK_FLOOR_Z, LID_Z1 + 0.5, CORNER_R)
+    cav = side_arc.shaped_cavity_xy(P.WALL, P.DECK_FLOOR_Z, LID_Z1 + 0.5,
+                                   CORNER_R, normal_rise=revised_interior)
     body = body.cut(cav)
-    return body.union(split_tongue())
+    if revised_interior:
+        body = body.cut(upper_socket_relief())
+        body = body.cut(cell_floor_relief())
+    tray = body.union(split_tongue())
+    if revised_interior:
+        # Ø3.0 posts in Ø3.2 holes permit 0.10 radial movement. Reserve
+        # another 0.05 at the two upper corners before adding the bearing
+        # surfaces. Only the inside of the lip changes locally (0.50 min).
+        tray = tray.cut(display_board_space(0.15, 0.15))
+        tray = tray.cut(usb_receptacle_relief())
+    return tray
+
+
+def upper_socket_relief():
+    """Recess the inside of the top roll behind the display UART housing.
+
+    The placed four-way shell spans X 33.615..40.365 and starts at layout
+    Y 3.018. Its bevel approaches the inner curve even with no cable fitted.
+    Follow the existing roll centre to leave 1.23 mm of wall normal to the
+    skin. The short arc stays below the split tongue and clear of JP1.
+    """
+    roll = P.BACK_ROLL_N
+    radius = roll - 1.23
+
+    def floor(y):
+        return (y, roll - P.BODY_T - math.sqrt(radius**2 - (roll - y)**2))
+
+    return (cq.Workplane("YZ", origin=(32.8, 0, 0))
+            .moveTo(2.2, LID_Z1).lineTo(*floor(2.2))
+            .threePointArc(floor(3.55), floor(4.9))
+            .lineTo(4.9, LID_Z1).close().extrude(8.4))
+
+
+def usb_receptacle_relief():
+    """Widen the two inside jambs without enlarging the exterior opening.
+
+    The module's receptacle is wider than the plug. The original ±0.23 mm
+    lateral allowance can put a corner of that shell inside the side wall.
+    Follow the existing roll, retaining a 0.80 mm outer rim and the original
+    split tongue. Stop above the lowest part of the window, where the
+    receptacle itself is rounded and already clears both sides.
+    """
+    roll = P.BACK_ROLL_SIDE
+    radius = roll - 0.80
+    width = P.USB_W + 0.40
+    # Keep a continuous ledge under the split tongue. The lowest rounded
+    # corner of the receptacle runs inboard of the end of the flare.
+    ledge = 1.20
+    z0 = roll - P.BODY_T - math.sqrt(radius**2 - (roll - ledge)**2)
+    z1 = -10.20
+
+    def jamb(z):
+        return (roll - math.sqrt(radius**2 - (z + P.BODY_T - roll)**2), z)
+
+    return (cq.Workplane("XZ", origin=(0, P.USB_Y + width / 2, 0))
+            .moveTo(P.USB_CUT_X, P.USB_Z1)
+            .lineTo(ledge, P.USB_Z1).lineTo(ledge, z0)
+            .threePointArc(jamb((z0 + z1) / 2), jamb(z1))
+            .lineTo(P.USB_CUT_X, z1).close().extrude(width))
+
+
+def display_board_space(clearance, extra_depth):
+    """Display PCB insertion envelope in top-origin layout coordinates."""
+    z = -(P.MODULE_Z + P.MOD_FRONT_STACK + extra_depth)
+    return (cq.Workplane("XY")
+            .box(P.MOD_W + 2 * clearance, P.MOD_H + 2 * clearance,
+                 -P.FACE_T - z, centered=False)
+            .translate((P.MOD_X - clearance, P.MOD_Y - clearance, z))
+            .edges("|Z").fillet(P.MOD_CORNER_R + clearance))
+
+
+def p3_plug_relief():
+    """Keep the P3 mate clear while lowering the rear over the wired display.
+
+    The seated plug starts at X 66.393, reaches layout Y 53.302 and
+    extends to Z -10.65. Open the notch through the controller bearing
+    face for straight assembly. Round the inside corner and floor, leaving
+    the screw bore, the full head seat and its outside wall untouched.
+    """
+    return (cq.Workplane("XY").box(8, 3.2, 6, centered=False)
+            .translate((66.0, 50.5, -11.2))
+            .edges("|Z").fillet(0.25)
+            .faces("<Z").edges().fillet(0.20))
+
+
+CELL_TEST_MARGIN = 0.30
+CELL_FLOOR_RESERVE = 0.10
+CELL_FENCE_RESERVE = 0.01
+
+
+def cell_floor_relief():
+    """Keep the entire swollen cell box clear, including its rear corners.
+
+    Run the cutter only inside the fence, before the retaining ribs are added.
+    The existing cavity is deeper than the cutter toward the display. At
+    the switch edge a short ramp leaves extra stock inside the corner roll.
+    """
+    m = P.BATT_CLEAR
+    if m <= CELL_TEST_MARGIN:
+        raise ValueError("Cell fence leaves no space for the relief ramp")
+    depth = P.PCB_FRONT_Z + P.PCB_T + P.PET_T + P.CELL_T + P.CELL_SWELL
+    y = P.BATT_Y + P.CELL_H
+    z = -depth - CELL_FLOOR_RESERVE
+    section = [(P.BATT_Y, z), (y + CELL_TEST_MARGIN, z),
+               (y + m, -depth - CELL_FENCE_RESERVE),
+               (y + m, LID_Z1 + 0.5), (P.BATT_Y, LID_Z1 + 0.5)]
+    return (cq.Workplane("YZ").polyline(section).close()
+            .extrude(P.CELL_W + 2 * m)
+            .translate((P.BATT_X - m, 0, 0)))
 
 
 def battery_fence():
@@ -130,12 +240,12 @@ def battery_fence():
         .box(w + 2 * FENCE_T + 2, FENCE_T + 1, CELL_FENCE_H + 1,
              centered=(False, False, False))
         .translate((x - FENCE_T - 1, y - FENCE_T - 0.5, FLOOR_Z - 0.5)))
-    # Gap on the RIGHT wall: cell → J_BAT_IN1 on the controller (B.Cu right-rear
-    # pocket). J_BAT_OUT1 then runs to the module BAT — the lead does not go
+    # Gap on the RIGHT wall: cell → J3 on the controller (B.Cu right-rear
+    # pocket). J4 then runs to the module BAT — the lead does not go
     # left/direct to the module.
-    gap_y = P.CONN_BAT_IN[1]   # dress toward the header
+    gap_y = P.CELL_LEAD_SLOT_Y   # J3 exits diagonally toward the lower corner
     gap = (cq.Workplane("XY")
-           .box(FENCE_T + 1, 10.0, CELL_FENCE_H + 1, centered=(False, True, False))
+           .box(FENCE_T + 1, P.CELL_LEAD_SLOT_H, CELL_FENCE_H + 1, centered=(False, True, False))
            .translate((x + w - 0.5, gap_y, FLOOR_Z - 0.5)))
     return fence.cut(gap)
 
@@ -211,9 +321,9 @@ def pcb_support_rib():
     """Bears on the controller PCB's rear, above the cell.
 
     The direction cluster is 54 mm from the nearest mounting screw and the cell
-    sits directly behind it, so nothing can support it there. This rib runs
-    along the strip between the board's top edge and the cell, putting support
-    within 6 mm of the up button and 24 mm of the rest.
+    sits directly behind it. The continuous rail locates the cell and supports
+    the board directly below Up. The 4.5 mm bay between the display edge and
+    this rail is for the plug and the return bend in the four P4 conductors.
     """
     pcb_back = P.PCB_FRONT_Z + P.PCB_T
     h = max((-FLOOR_Z) - pcb_back, 0.8)
@@ -388,7 +498,7 @@ def interior_crop():
     return below.union(above)
 
 
-def build_back(*, apply_rear_texture=True):
+def build_back(*, apply_rear_texture=True, revised_interior=False):
     """Fixed pipeline: tray → union ALL material → cut ALL voids → clip.
 
     Screw geometry (lands, seats, pockets, bores) comes entirely from
@@ -398,17 +508,49 @@ def build_back(*, apply_rear_texture=True):
     """
     js = joints.back_joints()
     crop = interior_crop()
-    s = lid()
+    s = lid(revised_interior=revised_interior)
+    lands = []
+    for j in js:
+        land = j.material()
+        if revised_interior and j.kind == "pcb":
+            # H1 used to reach 0.35 mm across the display board edge.
+            # Trim the unsupported overhang only, above the head pocket
+            # and short of the controller's top edge at layout Y 53.
+            land = land.cut(display_board_space(0.30, 0.30))
+            if (j.x, j.y) == P.PCB_MOUNTS[0]:
+                land = land.cut(p3_plug_relief())
+        lands.append(land)
     for m in (battery_fence(), pcb_support_rib(), pcb_support_pads(),
-              driver_backstop(), *[j.material() for j in js]):
+              driver_backstop(), *lands):
         s = s.union(m.intersect(crop))
+    # The right screw land meets the rolled inner wall. Heal its edge
+    # tolerances before cutting the holes or clipping can empty the tray.
+    s = _checked_tray(s)
     for v in (usb_opening(), *[j.voids() for j in js]):
         s = s.cut(v)
     # Internals must not poke through the curved side scoops.
     s = side_arc.clip_to_envelope(s)
     if apply_rear_texture:
         s = s.cut(rear_texture_cutters())
-    return to_model_space(s)
+    # OCC can leave invalid edge tolerances after clipping the patterned
+    # shell. Heal before STEP/STL export and reject changes to the solid.
+    return _checked_tray(to_model_space(s))
+
+
+def _checked_tray(result):
+    original = result.val()
+    if len(original.Solids()) != 1:
+        raise ValueError(f"Expected one connected rear shell, got {len(original.Solids())}")
+    if original.isValid():
+        return result
+    healed = original.fix()
+    if (not healed.isValid() or len(healed.Solids()) != 1
+            or abs(healed.Volume() - original.Volume()) > 0.005):
+        raise ValueError(
+            f"Rear shell healing failed: valid={healed.isValid()}, "
+            f"solids={len(healed.Solids())}, ΔV={healed.Volume()-original.Volume():.6f} mm³"
+        )
+    return cq.Workplane(obj=healed)
 
 
 def pcb_outline_wire():

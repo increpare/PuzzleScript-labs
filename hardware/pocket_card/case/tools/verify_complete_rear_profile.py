@@ -471,6 +471,44 @@ def expected_rear_deck_extra_at(y: float) -> float:
     return P.DECK_H - taper_depth if rising else taper_depth
 
 
+def verify_socket(expected_depth=7.5148) -> float:
+    """Recover the deepest component of the placed display in shell mm."""
+    import numpy as np
+
+    frame = bpy.data.objects["shell_front_embossed"]
+    display = bpy.data.objects["es3c28p_3d"]
+    matrix = np.array(frame.matrix_world.inverted() @ display.matrix_world)
+    mesh = display.data
+    raw = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+    mesh.vertices.foreach_get("co", raw)
+    xyz = raw.reshape(-1, 3) @ matrix[:3, :3].T + matrix[:3, 3]
+    # Do not use the expected XY coordinates to choose the component.
+    # Flood the connected housing from its deepest vertex.
+    edges = np.empty(len(mesh.edges) * 2, dtype=np.int32)
+    mesh.edges.foreach_get("vertices", edges)
+    links = edges.reshape(-1, 2)
+    links = links[np.all(xyz[links, 2] < -7.0, axis=1)]
+    seen = np.zeros(len(xyz), dtype=bool)
+    seen[xyz[:, 2].argmin()] = True
+    while True:
+        crossing = links[seen[links[:, 0]] != seen[links[:, 1]]]
+        if not len(crossing):
+            break
+        seen[crossing] = True
+    low, high = xyz[seen].min(axis=0), xyz[seen].max(axis=0)
+    centre = (low + high) / 2
+    for axis, actual, expected in zip("XYZ", high - low, (7.65, 3.60, 4.70)):
+        require_close(actual, expected, 0.02, f"speaker housing size {axis}")
+    require_close(centre[0], P.DISPLAY_PLUG_X, 0.01, "speaker X")
+    require_close(centre[1], P.DISPLAY_PLUG_MODEL_Y, 0.01, "speaker model Y")
+    require_close(-high[2], expected_depth, 0.0002, "mounted depth used for cable check")
+    layout_y = P.BODY_H - centre[1]
+    require_close(layout_y, P.DISPLAY_PLUG_Y, 0.01, "speaker layout Y")
+    print(f"PASS socket: model Y {centre[1]:.4f}, layout Y {layout_y:.4f}, "
+          f"mounted PCB rear depth {-high[2]:.4f} mm")
+    return float(-high[2])
+
+
 def verify_profile() -> None:
     back = bpy.data.objects["shell_back_embossed"]
     sample = native_profile_sampler(back)
@@ -546,7 +584,7 @@ def verify_profile() -> None:
         "PASS profile: native broad crest moved 5.000 mm from "
         f"y={old_crest_y:.4f} (now {depths['old_crest']:.3f} mm deep) to "
         f"y={P.DECK_PLATEAU_Y0:.4f} ({depths['translated_crest']:.3f} mm deep); "
-        f"plug y={P.DISPLAY_PLUG_Y:.4f} is on the rise at {depths['plug']:.3f} mm; "
+        f"plug y={P.DISPLAY_PLUG_Y:.4f} is on the plateau at {depths['plug']:.3f} mm; "
         f"tapers through {depths['lower_y70']:.3f} mm at y=70, and returns "
         "to normal near the bottom"
     )
@@ -557,6 +595,7 @@ def main() -> None:
         ("inventory", verify_inventory),
         ("bounds", verify_bounds),
         ("fasteners", verify_fasteners),
+        ("socket", verify_socket),
         ("profile", verify_profile),
     )
     failures = []

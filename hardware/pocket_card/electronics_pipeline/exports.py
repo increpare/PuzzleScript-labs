@@ -1455,7 +1455,6 @@ def _export_outputs_once(
                         "mm",
                         "--side",
                         "both",
-                        "--bottom-negate-x",
                         "--output",
                         str(pos_path),
                         str(board),

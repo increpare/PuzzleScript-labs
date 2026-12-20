@@ -42,22 +42,29 @@ PARTS = {
         "SOIC-28W_7.5x17.9mm_P1.27mm",
         "C47023",
     ),
-    "SW_UP1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_DOWN1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_LEFT1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_RIGHT1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_UNDO1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_ACTION1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_RESET1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_MENU1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
-    "SW_PWR1": ("PCM12SMTR", "SW_SPDT_PCM12", "C221841"),
-    "SW_MUTE1": ("PCM12SMTR", "SW_SPDT_PCM12", "C221841"),
-    # GH R/A headers — land = KiCad JST_GH_*; BOM MPN/LCSC from params.py
-    # (XUNPU wafers; genuine JST C189895/C189893 often OOS).
-    "J_I2C1": (P.CONN_4P_MPN, "JST_GH_SM04B-GHS-TB_1x04", P.CONN_4P_LCSC),
-    "J_EXP1": (P.CONN_4P_MPN, "JST_GH_SM04B-GHS-TB_1x04", P.CONN_4P_LCSC),
-    "J_BAT_IN1": (P.CONN_2P_MPN, "JST_GH_SM02B-GHS-TB_1x02", P.CONN_2P_LCSC),
-    "J_BAT_OUT1": (P.CONN_2P_MPN, "JST_GH_SM02B-GHS-TB_1x02", P.CONN_2P_LCSC),
+    "SW1": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW2": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW3": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW4": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW6": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW5": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW7": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW8": ("SKQGABE010", "SW_SPST_SKQG_WithStem", "C115351"),
+    "SW9": ("PCM12SMTR", "SW_SPDT_PCM12", "C221841"),
+    "SW10": ("PCM12SMTR", "SW_SPDT_PCM12", "C221841"),
+    # R2, R3 and the D1/R16 rail indicator are intentionally DNP.
+    "C1": ("100nF X7R 50V", "0603", "C14663"),
+    "Q1": ("AO3401A", "SOT-23", "C15127"),
+    "Q2": ("AO3401A", "SOT-23", "C15127"),
+    "R4": ("1k 1%", "0603", "C21190"),
+    "R5": ("22k 1%", "0603", "C31850"),
+    "R6": ("100k 1%", "0603", "C25803"),
+    "R7": ("1k 1%", "0603", "C21190"),
+    **{f"R{i}": ("10k 1%", "0603", "C25804") for i in (1, *range(8, 16))},
+    "J1": (P.CONN_4P_MPN, "JST_GH_SM04B-GHS-TB_1x04", P.CONN_4P_LCSC),
+    "J2": (P.CONN_4P_MPN, "JST_GH_SM04B-GHS-TB_1x04", P.CONN_4P_LCSC),
+    "J3": (P.CONN_2P_MPN, "JST_GH_SM02B-GHS-TB_1x02", P.CONN_2P_LCSC),
+    "J4": (P.CONN_2P_MPN, "JST_GH_SM02B-GHS-TB_1x02", P.CONN_2P_LCSC),
 }
 
 
@@ -78,7 +85,6 @@ def export_kicad_pos(
         "--format", "csv",
         "--units", "mm",
         "--side", "both",
-        "--bottom-negate-x",
         "-o", str(path),
         str(board),
     ]
@@ -159,7 +165,7 @@ def write_cpl(
     output.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(
-            f, fieldnames=["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
+            f, lineterminator="\n", fieldnames=["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
         )
         w.writeheader()
         for r in rows:
@@ -183,7 +189,7 @@ def write_bom(output_dir: str | Path = OUT) -> str:
     output.mkdir(parents=True, exist_ok=True)
     out = output / JLC_BOM_NAME
     with out.open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
         for (comment, fp, lcsc), refs in sorted(
             groups.items(), key=lambda kv: kv[0][2]

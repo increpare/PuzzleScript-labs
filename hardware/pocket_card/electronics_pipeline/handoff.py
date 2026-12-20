@@ -632,6 +632,12 @@ def _handoff_instructions(include_blend: bool) -> bytes:
     )
     text = f"""# Pocket Card controller engineer handoff
 
+**Engineering review only. Hold fabrication and battery connection.**
+Please check the bidirectional battery switch and charger interaction,
+connector polarity and plug access, and the input and interrupt wiring.
+The project digest identifies the enclosed sources. The Git commit records
+the checkout base and may precede local edits.
+
 Open `project/{PROJECT_NAME}.kicad_pro` with KiCad 10. Edit anything needed for
 the electrical design, including adding as many components as the design needs.
 

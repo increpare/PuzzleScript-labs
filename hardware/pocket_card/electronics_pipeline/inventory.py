@@ -25,6 +25,8 @@ class Pad:
     number: str
     net: str | None
     uuid: str | None
+    local_mm: tuple[float, float] | None = None
+    size_mm: tuple[float, float] | None = None
 
 
 def _freeze_value(value: object) -> object:
@@ -249,12 +251,11 @@ def _transform_point(
     x_mm: float,
     y_mm: float,
     rotation_deg: float,
-    back: bool,
 ) -> tuple[float, float]:
     local_x, local_y = point
-    if back:
-        local_x = -local_x
-    radians = math.radians(rotation_deg)
+    # Board files already contain flipped back-side primitives. KiCad
+    # rotates counterclockwise in a Y-down coordinate system.
+    radians = math.radians(-rotation_deg)
     cosine = math.cos(radians)
     sine = math.sin(radians)
     x = x_mm + local_x * cosine - local_y * sine
@@ -404,14 +405,13 @@ def _courtyard_bbox(
         if primitive_layer not in {"F.CrtYd", "B.CrtYd"}:
             continue
         courtyard_found = True
-        back = layer.startswith("B.")
         if kind.endswith("circle"):
             center = _point(source, child_start, child_end, "center")
             edge = _point(source, child_start, child_end, "end")
             if center is None or edge is None:
                 raise SexprError(f"{kind} is missing required coordinates at index {child_start}")
-            world_center = _transform_point(center, x_mm, y_mm, rotation_deg, back)
-            world_edge = _transform_point(edge, x_mm, y_mm, rotation_deg, back)
+            world_center = _transform_point(center, x_mm, y_mm, rotation_deg)
+            world_edge = _transform_point(edge, x_mm, y_mm, rotation_deg)
             radius = math.hypot(
                 world_edge[0] - world_center[0], world_edge[1] - world_center[1]
             )
@@ -432,7 +432,7 @@ def _courtyard_bbox(
             if any(point is None for point in defining_points):
                 raise SexprError(f"{kind} is missing required coordinates at index {child_start}")
             transformed = tuple(
-                _transform_point(point, x_mm, y_mm, rotation_deg, back)
+                _transform_point(point, x_mm, y_mm, rotation_deg)
                 for point in defining_points
                 if point is not None
             )
@@ -440,7 +440,7 @@ def _courtyard_bbox(
         else:
             local_points = _primitive_points(source, child_start, child_end, kind)
             world_points.extend(
-                _transform_point(point, x_mm, y_mm, rotation_deg, back)
+                _transform_point(point, x_mm, y_mm, rotation_deg)
                 for point in local_points
             )
     if not courtyard_found:
@@ -472,7 +472,11 @@ def _parse_pad(source: str, start: int, end: int, ref: str) -> Pad:
     uuid = _child_value(source, start, end, "uuid")
     if uuid is None:
         uuid = _child_value(source, start, end, "tstamp")
-    return Pad(number=number, net=net, uuid=uuid)
+    # KiCad assigns an isolated net to each explicitly unused pin.
+    if net and net.startswith(f"unconnected-({ref}-") and net.endswith(f"-Pad{number})"):
+        if "no_connect" in (_child_value(source, start, end, "pintype") or ""):
+            net = None
+    return Pad(number, net, uuid, _point(source, start, end, "at"), _point(source, start, end, "size"))
 
 
 def _parse_footprint(source: str, start: int, end: int) -> Footprint:

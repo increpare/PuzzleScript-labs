@@ -15,6 +15,7 @@ sys.path.insert(0, HERE)
 import params as P  # noqa: E402
 import build_variants  # noqa: E402
 import checks  # noqa: E402
+import joints  # noqa: E402
 import shell_back  # noqa: E402
 import side_arc  # noqa: E402
 
@@ -27,7 +28,10 @@ class DisplayPlugPlacementTest(unittest.TestCase):
             P.DISPLAY_PLUG_Y - P.DISPLAY_PLUG_BODY_W / 2,
             P.DISPLAY_PLUG_Y + P.DISPLAY_PLUG_BODY_W / 2,
         )
-        measured = (34.5476, 42.1976, 41.2781, 44.8781)
+        # The bottom-origin mesh bounds must be reflected into layout Y.
+        measured = (34.5476, 42.1976, 48.1219, 51.7219)
+        self.assertAlmostEqual(P.DISPLAY_PLUG_Y, 49.9219, places=4)
+        self.assertAlmostEqual(P.BODY_H - P.DISPLAY_PLUG_Y, 43.0781, places=4)
         for got, want in zip(bounds, measured):
             self.assertAlmostEqual(got, want, delta=0.06)
 
@@ -60,15 +64,10 @@ class RearDeckProfileTest(unittest.TestCase):
             2 * (1 - math.cos(reference_phi))
         )
         reference_run = 2 * reference_radius * math.sin(reference_phi)
-        required_plug_y0 = (
-            P.DISPLAY_PLUG_Y - P.DISPLAY_PLUG_BODY_W / 2
-            - P.DISPLAY_PLUG_CLEAR - P.WALL
-        )
-        required_plug_y1 = (
-            P.DISPLAY_PLUG_Y + P.DISPLAY_PLUG_BODY_W / 2
-            + P.DISPLAY_PLUG_CLEAR + P.WALL
-        )
-        previous_rise_y0 = required_plug_y0 - reference_run
+        # Historical layout stations before the approved five mm shift.
+        previous_crest = 39.3281
+        previous_end = 46.8281
+        previous_rise_y0 = previous_crest - reference_run
 
         self.assertAlmostEqual(P.DECK_BUMP_SHIFT_Y, 5.0, places=6)
         self.assertAlmostEqual(
@@ -78,7 +77,7 @@ class RearDeckProfileTest(unittest.TestCase):
         )
         self.assertAlmostEqual(
             P.DECK_PLATEAU_Y1,
-            required_plug_y1 + P.DECK_BUMP_SHIFT_Y,
+            previous_end + P.DECK_BUMP_SHIFT_Y,
             places=9,
         )
         self.assertAlmostEqual(P.DECK_RISE_Y0, 31.9811703617, places=9)
@@ -87,7 +86,7 @@ class RearDeckProfileTest(unittest.TestCase):
         self.assertAlmostEqual(P.DECK_RISE_PHI, 22.0, places=6)
         self.assertAlmostEqual(
             P.DECK_PLATEAU_Y0,
-            required_plug_y0 + P.DECK_BUMP_SHIFT_Y,
+            previous_crest + P.DECK_BUMP_SHIFT_Y,
             places=9,
         )
         self.assertAlmostEqual(P.DECK_PLATEAU_Y0, 44.3281, places=4)
@@ -95,10 +94,11 @@ class RearDeckProfileTest(unittest.TestCase):
         self.assertEqual(P.DECK_TAPER_Y0, P.DECK_PLATEAU_Y1)
         self.assertEqual(P.DECK_TAPER_Y1, P.BODY_H)
 
-    def test_display_plug_does_not_anchor_the_broad_crest(self):
+    def test_display_plug_lands_on_plateau(self):
         depth = side_arc.rear_deck_extra_at(P.DISPLAY_PLUG_Y)
-        self.assertLess(depth, P.DECK_H)
-        self.assertAlmostEqual(depth, 2.3525252734, places=9)
+        self.assertEqual(depth, P.DECK_H)
+        self.assertLess(P.DECK_PLATEAU_Y0, P.DISPLAY_PLUG_Y)
+        self.assertLess(P.DISPLAY_PLUG_Y, P.DECK_PLATEAU_Y1)
 
     def test_rise_and_taper_are_monotonic(self):
         rise = self.sample(P.DECK_RISE_Y0, P.DECK_PLATEAU_Y0)
@@ -134,6 +134,81 @@ class RearDeckEnvelopeTest(unittest.TestCase):
         self.assertAlmostEqual(z_broad_at_plug_y, z_plug, delta=0.01)
         self.assertGreater(z_lower, z_plug)
         self.assertLess(z_lower, z_top)
+
+
+class RevisedCavityTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tray = shell_back.lid(revised_interior=True).val()
+
+    def test_rise_preserves_wall_perpendicular_to_exterior(self):
+        inner = side_arc._envelope(P.WALL, normal_rise=True).Shells()[0]
+        for portion in (0.12, 0.43, 0.50, 0.85):
+            y = P.DECK_RISE_Y0 + P.DECK_RISE_RUN * portion
+            z = -P.BODY_T - side_arc.rear_deck_extra_at(y)
+            for x in (18, 45, 72):
+                point = cq.Vertex.makeVertex(x, y, z)
+                self.assertAlmostEqual(inner.distance(point), P.WALL, delta=0.0001)
+
+    def test_swollen_cell_clears_floor_including_corners(self):
+        z = P.PCB_FRONT_Z + P.PCB_T + P.PET_T
+        for margin, reserve in ((0.30, 0.10), (P.BATT_CLEAR, 0.01)):
+            height = P.CELL_T + P.CELL_SWELL + reserve - 1e-5
+            box = cq.Solid.makeBox(
+                P.CELL_W + 2 * margin, P.CELL_H + 2 * margin, height,
+                (P.BATT_X - margin, P.BATT_Y - margin, -z - height))
+            self.assertFalse(self.tray.intersect(box).Solids())
+        stock = side_arc._envelope().Shells()[0].distance(
+            shell_back.cell_floor_relief().val().Shells()[0])
+        self.assertGreaterEqual(stock, 1.20)
+
+    def test_mounted_plug_and_cable_clear_tray_with_drift(self):
+        length = P.DISPLAY_PLUG_BODY_L + 0.60
+        width = P.DISPLAY_PLUG_BODY_W + 0.60
+        height = P.DISPLAY_PLUG_MATED_H + P.DISPLAY_PLUG_CABLE
+        box = cq.Solid.makeBox(
+            length, width, height,
+            (P.DISPLAY_PLUG_X - length / 2, P.DISPLAY_PLUG_Y - width / 2,
+             -7.5148 - height))
+        self.assertFalse(self.tray.intersect(box).Solids())
+        self.assertGreater(self.tray.distance(box), 0.175)
+
+    def test_display_outline_clears_corners_and_controller_land(self):
+        board = shell_back.display_board_space(0.0, 0.0)
+        self.assertGreaterEqual(self.tray.distance(board.val()), 0.0499)
+        back = shell_back.to_model_space(shell_back.build_back(
+            apply_rear_texture=False, revised_interior=True))
+        # The four display support lands touch the board at its rear plane.
+        self.assertLess(back.intersect(board).val().Volume(), 1e-6)
+        self.assertTrue(back.val().isValid())
+        self.assertEqual(len(back.val().Solids()), 1)
+        # Include the seated P3 mate, then its straight approach as the
+        # rear closes, expanded 0.30 mm in all three axes. The bare board
+        # and socket alone did not catch the collision with H1.
+        for d, lift, gap in ((0.0, 0.0, 0.39), (0.30, 5.0, 0.03)):
+            plug = cq.Solid.makeBox(
+                6.75 + 2*d, 1.30 + 2*d, 2.90 + 2*d + lift,
+                (66.39285 - d, 52.002 - d, -10.65 - d))
+            self.assertGreater(back.val().distance(plug), gap)
+
+    def test_p3_relief_preserves_h1_bearing_and_head_seat(self):
+        x, y = P.PCB_MOUNTS[0]
+        h1 = joints.ScrewJoint(x, y, "pcb")
+        relief = shell_back.p3_plug_relief().val()
+        bore = cq.Solid.makeCylinder(h1.bore_r, h1.top_z - h1.seat_z, (x, y, h1.seat_z))
+        self.assertGreater(relief.distance(bore), 1.64)
+        self.assertGreater(relief.BoundingBox().zmin - h1.seat_z, 2.09)
+        self.assertGreater(relief.BoundingBox().zmin - h1.seat_z, P.MIN_MEMBRANE)
+
+        # Only count material under the controller, excluding the actual
+        # Ø2.7 PCB drill and the portion projecting beyond its top edge.
+        land = h1.material().cut(shell_back.display_board_space(0.30, 0.30)).cut(h1.voids())
+        face = cq.Face.makePlane(20, 20, (x, P.PCB_Y + 10, h1.top_z))
+        face = face.cut(cq.Solid.makeCylinder(P.PCB_MOUNT_D / 2, 4, (x, y, h1.top_z - 2)))
+        area = face.intersect(land.val()).Area()
+        remaining = face.intersect(land.val().cut(relief)).Area()
+        self.assertGreater(remaining, 37.1)
+        self.assertGreater(remaining, 0.97 * area)
 
 
 class RearDeckCheckContractTest(unittest.TestCase):

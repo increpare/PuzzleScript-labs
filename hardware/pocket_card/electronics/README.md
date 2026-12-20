@@ -1,5 +1,9 @@
 # Pocket Card electronics
 
+**Engineering review only.** Start with [Rev D](REV_D.md) for the current cable
+map and player tests. [Rev B](REV_B.md) records Peter’s review items and the
+power checks still required before fabrication or battery use.
+
 This directory contains the authoritative native KiCad project for the Pocket
 Card controller. Engineers edit `pocket_card_controller.kicad_pro` here.
 
@@ -17,8 +21,8 @@ in the project tree:
 - `3dmodels/` — STEP/WRL models referenced by footprints
 
 Machine-local or absolute asset paths are not permitted. The project-local
-`fp-lib-table` and optional `sym-lib-table` reference KiCad 10 standard libraries
-via `${KICAD10_FOOTPRINT_DIR}` and project-relative custom entries.
+`fp-lib-table` and `sym-lib-table` reference KiCad 10 standard libraries
+via `${KICAD10_FOOTPRINT_DIR}` and `${KICAD10_SYMBOL_DIR}`, alongside project-relative custom entries.
 
 KiCad **10.0.4** or newer is required (`toolchain.json` pins major version 10
 and the minimum release).
@@ -58,24 +62,11 @@ uses this repository file.
 
 ## Silkscreen
 
-Board silk defaults to **readable mode**: functional UI legends (POWER / MUTE /
-connector titles + pin names) plus visible front KiCad `Reference`s. D-pad
-`^V<>` glyphs are decorative and stay off.
-Back-side connector refs stay hidden so they don't stamp over the generator
-labels. Dense decorative art (brick wallpaper, rule corpus, brand/logo) is off
-by default.
-
-Restore decorative silk later by setting `DECORATIVE_SILK = True` in
-`../case/params.py`, then:
-
-```bash
-cd hardware/pocket_card/case && .venv/bin/python -c \
-  "import silk; print(silk.refresh_board_silk('../electronics/pocket_card_controller.kicad_pcb'))"
-```
-
-After toggling, regenerate silk DRC waiver digests in `validation_waivers.json`
-(and the matching `_EXPECTED_WARNING_POLICY` entries) so `make pocket_card_kicad`
-still passes.
+Edit the native KiCad text on the board. Read the rear legends from the
+connector side and confirm each pin 1 against the pad number. Inspect both
+Gerbers after zone refill. The legacy `case/silk.py` assumes the old reference
+names and connector geometry. Running it would replace the reviewed legends.
+Rev D has no warning waivers.
 
 ## Engineer handoff
 

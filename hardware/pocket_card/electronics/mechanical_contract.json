@@ -73,7 +73,7 @@
       "rationale": "Rear enclosure machine-screw and captive-nut axis."
     },
     {
-      "ref": "SW_UP1",
+      "ref": "SW1",
       "xMm": 19.7,
       "yMm": 59.8,
       "rotationDeg": 0.0,
@@ -84,7 +84,7 @@
       "rationale": "Up button must remain concentric with its enclosure guide."
     },
     {
-      "ref": "SW_DOWN1",
+      "ref": "SW2",
       "xMm": 19.7,
       "yMm": 77.8,
       "rotationDeg": 0.0,
@@ -95,7 +95,7 @@
       "rationale": "Down button must remain concentric with its enclosure guide."
     },
     {
-      "ref": "SW_LEFT1",
+      "ref": "SW3",
       "xMm": 10.7,
       "yMm": 68.8,
       "rotationDeg": 0.0,
@@ -106,7 +106,7 @@
       "rationale": "Left button must remain concentric with its enclosure guide."
     },
     {
-      "ref": "SW_RIGHT1",
+      "ref": "SW4",
       "xMm": 28.7,
       "yMm": 68.8,
       "rotationDeg": 0.0,
@@ -117,7 +117,7 @@
       "rationale": "Right button must remain concentric with its enclosure guide."
     },
     {
-      "ref": "SW_UNDO1",
+      "ref": "SW6",
       "xMm": 60.4,
       "yMm": 65.8,
       "rotationDeg": 0.0,
@@ -128,7 +128,7 @@
       "rationale": "Undo button must remain concentric with its enclosure guide."
     },
     {
-      "ref": "SW_ACTION1",
+      "ref": "SW5",
       "xMm": 77.1,
       "yMm": 61.1,
       "rotationDeg": 0.0,
@@ -139,7 +139,7 @@
       "rationale": "Action button must remain concentric with its enclosure guide."
     },
     {
-      "ref": "SW_RESET1",
+      "ref": "SW7",
       "xMm": 54.5,
       "yMm": 80.0,
       "rotationDeg": 0.0,
@@ -150,7 +150,7 @@
       "rationale": "Reset button must remain concentric with its relocated enclosure guide."
     },
     {
-      "ref": "SW_MENU1",
+      "ref": "SW8",
       "xMm": 39.6,
       "yMm": 85.4,
       "rotationDeg": 0.0,
@@ -161,7 +161,7 @@
       "rationale": "Menu button must remain aligned with its pill-shaped enclosure guide."
     },
     {
-      "ref": "SW_PWR1",
+      "ref": "SW9",
       "xMm": 20.0,
       "yMm": 87.65,
       "rotationDeg": 0.0,
@@ -172,7 +172,7 @@
       "rationale": "Power switch actuator must remain aligned with the enclosure slide tip."
     },
     {
-      "ref": "SW_MUTE1",
+      "ref": "SW10",
       "xMm": 58.0,
       "yMm": 87.65,
       "rotationDeg": 0.0,
@@ -183,10 +183,10 @@
       "rationale": "Mute switch actuator must remain aligned with the enclosure slide tip."
     },
     {
-      "ref": "J_I2C1",
-      "xMm": 63.0,
-      "yMm": 63.0,
-      "rotationDeg": 0.0,
+      "ref": "J1",
+      "xMm": 64.05,
+      "yMm": 65.2,
+      "rotationDeg": -90.0,
       "side": "B.Cu",
       "xyToleranceMm": 0.05,
       "rotationToleranceDeg": 0.1,
@@ -194,10 +194,10 @@
       "rationale": "I2C connector must remain in the rear wiring pocket."
     },
     {
-      "ref": "J_EXP1",
-      "xMm": 78.0,
-      "yMm": 65.6,
-      "rotationDeg": 0.0,
+      "ref": "J2",
+      "xMm": 78.2,
+      "yMm": 65.64,
+      "rotationDeg": 180.0,
       "side": "B.Cu",
       "xyToleranceMm": 0.05,
       "rotationToleranceDeg": 0.1,
@@ -205,10 +205,10 @@
       "rationale": "Expansion connector must remain in the rear wiring pocket and clear the PCB notch."
     },
     {
-      "ref": "J_BAT_IN1",
-      "xMm": 63.0,
-      "yMm": 76.0,
-      "rotationDeg": 0.0,
+      "ref": "J3",
+      "xMm": 64.55,
+      "yMm": 73.75,
+      "rotationDeg": 151.0,
       "side": "B.Cu",
       "xyToleranceMm": 0.05,
       "rotationToleranceDeg": 0.1,
@@ -216,10 +216,10 @@
       "rationale": "Battery input connector must remain beside the cell pocket."
     },
     {
-      "ref": "J_BAT_OUT1",
-      "xMm": 72.3,
-      "yMm": 58.5,
-      "rotationDeg": 0.0,
+      "ref": "J4",
+      "xMm": 71.85,
+      "yMm": 58.85,
+      "rotationDeg": -90.0,
       "side": "B.Cu",
       "xyToleranceMm": 0.05,
       "rotationToleranceDeg": 0.1,
@@ -233,7 +233,7 @@
       "kind": "rectangle",
       "side": "B.Cu",
       "xMinMm": 8.4,
-      "yMinMm": 54.4,
+      "yMinMm": 58.4,
       "xMaxMm": 59.6,
       "yMaxMm": 89.6,
       "boundaryTouchIsIntrusion": false,
@@ -244,18 +244,7 @@
         "xMax": "BATT_X + CELL_W + BATT_CLEAR",
         "yMax": "BATT_Y + CELL_H + BATT_CLEAR"
       },
-      "allowedOverlaps": {
-        "J_BAT_IN1": {
-          "rationale": "Reviewed baseline: the connector courtyard enters the cell fence envelope by 0.08 mm while the established mechanical stack remains acceptable.",
-          "courtyardBboxMm": [59.52, 72.8, 66.48, 79.2],
-          "intersectionBboxMm": [59.52, 72.8, 59.6, 79.2]
-        },
-        "J_I2C1": {
-          "rationale": "Reviewed baseline: the connector courtyard enters the cell fence envelope by 1.33 mm; any increase requires renewed mechanical review.",
-          "courtyardBboxMm": [58.27, 59.8, 67.73, 66.2],
-          "intersectionBboxMm": [58.27, 59.8, 59.6, 66.2]
-        }
-      }
+      "allowedOverlaps": {}
     }
   ]
 }

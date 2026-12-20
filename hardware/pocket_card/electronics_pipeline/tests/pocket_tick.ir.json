@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "document": {"command":["loadLevel",0],"error_count":0,"errors":[],"input_file":"","random_seed":""},
+  "game": {
+    "strides": {"object": 1, "movement": 1, "layers": 2},
+    "object_count": 2,
+    "colors": {"foreground": "#FFFFFF", "background": "#000000"},
+    "background": {"id": 0, "layer": 0},
+    "metadata_pairs": ["title","Pocket Tick Test","realtime_interval","0.1","again_interval","0.04"],
+    "metadata_map": {"again_interval":"0.04","realtime_interval":"0.1","title":"Pocket Tick Test"},
+    "metadata_lines": {"again_interval":3,"realtime_interval":2,"title":1},
+    "id_dict": ["background","player"],
+    "collision_layers": [["background"],["player"]],
+    "layer_masks": [[1],[2]],
+    "player_mask": {"aggregate": false, "mask":[2]},
+    "static_analysis_extras": {"written_objects":[0],"movement_mentioned_objects":[0]},
+    "objects": [{"name":"background","id":0,"layer":0,"colors":["black"],"spritematrix":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]},{"name":"player","id":1,"layer":1,"colors":["white"],"spritematrix":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]}],
+    "levels": [{"kind":"level","line_number":30,"width":5,"height":1,"layer_count":2,"objects":[3,1,1,1,1]}],
+    "rules": [[{"direction":8,"has_replacements":true,"line_number":24,"group_number":24,"rigid":false,"is_random":false,"ellipsis_count":[0],"commands":[["again"]],"aggregate_bindings":[],"property_bindings":[],"cell_row_masks":[[2]],"cell_row_masks_movements":[[0]],"rule_mask":[2],"patterns":[[{"kind":"cell_pattern","objects_present":[2],"objects_missing":[0],"movements_present":[0],"movements_missing":[0],"any_objects_present":[],"any_movements_present":[],"layer_coupled_movement_masks":[],"replacement":{"objects_clear":[2],"objects_set":[2],"movements_clear":[0],"movements_set":[256],"movements_layer_mask":[992],"random_entity_mask":[0],"random_dir_mask":[0],"inferred_aggregate_bindings":[],"inferred_property_bindings":[],"inferred_property_sources":[],"layer_coupled_movement_replacements":[],"rhs_property_preserve_mask":[]}},{"kind":"cell_pattern","objects_present":[0],"objects_missing":[2],"movements_present":[0],"movements_missing":[0],"any_objects_present":[],"any_movements_present":[],"layer_coupled_movement_masks":[],"replacement":null}]]}]],
+    "late_rules": [],
+    "rule_plan_v1": {"schema_version":1,"rules":[[{"rule_index":0,"group_index":0,"late":false,"direction":8,"line_number":24,"group_number":24,"rigid":false,"is_random":false,"has_replacements":true,"has_ellipsis":false,"row_count":1,"has_commands":true,"command_names":["again"],"simple_deterministic_row_rule":false,"delta_hint":{"dx":1,"dy":0},"rule_object_ids":[1],"rule_movement_bits":[],"rows":[{"row_index":0,"ellipsis_count":0,"object_ids":[1],"movement_bits":[],"concrete_anchor_object_ids":[1],"any_anchor_object_ids":[],"concrete_cell_count":2,"min_concrete_suffix":2,"scan_order":"x_major"}],"replacements":[{"row_index":0,"cell_index":0,"touches_objects":true,"touches_movements":true,"touches_movements_layer":true,"touches_random":false,"touches_random_entity":false,"touches_random_dir":false,"touches_rigid":false,"simple_direct_mask":true,"objects_clear_ids":[1],"objects_set_ids":[1],"movements_clear_bits":[],"movements_set_bits":[[1,3]],"movements_layer_bits":[[1,0],[1,1],[1,2],[1,3],[1,4]],"random_dir_bits":[],"random_entity_object_ids":[],"random_entity_choices":[],"random_dir_layers":[],"movement_layers":[1]}]}]],"late_rules":[]},
+    "winconditions": [],
+    "sfx_events": {},
+    "sfx_creation_masks": [],
+    "sfx_destruction_masks": [],
+    "sfx_movement_masks": [[],[]],
+    "sfx_movement_failure_masks": [],
+    "loop_point": {},
+    "late_loop_point": {}
+  },
+  "prepared_session": {"current_level_index":0,"current_level_target":null,"title_screen":false,"text_mode":false,"title_mode":0,"title_selection":0,"title_selected":false,"message_selected":false,"winning":false,"loaded_level_seed":"native","random_state":null,"old_flickscreen_dat":[],"level":{"kind":"level","line_number":30,"width":5,"height":1,"layer_count":2,"objects":[3,1,1,1,1]},"serialized_level":"","restart_target":null}
+}

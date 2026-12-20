@@ -1,5 +1,16 @@
 # PuzzleScript Pocket Card hardware
 
+**Rev D is a disconnected fit study with an inert pack. Hold fabrication and battery connection.**
+See the [connector and firmware changes](electronics/REV_D.md) for the current
+layout and tests. The [Rev B power review](electronics/REV_B.md#power-and-charging)
+still applies.
+
+See the [93 and 97 mm battery studies](case/CASE_STUDY.md#battery-and-control-fit)
+and [player power checks](../../firmware/pocket_card/POWER.md) for the
+1,000 mAh option. The original 93 mm study front interferes with Q1.
+Use the corrected study geometry for comparisons. The pack lead and the
+physical switch stack still need verification.
+
 This is the ES3C28P/ESP32-S3 target defined by
 `docs/superpowers/specs/2026-07-12-puzzlescript-pocket-card-design.md`.
 

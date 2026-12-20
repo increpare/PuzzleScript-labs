@@ -54,6 +54,18 @@ class InventoryParsingTest(unittest.TestCase):
         self.assertEqual([primitive["type"] for primitive in self.board.edge_cuts], ["gr_line", "gr_arc"])
         self.assertEqual(self.board.edge_cuts[1]["mid"], (21.0, 1.0))
 
+    def test_back_courtyard_uses_saved_local_coordinates_and_kicad_rotation(self):
+        board = parse_board(
+            '(kicad_pcb (general (thickness 1.6)) '
+            '(footprint "Connector_JST:GH" (layer "B.Cu") '
+            '(uuid "cccccccc-2222-4333-8444-555555555555") '
+            '(property "Reference" "J1") (property "Value" "I2C") '
+            '(at 64.05 65.2 -90) '
+            '(fp_line (start -2 1) (end 3 2) (layer "B.CrtYd"))))'
+        )
+        self.assertEqual(board.footprints["J1"].courtyard_bbox_mm,
+                         (62.05, 63.2, 63.05, 68.2))
+
     def test_rotated_circle_courtyard_uses_the_true_world_extents(self):
         board = parse_board(
             '(kicad_pcb (general (thickness 1.6)) '
@@ -271,9 +283,9 @@ class ProjectInventoryTest(unittest.TestCase):
         before = tuple(sorted(path.relative_to(ELECTRONICS_DIR) for path in ELECTRONICS_DIR.rglob("*")))
         inventory = inventory_project(ELECTRONICS_DIR)
         after = tuple(sorted(path.relative_to(ELECTRONICS_DIR) for path in ELECTRONICS_DIR.rglob("*")))
-        self.assertEqual(len(inventory.board.footprints), 17)
-        self.assertEqual(len(inventory.schematic.components), 17)
-        self.assertEqual(len(inventory.schematic.nets), 16)
+        self.assertEqual(len(inventory.board.footprints), 44)
+        self.assertEqual(len(inventory.schematic.components), 44)
+        self.assertEqual(len(inventory.schematic.nets), 22)
         self.assertEqual(compare_schematic_to_board(inventory.schematic, inventory.board), ())
         self.assertEqual(after, before, "inventory export must not leave project-local artifacts")
 

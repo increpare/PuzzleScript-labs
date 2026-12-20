@@ -8,15 +8,17 @@ $ErrorActionPreference = "Stop"
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $firmwareDir = Join-Path $repo "firmware\pocket_card"
+$benchBuild = Join-Path $repo "build\pocket-card-mcp-bench"
+$benchConfig = Join-Path $benchBuild "sdkconfig"
 
 function Get-IdfPathCandidates {
     $candidates = [System.Collections.Generic.List[string]]::new()
     if ($env:IDF_PATH) { $candidates.Add($env:IDF_PATH) }
     $localPathFile = Join-Path $repo ".idf-path.local"
     if (Test-Path -LiteralPath $localPathFile) {
-        $localPath = (Get-Content -LiteralPath $localPathFile -ErrorAction SilentlyContinue |
+        $localPath = ([string](Get-Content -LiteralPath $localPathFile -ErrorAction SilentlyContinue |
             Where-Object { $_ -and -not $_.Trim().StartsWith("#") } |
-            Select-Object -First 1).Trim()
+            Select-Object -First 1)).Trim()
         if ($localPath) {
             if (-not [System.IO.Path]::IsPathRooted($localPath)) {
                 $localPath = Join-Path $repo $localPath
@@ -24,9 +26,9 @@ function Get-IdfPathCandidates {
             $candidates.Add($localPath)
         }
     }
-    $candidates.Add((Join-Path $env:USERPROFILE "esp\esp-idf"))
+    $candidates.Add((Join-Path $HOME "esp\esp-idf"))
     $frameworksRoot = "C:\Espressif\frameworks"
-    if (Test-Path -LiteralPath $frameworksRoot) {
+    if ($env:OS -eq "Windows_NT" -and (Test-Path -LiteralPath $frameworksRoot)) {
         Get-ChildItem -LiteralPath $frameworksRoot -Directory -Filter "esp-idf-v*" |
             Sort-Object Name -Descending |
             ForEach-Object { $candidates.Add($_.FullName) }
@@ -67,6 +69,7 @@ function Show-ComPortBusyHelp {
     Write-Host ""
 }
 
+function Ensure-EspIdf {
     if (Get-Command idf.py -ErrorAction SilentlyContinue) { return }
     foreach ($candidate in Get-IdfPathCandidates) {
         $exportScript = Join-Path $candidate "export.ps1"
@@ -78,19 +81,37 @@ function Show-ComPortBusyHelp {
     throw "ESP-IDF not found. Install v5.4.x or create .idf-path.local"
 }
 
+function Assert-BenchConfig {
+    $header = Join-Path $benchBuild "config\sdkconfig.h"
+    $modes = @(Select-String -LiteralPath $header -Pattern '^#define CONFIG_POCKET_CARD_(MCP23017_BENCH|RUNTIME_PROBE|PLAYER_APP) 1$')
+    if ($modes.Count -ne 1 -or $modes[0].Line -ne '#define CONFIG_POCKET_CARD_MCP23017_BENCH 1' -or
+        -not (Select-String -LiteralPath $header -Pattern '^#define CONFIG_IDF_TARGET_ESP32S3 1$' -Quiet)) {
+        throw "Expected an ESP32-S3 MCP23017 bench build. Refusing to continue."
+    }
+}
+
 Push-Location $repo
 try {
     Ensure-EspIdf
     Push-Location $firmwareDir
     try {
-        if (-not (Test-Path -LiteralPath "sdkconfig") -or
-            -not (Select-String -Path "sdkconfig" -Pattern 'CONFIG_POCKET_CARD_(MCP23017_BENCH|RUNTIME_PROBE|PLAYER_APP)=y' -Quiet -ErrorAction SilentlyContinue)) {
-            Write-Host "==> Applying Pocket Card sdkconfig defaults"
-            idf.py reconfigure | Out-Null
-        }
-        Write-Host "==> Build Pocket Card firmware"
-        idf.py build
+        # Seed only the dedicated bench configuration. The regular project's
+        # sdkconfig and build directory may contain a player or probe image.
+        New-Item -ItemType Directory -Force -Path $benchBuild | Out-Null
+        $seed = @(Get-Content -LiteralPath "sdkconfig.defaults" |
+            Where-Object { $_ -notmatch '^(# )?CONFIG_POCKET_CARD_(MCP23017_BENCH|RUNTIME_PROBE|PLAYER_APP)\b' })
+        $seed += "CONFIG_POCKET_CARD_MCP23017_BENCH=y"
+        Set-Content -LiteralPath $benchConfig -Value $seed -Encoding ascii
+        Copy-Item -LiteralPath "dependencies.lock" -Destination $benchBuild -Force
+        $idfArgs = @("-B", $benchBuild, "-D", "SDKCONFIG=$benchConfig",
+                     "-D", "IDF_TARGET=esp32s3", "-D", "POCKET_CARD_BENCH_ONLY=ON")
+        Write-Host "==> Build Pocket Card MCP23017 bench"
+        idf.py @idfArgs reconfigure
+        if ($LASTEXITCODE -ne 0) { throw "Reconfigure failed (exit $LASTEXITCODE)" }
+        Assert-BenchConfig
+        idf.py @idfArgs build
         if ($LASTEXITCODE -ne 0) { throw "Build failed (exit $LASTEXITCODE)" }
+        Assert-BenchConfig
 
         if ($BuildOnly) {
             Write-Host "Build complete. Flash with: .\scripts\pocket_card_mcp_bench.ps1 -Port COM3 -Monitor"
@@ -106,16 +127,13 @@ try {
             throw "Serial port $Port is not available"
         }
 
+        Write-Host "==> Flash MCP23017 bench on $Port"
+        idf.py @idfArgs -p $Port flash
+        if ($LASTEXITCODE -ne 0) { throw "Flash failed (exit $LASTEXITCODE)" }
         if ($Monitor) {
-            Write-Host "==> Flash on $Port"
-            idf.py -p $Port flash
-            if ($LASTEXITCODE -ne 0) { throw "Flash failed (exit $LASTEXITCODE)" }
             Write-Host "==> Monitor on $Port (Ctrl+] to quit)"
-            idf.py -p $Port monitor
-        }
-        else {
-            Write-Host "==> Flash on $Port"
-            idf.py -p $Port flash
+            idf.py @idfArgs -p $Port monitor
+            if ($LASTEXITCODE -ne 0) { throw "Monitor failed (exit $LASTEXITCODE)" }
         }
     }
     finally {

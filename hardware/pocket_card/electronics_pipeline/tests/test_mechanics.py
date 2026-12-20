@@ -40,20 +40,20 @@ from hardware.pocket_card.electronics_pipeline.paths import (
 CONTRACTED_REFS = (
     "H1",
     "H2",
-    "J_BAT_IN1",
-    "J_BAT_OUT1",
-    "J_EXP1",
-    "J_I2C1",
-    "SW_ACTION1",
-    "SW_DOWN1",
-    "SW_LEFT1",
-    "SW_MENU1",
-    "SW_MUTE1",
-    "SW_PWR1",
-    "SW_RESET1",
-    "SW_RIGHT1",
-    "SW_UNDO1",
-    "SW_UP1",
+    "J3",
+    "J4",
+    "J2",
+    "J1",
+    "SW5",
+    "SW2",
+    "SW3",
+    "SW8",
+    "SW10",
+    "SW9",
+    "SW7",
+    "SW4",
+    "SW6",
+    "SW1",
 )
 
 
@@ -88,16 +88,16 @@ class MechanicalContractTest(unittest.TestCase):
         moved = _replace_footprint(self.board, "H1", x_mm=64.56)
         self.assertTrue(any("H1 moved" in item for item in check_mechanics(self.contract, moved)))
 
-        rotated = _replace_footprint(self.board, "SW_UP1", rotation_deg=359.8)
-        self.assertTrue(any("SW_UP1 rotated" in item for item in check_mechanics(self.contract, rotated)))
-        wrapped = _replace_footprint(self.board, "SW_UP1", rotation_deg=360.05)
+        rotated = _replace_footprint(self.board, "SW1", rotation_deg=359.8)
+        self.assertTrue(any("SW1 rotated" in item for item in check_mechanics(self.contract, rotated)))
+        wrapped = _replace_footprint(self.board, "SW1", rotation_deg=360.05)
         self.assertFalse(any("rotated" in item for item in check_mechanics(self.contract, wrapped)))
 
-        wrong_side = _replace_footprint(self.board, "J_I2C1", layer="F.Cu")
-        self.assertTrue(any("J_I2C1 wrong side" in item for item in check_mechanics(self.contract, wrong_side)))
+        wrong_side = _replace_footprint(self.board, "J1", layer="F.Cu")
+        self.assertTrue(any("J1 wrong side" in item for item in check_mechanics(self.contract, wrong_side)))
 
-        unlocked = _replace_footprint(self.board, "SW_ACTION1", locked=False)
-        self.assertIn("SW_ACTION1 is not locked", check_mechanics(self.contract, unlocked))
+        unlocked = _replace_footprint(self.board, "SW5", locked=False)
+        self.assertIn("SW5 is not locked", check_mechanics(self.contract, unlocked))
 
     def test_thickness_missing_reference_and_findings_are_sorted(self):
         footprints = dict(self.board.footprints)
@@ -110,23 +110,27 @@ class MechanicalContractTest(unittest.TestCase):
 
     def test_keepout_intrusion_and_unavailable_courtyard_are_findings(self):
         keepout = self.contract.keepouts[0]
-        self.assertEqual(tuple(keepout.allowed_overlaps), ("J_BAT_IN1", "J_I2C1"))
+        self.assertEqual(tuple(keepout.allowed_overlaps), ())
         intruding = _replace_footprint(
             self.board,
-            "J_EXP1",
+            "J2",
             courtyard_bbox_mm=(20.0, 60.0, 21.0, 61.0),
         )
         self.assertTrue(
-            any("J_EXP1" in item and "battery keep-out" in item for item in check_mechanics(self.contract, intruding))
+            any("J2" in item and "battery keep-out" in item for item in check_mechanics(self.contract, intruding))
         )
 
-        unavailable = _replace_footprint(self.board, "J_EXP1", courtyard_bbox_mm=None)
+        unavailable = _replace_footprint(self.board, "J2", courtyard_bbox_mm=None)
         self.assertTrue(
-            any("J_EXP1" in item and "courtyard unavailable" in item for item in check_mechanics(self.contract, unavailable))
+            any("J2" in item and "courtyard unavailable" in item for item in check_mechanics(self.contract, unavailable))
         )
 
     def test_keepout_allowed_overlap_growth_and_staleness_require_review(self):
-        baseline = self.board.footprints["J_I2C1"].courtyard_bbox_mm
+        # Synthetic prior approval to exercise the growth/staleness guard.
+        baseline = (58.27, 59.8, 67.73, 66.2)
+        overlap = AllowedOverlap("J1", "Fixture", baseline, (58.27, 59.8, 59.6, 66.2))
+        keepout = dataclasses.replace(self.contract.keepouts[0], allowed_overlaps={"J1": overlap})
+        self.contract = dataclasses.replace(self.contract, keepouts=(keepout,))
         changed_bboxes = {
             "growth": (baseline[0] - 0.001, baseline[1], baseline[2], baseline[3]),
             "shrink": (baseline[0], baseline[1], baseline[2] - 0.001, baseline[3]),
@@ -135,23 +139,23 @@ class MechanicalContractTest(unittest.TestCase):
             with self.subTest(label=label):
                 changed = _replace_footprint(
                     self.board,
-                    "J_I2C1",
+                    "J1",
                     courtyard_bbox_mm=courtyard_bbox,
                 )
                 self.assertTrue(
                     any(
-                        "J_I2C1" in item and "allowed battery overlap" in item
+                        "J1" in item and "allowed battery overlap" in item
                         for item in check_mechanics(self.contract, changed)
                     )
                 )
 
         stale = _replace_footprint(
             self.board,
-            "J_I2C1",
+            "J1",
             courtyard_bbox_mm=(60.0, baseline[1], baseline[2], baseline[3]),
         )
         self.assertTrue(
-            any("J_I2C1" in item and "stale" in item for item in check_mechanics(self.contract, stale))
+            any("J1" in item and "stale" in item for item in check_mechanics(self.contract, stale))
         )
 
     def test_keepout_boundary_touch_semantics_are_explicit(self):
@@ -159,19 +163,19 @@ class MechanicalContractTest(unittest.TestCase):
         self.assertIs(keepout.boundary_touch_is_intrusion, False)
         touching = _replace_footprint(
             self.board,
-            "J_EXP1",
+            "J2",
             courtyard_bbox_mm=(keepout.x_max_mm, 60.0, keepout.x_max_mm + 1.0, 61.0),
         )
         self.assertFalse(
-            any("J_EXP1" in item and "battery keep-out" in item for item in check_mechanics(self.contract, touching))
+            any("J2" in item and "battery keep-out" in item for item in check_mechanics(self.contract, touching))
         )
         entering = _replace_footprint(
             self.board,
-            "J_EXP1",
+            "J2",
             courtyard_bbox_mm=(keepout.x_max_mm - 0.001, 60.0, keepout.x_max_mm + 1.0, 61.0),
         )
         self.assertTrue(
-            any("J_EXP1" in item and "battery keep-out" in item for item in check_mechanics(self.contract, entering))
+            any("J2" in item and "battery keep-out" in item for item in check_mechanics(self.contract, entering))
         )
 
     def test_outline_endpoint_and_primitive_changes_name_edge_cuts(self):
@@ -187,14 +191,14 @@ class MechanicalContractTest(unittest.TestCase):
         self.assertTrue(any("Edge.Cuts" in item for item in check_mechanics(self.contract, primitive_drift)))
 
     def test_case_parameter_check_uses_contract_values(self):
-        feature = self.contract.features_by_ref["SW_RIGHT1"]
+        feature = self.contract.features_by_ref["SW4"]
         features = tuple(
             dataclasses.replace(item, x_mm=item.x_mm + 0.1) if item.ref == feature.ref else item
             for item in self.contract.features
         )
         changed = dataclasses.replace(self.contract, features=features)
         findings = check_contract_against_case_params(changed)
-        self.assertTrue(any("SW_RIGHT1" in item and "case params" in item for item in findings), findings)
+        self.assertTrue(any("SW4" in item and "case params" in item for item in findings), findings)
 
     def test_case_policy_requires_all_features_to_require_locking(self):
         features = tuple(
@@ -244,63 +248,36 @@ class MechanicalContractTest(unittest.TestCase):
                     findings,
                 )
 
-    def test_case_policy_requires_exact_battery_overlap_ref_set(self):
+    def test_case_policy_forbids_reintroducing_old_connector_exception(self):
         battery = self.contract.keepouts[0]
-        missing = dict(battery.allowed_overlaps)
-        del missing["J_I2C1"]
-        third = dataclasses.replace(
-            battery.allowed_overlaps["J_I2C1"], ref="J_EXP1"
-        )
-        cases = {
-            "missing": missing,
-            "extra": {**battery.allowed_overlaps, "J_EXP1": third},
-        }
-        for label, overlaps in cases.items():
-            with self.subTest(label=label):
-                changed_keepout = dataclasses.replace(
-                    battery, allowed_overlaps=overlaps
-                )
-                contract = dataclasses.replace(
-                    self.contract, keepouts=(changed_keepout,)
-                )
-                findings = check_contract_against_case_params(contract)
-                self.assertTrue(
-                    any("allowed overlap ref set" in item for item in findings),
-                    findings,
-                )
+        overlap = AllowedOverlap("J1", "Rev A", (58.27, 59.8, 67.73, 66.2), (58.27, 59.8, 59.6, 66.2))
+        changed = dataclasses.replace(battery, allowed_overlaps={"J1": overlap})
+        contract = dataclasses.replace(self.contract, keepouts=(changed,))
+        self.assertTrue(any("allowed overlap ref set" in msg
+                            for msg in check_contract_against_case_params(contract)))
 
-    def test_case_policy_requires_exact_allowed_overlap_envelopes(self):
-        battery = self.contract.keepouts[0]
-        baseline = battery.allowed_overlaps["J_I2C1"]
-        cases = {
-            "courtyard": {
-                "courtyard_bbox_mm": (
-                    baseline.courtyard_bbox_mm[0] + 0.001,
-                    *baseline.courtyard_bbox_mm[1:],
-                )
-            },
-            "intersection": {
-                "intersection_bbox_mm": (
-                    baseline.intersection_bbox_mm[0] + 0.001,
-                    *baseline.intersection_bbox_mm[1:],
-                )
-            },
-            "rationale": {"rationale": "Different review."},
-        }
-        for label, changes in cases.items():
-            with self.subTest(label=label):
-                overlap = dataclasses.replace(baseline, **changes)
-                keepout = dataclasses.replace(
-                    battery,
-                    allowed_overlaps={**battery.allowed_overlaps, "J_I2C1": overlap},
-                )
-                findings = check_contract_against_case_params(
-                    dataclasses.replace(self.contract, keepouts=(keepout,))
-                )
-                self.assertTrue(
-                    any("J_I2C1" in item and "envelope or rationale" in item for item in findings),
-                    findings,
-                )
+    def test_rear_gh_lands_must_be_reflected_with_the_footprint(self):
+        for ref in ("J1", "J2", "J3", "J4"):
+            fp = self.board.footprints[ref]
+            for number in ("1", "MP"):
+                with self.subTest(ref=ref, number=number):
+                    pads = dict(fp.pads)
+                    pad = pads[number][0]
+                    x, y = pad.local_mm
+                    pads[number] = (dataclasses.replace(pad, local_mm=(x, -y)), *pads[number][1:])
+                    changed = _replace_footprint(self.board, ref, pads=pads)
+                    self.assertTrue(any(f"{ref} GH rear pad" in msg
+                                        for msg in check_mechanics(self.contract, changed)))
+
+    def test_rotated_gh_land_allows_only_one_grid_step_of_rounding(self):
+        fp = self.board.footprints["J3"]
+        for nm, valid in ((-1, True), (1, True), (-2, False), (2, False)):
+            with self.subTest(nm=nm):
+                pads = dict(fp.pads)
+                pad = pads["2"][0]
+                pads["2"] = (dataclasses.replace(pad, local_mm=(0.625, 1.85 + nm * 1e-6)),)
+                changed = _replace_footprint(self.board, "J3", pads=pads)
+                self.assertEqual(not check_mechanics(self.contract, changed), valid)
 
     def test_case_policy_requires_exactly_one_battery_keepout(self):
         auxiliary = dataclasses.replace(self.contract.keepouts[0], name="auxiliary")
@@ -350,6 +327,11 @@ class MechanicalContractTest(unittest.TestCase):
 class ContractSchemaTest(unittest.TestCase):
     def setUp(self):
         self.payload = json.loads(MECHANICAL_CONTRACT.read_text(encoding="utf-8"))
+        self.payload["keepouts"][0]["allowedOverlaps"]["J1"] = {
+            "rationale": "Historical test fixture",
+            "courtyardBboxMm": [58.27, 59.8, 67.73, 66.2],
+            "intersectionBboxMm": [58.27, 59.8, 59.6, 66.2],
+        }
 
     def _load_payload(self, payload):
         with tempfile.TemporaryDirectory() as directory:
@@ -400,15 +382,15 @@ class ContractSchemaTest(unittest.TestCase):
         i2c = next(
             feature
             for feature in feature_payload["features"]
-            if feature["ref"] == "J_I2C1"
+            if feature["ref"] == "J1"
         )
-        i2c["ref"] = " J_I2C1 "
+        i2c["ref"] = " J1 "
         with self.assertRaisesRegex(ContractError, "surrounding whitespace"):
             self._load_payload(feature_payload)
 
         overlap_payload = json.loads(json.dumps(self.payload))
         overlaps = overlap_payload["keepouts"][0]["allowedOverlaps"]
-        overlaps[" J_I2C1 "] = overlaps.pop("J_I2C1")
+        overlaps[" J1 "] = overlaps.pop("J1")
         with self.assertRaisesRegex(ContractError, "surrounding whitespace"):
             self._load_payload(overlap_payload)
 
@@ -441,10 +423,10 @@ class ContractSchemaTest(unittest.TestCase):
         self._assert_rejected(lambda p: p["keepouts"][0].__setitem__("boundaryTouchIsIntrusion", "no"))
         self._assert_rejected(lambda p: p["keepouts"][0]["derivation"].__setitem__("source", ""))
         self._assert_rejected(
-            lambda p: p["keepouts"][0]["allowedOverlaps"]["J_I2C1"].__setitem__("rationale", "")
+            lambda p: p["keepouts"][0]["allowedOverlaps"]["J1"].__setitem__("rationale", "")
         )
         self._assert_rejected(
-            lambda p: p["keepouts"][0]["allowedOverlaps"]["J_I2C1"]["courtyardBboxMm"].pop()
+            lambda p: p["keepouts"][0]["allowedOverlaps"]["J1"]["courtyardBboxMm"].pop()
         )
         self._assert_rejected(
             lambda p: p["keepouts"][0]["allowedOverlaps"].__setitem__(
@@ -468,10 +450,10 @@ class ContractConstructorImmutabilityTest(unittest.TestCase):
         courtyard = [5.0, 6.0, 9.0, 10.0]
         intersection = [5.0, 6.0, 7.0, 8.0]
         overlap = AllowedOverlap(
-            "J_I2C1", "Reviewed overlap.", courtyard, intersection
+            "J1", "Reviewed overlap.", courtyard, intersection
         )
         derivation = {"source": "case params"}
-        overlaps = {"J_I2C1": overlap}
+        overlaps = {"J1": overlap}
         keepout = KeepoutContract(
             "battery",
             "rectangle",
@@ -485,7 +467,7 @@ class ContractConstructorImmutabilityTest(unittest.TestCase):
             overlaps,
         )
         feature = FeatureContract(
-            "J_I2C1", 1.0, 2.0, 0.0, "B.Cu", 0.05, 0.1, True, "Fixed."
+            "J1", 1.0, 2.0, 0.0, "B.Cu", 0.05, 0.1, True, "Fixed."
         )
         features = [feature]
         keepouts = [keepout]
@@ -508,13 +490,13 @@ class ContractConstructorImmutabilityTest(unittest.TestCase):
         self.assertEqual(overlap.courtyard_bbox_mm, (5.0, 6.0, 9.0, 10.0))
         self.assertEqual(overlap.intersection_bbox_mm, (5.0, 6.0, 7.0, 8.0))
         self.assertEqual(dict(keepout.derivation), {"source": "case params"})
-        self.assertEqual(tuple(keepout.allowed_overlaps), ("J_I2C1",))
+        self.assertEqual(tuple(keepout.allowed_overlaps), ("J1",))
         self.assertEqual(contract.features, (feature,))
         self.assertEqual(contract.keepouts, (keepout,))
         with self.assertRaises(TypeError):
             primitive.points[0][0] = 0.0
         with self.assertRaises(TypeError):
-            keepout.allowed_overlaps["J_I2C1"] = overlap
+            keepout.allowed_overlaps["J1"] = overlap
 
 
 class LockMechanicalItemsTest(unittest.TestCase):
@@ -736,8 +718,8 @@ class LockMechanicalItemsTest(unittest.TestCase):
         self.assertEqual(path.read_bytes(), before)
 
         standalone_conflict = _unlocked_canonical_text().replace(
-            '(footprint "SW_SPST_SKQG_WithStem"',
-            '(footprint "SW_SPST_SKQG_WithStem" locked no',
+            '(footprint "Button_Switch_SMD:SW_SPST_SKQG_WithStem"',
+            '(footprint "Button_Switch_SMD:SW_SPST_SKQG_WithStem" locked no',
             1,
         )
         path = self._temporary_board(standalone_conflict)

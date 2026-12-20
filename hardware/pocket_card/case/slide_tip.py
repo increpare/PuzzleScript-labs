@@ -17,8 +17,8 @@ def tip_site_x(sw_x):
     return sw_x + P.SLIDE_ACTUATOR_X_REL
 
 
-def tip_solid():
-    """One tip at the origin; +Y outward. Local X=0 is the PCM12 nub centre."""
+def tip_solid(*, roof_lift=0.0):
+    """One tip at the origin. Optional extra Z clearance lifts the entire fork roof."""
     flange_t = P.TIP_RAIL_T
     neck_len = P.WALL - flange_t
     dome_x = P.TIP_FACE_X
@@ -46,8 +46,10 @@ def tip_solid():
     pcb_front_local = -P.SLIDE_ACTUATOR_Z_ABOVE_PCB
     z_floor = pcb_front_local + 0.20
     z_act0 = -pocket_h / 2
-    z_act1 = pocket_h / 2
+    z_act1 = pocket_h / 2 + roof_lift
     z_roof = z_act1 + wall_t
+    if roof_lift < 0 or z_roof > P.TIP_FLANGE_Z / 2:
+        raise ValueError("Fork roof lift must stay within the retainer height")
     z_chan0 = max(z_act0, z_floor)
 
     fork_len = P.TIP_POCKET_CAVITY
@@ -71,20 +73,22 @@ def tip_solid():
     return tip.cut(bite)
 
 
-def tip_cavity_at(sw_x, y_sw):
-    """Letterbox + retainer/fork chamber, centred on the nub."""
+def tip_cavity_at(sw_x, y_sw, *, centre=None, span=None):
+    """Letterbox and fork chamber. The study can supply a swept travel span."""
     del y_sw
-    x = tip_site_x(sw_x)
+    x = tip_site_x(sw_x) if centre is None else centre
+    slot_width = P.TIP_SLOT_X if span is None else P.TIP_NECK_X + span
+    chamber_width = P.TIP_CHAMBER_X if span is None else P.TIP_FLANGE_X + span
     z_c = -(P.PCB_FRONT_Z - P.SLIDE_ACTUATOR_Z_ABOVE_PCB)
     y_inner = P.BODY_H - P.WALL
 
     through = (cq.Workplane("XY")
-               .box(P.TIP_SLOT_X, P.TIP_SLOT_Y, P.TIP_SLOT_Z,
+               .box(slot_width, P.TIP_SLOT_Y, P.TIP_SLOT_Z,
                     centered=(True, False, True))
                .translate((x, y_inner - 0.5, z_c)))
     chamber_y = P.TIP_RAIL_T + P.TIP_POCKET_CAVITY + 0.4
     chamber = (cq.Workplane("XY")
-               .box(P.TIP_CHAMBER_X, chamber_y, P.TIP_CHAMBER_Z,
+               .box(chamber_width, chamber_y, P.TIP_CHAMBER_Z,
                     centered=(True, False, True))
                .translate((x, y_inner - P.TIP_POCKET_CAVITY, z_c)))
     return through.union(chamber)
@@ -110,7 +114,7 @@ def tip_pocket_aabb(sw_x):
     }
 
 
-def tip_seated(sw_x):
+def tip_seated(sw_x, *, roof_lift=0.0):
     """Tip with outer face on the south wall, centred on the nub."""
     z_c = -(P.PCB_FRONT_Z - P.SLIDE_ACTUATOR_Z_ABOVE_PCB)
-    return tip_solid().translate((tip_site_x(sw_x), P.BODY_H, z_c))
+    return tip_solid(roof_lift=roof_lift).translate((tip_site_x(sw_x), P.BODY_H, z_c))

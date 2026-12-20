@@ -1542,33 +1542,24 @@ def check_display_plug():
     if not ok:
         FAILURES.append("tray fouls the display plug")
 
-    # 2. The leads leave the outward-facing plug body and need the established
-    #    extra 0.80 mm before turning away from the shell.
-    v = lump(P.DISPLAY_PLUG_BODY_L, P.DISPLAY_PLUG_BODY_W,
+    # Extend the lead allowance over all simultaneous XY placement extremes.
+    v = lump(P.DISPLAY_PLUG_BODY_L + 0.6, P.DISPLAY_PLUG_BODY_W + 0.6,
              P.DISPLAY_PLUG_MATED_H + P.DISPLAY_PLUG_CABLE)
-    ok = v < 1e-3
+    ok = v < 1e-5
     print(f"   {'PASS' if ok else 'FAIL'}  plus {P.DISPLAY_PLUG_CABLE} of cable "
-          f"exit room "
-          f"over the housing ({v:.4f} mm^3)")
+          f"exit room over swept housing ({v:.6f} mm^3)")
     if not ok:
         FAILURES.append("no room for the display-plug cable exit")
 
-    # 3. The real 3D collision probes above show the translated 22-degree rise
-    #    already clears the connector.  Lock the broad crest to the translated
-    #    datum so a future "clearance" edit cannot anchor it at the old Y again.
-    original_crest = (
-        P.DISPLAY_PLUG_Y - P.DISPLAY_PLUG_BODY_W / 2
-        - P.DISPLAY_PLUG_CLEAR - P.WALL
-    )
-    ok = (
-        abs(P.DECK_PLATEAU_Y0 - (original_crest + P.DECK_BUMP_SHIFT_Y)) < 1e-9
-        and side_arc.rear_deck_extra_at(P.DISPLAY_PLUG_Y) < P.DECK_H
-    )
-    print(f"   {'PASS' if ok else 'FAIL'}  broad crest translated from y "
-          f"{original_crest:.2f} to {P.DECK_PLATEAU_Y0:.2f}; connector lies "
-          f"on the {side_arc.rear_deck_extra_at(P.DISPLAY_PLUG_Y):.3f} mm rise")
+    # The assembly mesh uses bottom-origin Y. Only layout Y locates the
+    # connector on the exterior curve, whose approved stations are fixed.
+    ok = (abs(P.DECK_PLATEAU_Y0 - 44.3281) < 1e-9
+          and abs(P.BODY_H - P.DISPLAY_PLUG_Y - 43.0781) < 1e-4
+          and side_arc.rear_deck_extra_at(P.DISPLAY_PLUG_Y) == P.DECK_H)
+    print(f"   {'PASS' if ok else 'FAIL'}  plug at layout Y {P.DISPLAY_PLUG_Y:.4f} "
+          f"on {P.DECK_H:.2f} mm plateau")
     if not ok:
-        FAILURES.append("rear crest is still anchored at the display plug")
+        FAILURES.append("display socket and rear plateau disagree")
 
     # 4. Nothing else on the module needs the added depth, which is why the
     #    upper screen region can return to the normal rear plane.
@@ -2155,70 +2146,73 @@ def check_skqg_stack():
 
 
 def check_connector_pocket():
-    """B.Cu JST anchors: clear cell fence and board outline. No driver XY keepout."""
-    print("\nB.Cu connector pocket (params)")
-    ok_side = getattr(P, "CONN_SIDE", None) == "B.Cu"
-    print(f"   {'PASS' if ok_side else 'FAIL'}  CONN_SIDE == B.Cu "
-          f"(got {getattr(P, 'CONN_SIDE', None)!r})")
-    if not ok_side:
-        FAILURES.append("CONN_SIDE")
-    cell_x = P.BATT_X + P.CELL_W + P.BATT_CLEAR + 1.0
-    x_lo, x_hi = P.PCB_X + 1.0, P.PCB_X + P.PCB_W - 1.0
-    y_lo, y_hi = P.PCB_Y + 1.0, P.PCB_Y + P.PCB_H - 1.0
-    sites = (
-        ("CONN_I2C", P.CONN_I2C),
-        ("CONN_EXP", P.CONN_EXP),
-        ("CONN_BAT_IN", P.CONN_BAT_IN),
-        ("CONN_BAT_OUT", P.CONN_BAT_OUT),
-    )
-    for name, (x, y) in sites:
-        ok = (x > cell_x and x_lo <= x <= x_hi and y_lo <= y <= y_hi)
-        print(f"   {'PASS' if ok else 'FAIL'}  {name} ({x:.1f}, {y:.1f}) "
-              f"cell_x>{cell_x:.1f} board [{x_lo:.1f}..{x_hi:.1f}]×"
-              f"[{y_lo:.1f}..{y_hi:.1f}]")
-        if not ok:
-            FAILURES.append(name)
-    # The display module carries sockets flush with its edge just north of
-    # the board, so courtyards keep CONN_NORTH_CLEAR off the north edge.
+    """Check actual mating directions, including each loose-board plug stroke."""
+    import cadquery as cq
+    import connector_geometry as gh
     import joints
-    halfs = {"CONN_I2C": 4.95, "CONN_EXP": 4.95,
-             "CONN_BAT_IN": 3.7, "CONN_BAT_OUT": 3.7}  # GH courtyard half-w
-    for name, (x, y) in sites:
-        clr = (y - 2.4) - P.PCB_Y
-        ok = clr + 1e-9 >= P.CONN_NORTH_CLEAR
-        print(f"   {'PASS' if ok else 'FAIL'}  {name} courtyard {clr:.1f} mm "
-              f"off north edge (module sockets; want >= {P.CONN_NORTH_CLEAR})")
-        if not ok:
-            FAILURES.append(f"{name} north edge")
-    # Screw lands are solid from the floor to the board back — same z-space
-    # as the B.Cu connector bodies. Courtyards must clear every land.
+    import shell_back
+
+    print("\nB.Cu connector pocket (params)")
+    if P.CONN_SIDE != "B.Cu":
+        FAILURES.append("CONN_SIDE")
+    sites = gh.headers()
     land_r = max(j.land_r for j in joints.back_joints() if j.kind == "pcb")
-    for name, (x, y) in sites:
-        hw, hh = halfs[name], 2.4
-        worst = None
-        for bx, by in P.EXTRA_BOSSES:
-            gx = max(abs(x - bx) - hw - land_r, 0)
-            gy = max(abs(y - by) - hh - land_r, 0)
-            g = max(gx, gy)
-            worst = g if worst is None else min(worst, g)
-        ok = worst > 0
-        print(f"   {'PASS' if ok else 'FAIL'}  {name} courtyard clears screw "
-              f"lands by {worst:.2f} mm")
-        if not ok:
-            FAILURES.append(f"{name} vs screw land")
-    # Plug clearance: GH courtyard is 6.4 mm in the cable axis; need ≥9 mm
-    # centre pitch so a housing can engage. Same-row X neighbours likewise.
-    min_pitch = 9.0
-    for i in range(len(sites)):
-        for j in range(i + 1, len(sites)):
-            n1, (x1, y1) = sites[i]
-            n2, (x2, y2) = sites[j]
-            d = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
-            ok = d + 1e-9 >= min_pitch
-            print(f"   {'PASS' if ok else 'FAIL'}  {n1}–{n2} pitch {d:.1f} "
-                  f"(want >= {min_pitch:.1f})")
-            if not ok:
-                FAILURES.append(f"pitch {n1}-{n2}")
+    supports = {
+        (x, y): cq.Solid.makeCylinder(radius, 8, (x, P.BODY_H - y, -14))
+        for coords, radius in ((P.EXTRA_BOSSES, land_r), (P.PCB_SUPPORT_PADS, P.PCB_PAD_D / 2))
+        for x, y in coords
+    }
+
+    # Screen the cell at its rightmost position, with the fence above and
+    # below the cable slot. Check the real shell and wires in check_connector_routes.
+    top = P.CELL_LEAD_SLOT_Y - P.CELL_LEAD_SLOT_H / 2
+    bottom = top + P.CELL_LEAD_SLOT_H
+    fence = cq.Compound.makeCompound([
+        gh.box(0, 0, gh.CELL_EDGE, P.BODY_H, -14, 8),
+        gh.box(gh.CELL_EDGE, 0, shell_back.FENCE_T, top, -14, 8),
+        gh.box(gh.CELL_EDGE, bottom, shell_back.FENCE_T, P.BODY_H - bottom, -14, 8),
+    ])
+    seated = {name: cq.Compound.makeCompound([h.body(), h.plug()])
+              for name, h in sites.items()}
+    for name, h in sites.items():
+        if not (P.PCB_X + 1 <= h.x <= P.PCB_X + P.PCB_W - 1
+                and P.PCB_Y + 1 <= h.y <= P.PCB_Y + P.PCB_H - 1):
+            FAILURES.append(f"{name} anchor outside board")
+        # KiCad 10 SM0xB-GHS-TB courtyard. Check the northmost rotated
+        # corner rather than subtracting a fixed depth from the anchor.
+        courtyard = h.envelope(9.46 if h.pins == 4 else 6.96, -3.2, 3.2)
+        north = P.BODY_H - courtyard.BoundingBox().ymax - P.PCB_Y
+        # J4 faces sideways in Rev D. Bound that courtyard against the
+        # mated P3 projection including assembly drift, with a 1.5 mm gap.
+        # A north-facing connector still needs the full north approach.
+        if name == "J4" and h.angle == -90:
+            p3_limit = 52.002 + 1.30 + 0.30
+            if P.PCB_Y + north < p3_limit + 1.5:
+                FAILURES.append("J4 courtyard vs mated P3")
+        elif north + 1e-6 < P.CONN_NORTH_CLEAR:
+            FAILURES.append(f"{name} north edge")
+        if seated[name].distance(fence) < gh.TOL:
+            FAILURES.append(f"{name} vs battery fence")
+        for xy, post in supports.items():
+            if xy in P.EXTRA_BOSSES and courtyard.distance(post) < gh.TOL:
+                FAILURES.append(f"{name} vs screw land")
+            if seated[name].distance(post) < gh.TOL:
+                FAILURES.append(f"{name} vs rear support at {xy}")
+        # The J1 bus needs a clear departure before it can rise over J2/J4.
+        if name == "J1":
+            exit_zone = h.envelope(3 * 1.25 + 2 * gh.WIRE_R, gh.EXIT, gh.EXIT + 2)
+            if any(exit_zone.distance(post) < gh.TOL for post in supports.values()):
+                FAILURES.append("J1 wire departure vs rear support")
+        # Fit harnesses to a loose board before lowering it into the tray.
+        stroke = h.plug(insertion=True)
+        for other, shape in seated.items():
+            if name == other:
+                continue
+            if seated[name].distance(shape) < gh.TOL:
+                FAILURES.append(f"{name} seated vs {other}")
+            if stroke.distance(shape) < gh.TOL:
+                FAILURES.append(f"{name} insertion vs {other}")
+        print(f"   {name} ({h.x:.2f}, {h.y:.2f}) {h.angle:g}°  north {north:.2f} mm")
 
 
 # From Button_Switch_SMD:SW_SPST_SKQG_WithStem (0° local coords)

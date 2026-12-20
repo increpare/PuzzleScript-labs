@@ -256,9 +256,9 @@ MENU_ANGLE       = 0.0             # DECIDED  straight, not slanted like the DMG
 
 # ------------------------------------------------- lower zone layout ------
 # Battery pushed hard left so the bottom-right corner is free for the driver.
-BATT_X, BATT_Y = 9.0, 55.0         # DECIDED  cell origin
-                                   # 4.0 not 3.0: at 3.0 the retaining
-                                   # fence fouled the front shell wall
+# Rev D keeps the lower edge at 89 and gives the P4 cable four more mm.
+# The envelope includes protection and wraps. No pack has been selected.
+BATT_X, BATT_Y = 9.0, 59.0
 BATT_CLEAR     = 0.6               # ASSUMED  fence clearance around the cell
 
 # Controller PCB. Outline derived from the enclosure, not the other way round.
@@ -280,10 +280,10 @@ DECORATIVE_SILK = False
 # pin tip). A rear flare on the front shell made the board impossible to seat.
 # Left mount (4.5,56) dropped: side-arc back land cannot host a shoulder/head
 # left of the cell. Right-strip mounts get rear screws via EXTRA_BOSSES.
-# H1 nudged west so J_BAT_OUT1's courtyard clears its Ø7.7 land. H2 aligns
+# H1 nudged west so J4's courtyard clears its Ø7.7 land. H2 aligns
 # vertically with H1 and its complete captive-nut envelope is clear of Reset.
 PCB_MOUNTS = ((64.5, 56.0), (64.5, 84.0))
-PCB_MOUNT_D    = 2.6   # clearance hole in the board
+PCB_MOUNT_D    = 2.7   # H1/H2 non-plated drill in the native KiCad board
 PCB_POST_D     = 2.4   # front pin through the hole
 PCB_SHOULDER_D = 4.4   # back-shell column the board rests on
 PCB_PIN_TIP    = 1.2   # DECIDED  pin past PCB back into the shoulder bore
@@ -298,15 +298,15 @@ PCB_SHOULDER_H = 1.5   # unused for geometry; kept so old checks don’t ImportE
 # need no hole and no clearance from the button collars, because they sit
 # BEHIND the board -- and the press force is that direction anyway. Cheaper
 # than a pillar wherever locating the board is not also required.
-PCB_SUPPORT_PADS = ((76.0, 60.0),)
-PCB_PAD_D = 5.0
+# Clear J4 and the mated J2 lead while supporting the Action end.
+PCB_SUPPORT_PADS = ((80.5, 55.35),)
+PCB_PAD_D = 4.2
 
-PCB_RIB_X0, PCB_RIB_X1 = 9.0, 62.0
-PCB_RIB_Y0, PCB_RIB_Y1 = 53.0, 54.4
-# The rib and the cell fence wanted the same 1.5 mm strip, and the band is only
-# 39 mm for a 34 mm cell plus fence -- there is no room for both. The fence is
-# only a locating rib, so it is left open at the top and this rib retains the
-# cell as well as supporting the board. One feature, two jobs.
+PCB_RIB_X0, PCB_RIB_X1 = 9.0, 60.8
+PCB_RIB_Y1 = BATT_Y - BATT_CLEAR
+PCB_RIB_Y0 = PCB_RIB_Y1 - 1.4
+# The top of the cell fence is open. The support rib closes that side and
+# retains the pack. Keep the 4.5 mm bay ahead of it clear for the P4 turn.
 
 # Rigid face-side stop opposite the battery fence's left rail.  It does not
 # snap over or pierce the PCB: the board installs straight down and retains a
@@ -383,38 +383,25 @@ SLIDE_CUT_Z = TIP_SLOT_Z
 
 # Module interconnects live on the PCB BACK (B.Cu), right-rear wiring pocket.
 # y is still device/face coordinates (KiCad Y-down matches params).
-# Cell fence ends near BATT_X + CELL_W + BATT_CLEAR ≈ 59.6; cluster sits in the
-# open band left of the driver and right of the cell.
-#
-# "Driver XY overlap on B.Cu is fine" stopped being true when the low-profile
-# switch pulled the board to 4.5: the driver now dips through the board plane
-# and the bottom-right corner is notched away (PCB_DRIVER_NOTCH_*), so nothing
-# may live at x>=68.2, y>=69. BAT_OUT (was 78,76 — inside the notch) moved to
-# the north band. All pairwise pitches >= 9 (checks). Connectors are plugged
-# before the board is seated, so on-stack runway is rework-only.
-# rot=180 pointed mouths at the bottom edge (away from the module); 0 flips them.
-#
-# The module carries sockets flush with its own edge at the board's north
-# side, so B.Cu courtyards keep CONN_NORTH_CLEAR off that edge. BAT_OUT is
-# wedged between that rule, H1's land, I2C's courtyard, the 9 mm pitch to
-# EXP, and the notch — EXP sits at its south limit (1.0 mm off the notch
-# line) to make the pitch work.
-CONN_NORTH_CLEAR = 3.0        # ASSUMED  courtyard to board north edge
-CONN_I2C     = (63.0, 63.0)   # ASSUMED  4P GH
-CONN_EXP     = (78.0, 65.6)   # ASSUMED  4P GH, at south limit vs notch
-CONN_BAT_IN  = (63.0, 76.0)   # ASSUMED  2P GH from cell
-CONN_BAT_OUT = (72.3, 58.5)   # ASSUMED  2P GH to module BAT; north band
-CONN_ROT     = 0              # DECIDED  was 180 (faced away from module)
+# KiCad top view, mm, +Y toward the sliders. Positive angles turn
+# counterclockwise on the page. J1 exits right of H1, J3 towards the
+# cell fence. J2 faces the speaker notch and J4 exits right, clear of P3.
+# Fit all plugs on the loose board before seating the rear.
+CONN_NORTH_CLEAR = 3.0
+CONN_I2C     = (64.05, 65.20)   # J1 to P4
+CONN_EXP     = (78.20, 65.64)   # J2 to P3
+CONN_BAT_IN  = (64.55, 73.75)   # J3 to protected pack
+CONN_BAT_OUT = (71.85, 58.85)   # J4 to JP1
+CONN_ANGLES = {"J1": -90.0, "J2": 180.0, "J3": 151.0, "J4": -90.0}
+CELL_LEAD_SLOT_Y = 77.5   # centre of the exit in the right fence
+CELL_LEAD_SLOT_H = 10.0
 CONN_SIDE    = "B.Cu"         # DECIDED
 #
-# Land pattern stays KiCad JST_GH_SM0*B-GHS-TB (genuine JST geometry).
-# JLCPCB BOM uses GH-compatible XUNPU wafers — genuine JST SM0*B-GHS-TB
-# (C189895 / C189893) is routinely OOS / Extended with inflated "needed" qty.
-# Mates standard GHR-0*V-S housings. See export_smt.py / BOM.csv.
-CONN_4P_MPN  = "WAFER-GH1.25-4PWB"   # DECIDED  XUNPU; alt genuine SM04B-GHS-TB
-CONN_4P_LCSC = "C3029379"            # DECIDED  was C189895
-CONN_2P_MPN  = "WAFER-GH1.25-2PWB"   # DECIDED  XUNPU; alt genuine SM02B-GHS-TB
-CONN_2P_LCSC = "C3029377"            # DECIDED  was C189893
+# Match the PCB lands and STEP models. Qualify any alternate separately.
+CONN_4P_MPN  = "SM04B-GHS-TB(LF)(SN)"
+CONN_4P_LCSC = "C189895"
+CONN_2P_MPN  = "SM02B-GHS-TB(LF)(SN)"
+CONN_2P_LCSC = "C189893"
 
 # Lower-half rear screws through the controller PCB (also in PCB_MOUNTS).
 # Sites sit in the cell↔driver strip with Ø5 head land on the flat back.
@@ -433,8 +420,8 @@ PCB_T          = 1.6     # DECIDED  JLCPCB standard (2.0 mm is ~15× the fab cos
                          # shell the board sits on posts/shoulders. Revisit if
                          # coupon presses feel mushy.
 PET_T          = 0.2     # ASSUMED  battery insulator
-CELL_T         = 5.0     # DECIDED  503450
-CELL_W, CELL_H = 50.0, 34.0        # DECIDED
+CELL_T         = 5.0     # study envelope, before the separate swelling allowance
+CELL_W, CELL_H = 50.0, 30.0        # maximum inert pack envelope for the harness study
 CELL_SWELL     = 0.5     # ASSUMED
 
 LOWER_ZONE_T = PCB_FRONT_Z + PCB_T + PET_T + CELL_T + CELL_SWELL + WALL
@@ -446,14 +433,16 @@ UPPER_ZONE_T = MODULE_Z + MOD_FRONT_STACK + MOD_REAR_TYPICAL + 0.3 + WALL   # 12
 BODY_T       = max(LOWER_ZONE_T, UPPER_ZONE_T)
 
 # ------------------------------------------------------ rear display deck ----
-# Authored display transform in pocket_card_complete.blend places this component
-# at measured mesh bounds x 34.5476..42.1976, y 41.2781..44.8781,
-# z -12.2148..-7.5148. The 3.70 mm width below is the conservative
+# Mesh bounds in shell-local coordinates are X 34.5476..42.1976,
+# Y 41.2781..44.8781, Z -12.2148..-7.5148. The Y axis starts at the
+# switch edge in that frame. Convert once to layout Y, measured from the top.
+# The 3.70 mm width below is the conservative
 # nominal/datasheet envelope (0.05 mm beyond each measured mesh side).
 DISPLAY_PLUG_BODY_L = 7.65
 DISPLAY_PLUG_BODY_W = 3.70
 DISPLAY_PLUG_X = 38.3726
-DISPLAY_PLUG_Y = 43.0781
+DISPLAY_PLUG_MODEL_Y = 43.0781
+DISPLAY_PLUG_Y = BODY_H - DISPLAY_PLUG_MODEL_Y
 DISPLAY_PLUG_CLEAR = 0.40
 DISPLAY_PLUG_MATED_H = 5.70
 DISPLAY_PLUG_CABLE = 0.80
@@ -466,21 +455,11 @@ DECK_ZONE_T = (
 DECK_H = round(DECK_ZONE_T - BODY_T, 3)  # unchanged: 2.40 mm
 DECK_FLOOR_Z = -DECK_ZONE_T + WALL
 
-_DECK_REQUIRED_PLUG_Y0 = (
-    DISPLAY_PLUG_Y - DISPLAY_PLUG_BODY_W / 2
-    - DISPLAY_PLUG_CLEAR - WALL
-)
-_DECK_REQUIRED_PLUG_Y1 = (
-    DISPLAY_PLUG_Y + DISPLAY_PLUG_BODY_W / 2
-    + DISPLAY_PLUG_CLEAR + WALL
-)
-
-# Translate the broad rear form 5 mm south.  All three interior profile
-# stations move together; keeping the plateau start at the plug datum was the
-# earlier bug, because it stretched the bump instead of translating its crest.
+# Approved exterior stations in layout space. The old plateau moved 5 mm
+# south in August. Keep it independent of the display coordinate conversion.
 DECK_BUMP_SHIFT_Y = 5.0
-DECK_PLATEAU_Y0 = _DECK_REQUIRED_PLUG_Y0 + DECK_BUMP_SHIFT_Y
-DECK_PLATEAU_Y1 = _DECK_REQUIRED_PLUG_Y1 + DECK_BUMP_SHIFT_Y
+DECK_PLATEAU_Y0 = 39.3281 + DECK_BUMP_SHIFT_Y
+DECK_PLATEAU_Y1 = 46.8281 + DECK_BUMP_SHIFT_Y
 
 # Retain the original 22-degree profile as an explicit reference for the
 # shoulder's pre-review start point.
@@ -504,6 +483,9 @@ DECK_RISE_R = DECK_H / (2 * (1 - _math.cos(_deck_rise_p)))
 DECK_TAPER_Y0 = DECK_PLATEAU_Y1
 DECK_TAPER_Y1 = BODY_H
 DECK_TAPER_RUN = DECK_TAPER_Y1 - DECK_TAPER_Y0
+# Optional depth at the switch end. Keep the 93 mm reference unchanged.
+# The compact clearance study selects a shallower return in a fresh process.
+DECK_TAIL_EXTRA = 0.0
 DECK_TAPER_PHI = _math.degrees(2 * _math.atan(DECK_H / DECK_TAPER_RUN))
 _deck_taper_p = _math.radians(DECK_TAPER_PHI)
 DECK_TAPER_R = DECK_H / (2 * (1 - _math.cos(_deck_taper_p)))

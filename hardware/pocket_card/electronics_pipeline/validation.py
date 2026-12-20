@@ -55,68 +55,9 @@ MECHANICAL_REVIEW_REQUIRED = "MECHANICAL REVIEW REQUIRED"
 _EXIT_CODES = {PASS: 0, INVALID: 1, MECHANICAL_REVIEW_REQUIRED: 2}
 _POLICY_SCOPES = ("ERC", "DRC", "parity")
 _FINGERPRINT_SCOPES = {"ERC": "erc", "DRC": "drc", "parity": "parity"}
-_EXPECTED_WARNING_POLICY = MappingProxyType(
-    {
-        ("ERC", "endpoint_off_grid"): (
-            71,
-            "9cb699ba1827fa447483e85c111b392f22e217ca02e4866e408ed0872bb57384",
-        ),
-        ("ERC", "lib_symbol_issues"): (
-            19,
-            "078197b8ae3f4753b71a8329cec228bc7b895e147329d8cbde9b347336490eb9",
-        ),
-        ("DRC", "via_dangling"): (
-            2,
-            "27b20d9750762cbf26cbf4343b6f0bc3542faea666c8c26b8b3f107ddc67ff95",
-        ),
-        ("DRC", "silk_edge_clearance"): (
-            4,
-            "8dd9624672478ba9a4d35890412f9dd15ba486b57ff7f1878f9b141ebb857899",
-        ),
-        ("DRC", "silk_overlap"): (
-            4,
-            "a30caee201e8cba465e5ac11573624dfcdde5ba85f9fc86d9291390c34c830ac",
-        ),
-        ("DRC", "nonmirrored_text_on_back_layer"): (
-            4,
-            "d54988b0fd8a967b1c1526fbae6d064316605bca07fe8ccfbc072ef2938421b3",
-        ),
-        ("parity", "footprint_symbol_mismatch"): (
-            32,
-            "9c0f14314f30187bc131e9a9d693cb40e81b98f2d19ff38b9164f49a08187e23",
-        ),
-        ("parity", "net_conflict"): (
-            90,
-            "f0cd0a9a2d6da3052181b7f0e848d6be7a3a1a02d775cf27413a65effdfdc527",
-        ),
-        ("parity", "footprint_symbol_field_mismatch"): (
-            3,
-            "2f617d41d767197016f3ea21e1afe06954dab08d4ff677feec0ca23a9d2483b6",
-        ),
-    }
-)
-_EXPECTED_WARNING_RATIONALES = MappingProxyType(
-    {
-        ("ERC", "endpoint_off_grid"): "Historical generated symbol/grid layout.",
-        ("ERC", "lib_symbol_issues"): "Historical generated symbol/grid layout.",
-        ("DRC", "via_dangling"): "Dangling vias remain visible for engineer disposition.",
-        ("DRC", "silk_edge_clearance"): (
-            "Optional decorative silk off by default (params.DECORATIVE_SILK); "
-            "residual label silk."
-        ),
-        ("DRC", "silk_overlap"): (
-            "Optional decorative silk off by default (params.DECORATIVE_SILK); "
-            "residual label silk."
-        ),
-        ("DRC", "nonmirrored_text_on_back_layer"): (
-            "Optional decorative silk off by default (params.DECORATIVE_SILK); "
-            "residual label silk."
-        ),
-        ("parity", "footprint_symbol_mismatch"): "Historical library-prefix, board-value, and leading-slash mismatch; normalized UUID/pad/net comparison passes.",
-        ("parity", "net_conflict"): "Historical library-prefix, board-value, and leading-slash mismatch; normalized UUID/pad/net comparison passes.",
-        ("parity", "footprint_symbol_field_mismatch"): "Historical library-prefix, board-value, and leading-slash mismatch; normalized UUID/pad/net comparison passes.",
-    }
-)
+# Rev B passes native ERC, DRC and raw schematic parity without exceptions.
+_EXPECTED_WARNING_POLICY = MappingProxyType({})
+_EXPECTED_WARNING_RATIONALES = MappingProxyType({})
 _WAIVER_ROOT_KEYS = frozenset({"schemaVersion", "groups"})
 _WAIVER_GROUP_KEYS = frozenset(
     {"scope", "type", "count", "fingerprintDigest", "rationale"}

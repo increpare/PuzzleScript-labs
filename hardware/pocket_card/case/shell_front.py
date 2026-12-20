@@ -234,7 +234,7 @@ def module_posts():
     # Corner bosses that do NOT coincide with a PCB mount can be fat (they
     # pass through nothing). Sites that are also PCB_MOUNTS are now wholly
     # supplied by their captive-nut cages — a Ø4.2 column cannot go through
-    # the controller board's Ø2.6 hole.
+    # the controller board's Ø2.7 hole.
     pcb_mounts = set(P.PCB_MOUNTS)
     for x, y in P.EXTRA_BOSSES:
         if (x, y) in pcb_mounts:
@@ -495,7 +495,7 @@ def to_model_space(shape):
     return shape.mirror("XZ").translate((0, P.BODY_H, 0))
 
 
-def build(*, apply_speaker_wire_relief=True):
+def build(*, apply_speaker_wire_relief=True, slide_openings=None):
     shell = outer_body().cut(cavity())
     shell = shell.cut(screen_aperture())
     shell = _chamfer_aperture_lip(shell)
@@ -550,7 +550,9 @@ def build(*, apply_speaker_wire_relief=True):
     if apply_speaker_wire_relief:
         shell = shell.cut(speaker_wire_service_relief())
 
-    shell = shell.cut(edge_openings())
+    # Optional cutters let a fit study exercise a different switch throw
+    # without changing the order pack or any of the internal supports.
+    shell = shell.cut(edge_openings() if slide_openings is None else slide_openings)
     shell = shell.cut(grille_slots())
     # Keep posts/collars from ever sitting outside the curved envelope.
     shell = side_arc.clip_to_envelope(shell)

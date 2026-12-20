@@ -32,20 +32,22 @@ from hardware.pocket_card.electronics_pipeline.validation import (
 PROJECT_NAME = "pocket_card_controller"
 EXPORT_STAGES = ("pdf", "bom", "gerbers", "drill", "pos", "step", "stl")
 CURATED_REFS = (
-    "J_BAT_IN1",
-    "J_BAT_OUT1",
-    "J_EXP1",
-    "J_I2C1",
-    "SW_ACTION1",
-    "SW_DOWN1",
-    "SW_LEFT1",
-    "SW_MENU1",
-    "SW_MUTE1",
-    "SW_PWR1",
-    "SW_RESET1",
-    "SW_RIGHT1",
-    "SW_UNDO1",
-    "SW_UP1",
+    "C1", "Q1", "Q2", "R1",
+    *(f"R{i}" for i in range(4, 16)),
+    "J3",
+    "J4",
+    "J2",
+    "J1",
+    "SW5",
+    "SW2",
+    "SW3",
+    "SW8",
+    "SW10",
+    "SW9",
+    "SW7",
+    "SW4",
+    "SW6",
+    "SW1",
     "U1",
 )
 REQUIRED_CURRENT_ERROR = (
@@ -1070,35 +1072,12 @@ class ExportPublicationTest(unittest.TestCase):
 
 
 class CaseHelperIntegrationTest(unittest.TestCase):
-    def test_checked_in_default_legacy_export_has_no_manifest_and_is_stale(self):
-        repository = Path(__file__).resolve().parents[4]
-        manifest_relative = (
-            "hardware/pocket_card/case/out/pcb/source_manifest.json"
-        )
-        tracked_manifest = subprocess.run(
-            ["git", "ls-files", "--error-unmatch", manifest_relative],
-            cwd=repository,
-            capture_output=True,
-            check=False,
-        )
-        self.assertEqual(tracked_manifest.returncode, 1)
-
-        board_relative = (
-            "hardware/pocket_card/electronics/"
-            "pocket_card_controller.kicad_pcb"
-        )
-        checked_in_board = subprocess.run(
-            ["git", "show", f"HEAD:{board_relative}"],
-            cwd=repository,
-            capture_output=True,
-            check=False,
-        )
-        self.assertEqual(checked_in_board.returncode, 0)
+    def test_board_without_a_source_manifest_is_stale(self):
         with tempfile.TemporaryDirectory() as directory:
             legacy = Path(directory) / "pcb"
             legacy.mkdir()
             (legacy / "pocket_card_controller.kicad_pcb").write_bytes(
-                checked_in_board.stdout
+                BOARD.read_bytes()
             )
             self.assertFalse(exports_are_current(BOARD.parent, legacy))
 

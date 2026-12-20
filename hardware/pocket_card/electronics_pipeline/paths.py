@@ -27,6 +27,7 @@ _ALLOWED_KICAD_PATH_VARIABLE_TOKENS = frozenset(
     {
         "${KIPRJMOD}",
         "${KICAD10_FOOTPRINT_DIR}",
+        "${KICAD10_SYMBOL_DIR}",
         "${KICAD10_3DMODEL_DIR}",
     }
 )
@@ -34,6 +35,7 @@ _ALLOWED_KICAD_PATH_VARIABLE_TOKENS = frozenset(
 _ALLOWED_KICAD_TEMPLATE_VARIABLE_TOKENS = frozenset(
     {
         "${PROJECTNAME}",
+        "${INTERSHEET_REFS}",
         "${QUANTITY}",
         "${DNP}",
         "${EXCLUDE_FROM_BOM}",

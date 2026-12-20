@@ -1,8 +1,9 @@
 #include "controls_input.hpp"
 
-#include "mcp23017.hpp"
+#include "board_pins.hpp"
 
 #include <algorithm>
+#include <utility>
 
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -10,56 +11,38 @@
 namespace pocket_card {
 namespace {
 
+using Action = ps_probe::PlayerAction;
 constexpr const char* kTag = "controls_input";
-constexpr int kDebounceSamples = 3;
+constexpr int kDebounceSamples = 3;  // 10 ms from first to third sample at 5 ms polling.
+constexpr int kMaxSampleGapMs = 20;  // Allow jitter up to four nominal sample periods.
 constexpr int kRestartHoldMs = 650;
 
-struct ButtonDef {
-    uint8_t port_mask;
-    bool port_b;
-    ps_probe::PlayerAction action;
-    const char* label;
-};
-
-constexpr ButtonDef kButtons[] = {
-    {0x01, false, ps_probe::PlayerAction::MoveUp, "up"},
-    {0x02, false, ps_probe::PlayerAction::MoveDown, "down"},
-    {0x04, false, ps_probe::PlayerAction::MoveLeft, "left"},
-    {0x08, false, ps_probe::PlayerAction::MoveRight, "right"},
-    {0x10, false, ps_probe::PlayerAction::Action, "action"},
-    {0x20, false, ps_probe::PlayerAction::Undo, "undo"},
-    {0x40, false, ps_probe::PlayerAction::OpenMenu, "menu"},
-    {0x80, false, ps_probe::PlayerAction::Restart, "restart"},
-};
-
-constexpr std::size_t kButtonCount = sizeof(kButtons) / sizeof(kButtons[0]);
-
-int64_t now_ms() {
-    return esp_timer_get_time() / 1000;
-}
-
-ps_probe::PlayerAction action_from_mask(uint32_t mask) {
-    for (std::size_t i = 0; i < kButtonCount; ++i) {
-        if ((mask & (1U << i)) != 0) {
-            return kButtons[i].action;
-        }
-    }
-    return ps_probe::PlayerAction::Action;
+bool repeatable_action(Action action) {
+    return action == Action::MoveUp || action == Action::MoveDown ||
+           action == Action::MoveLeft || action == Action::MoveRight;
 }
 
 } // namespace
 
 esp_err_t ControlsInput::init() {
+    invalidate_sample();
     const esp_err_t err = mcp23017_init();
     if (err != ESP_OK) {
         return err;
     }
-    stable_mask_ = read_raw_mask();
-    last_raw_mask_ = stable_mask_;
-    debounce_count_ = 0;
-    holding_repeatable_ = false;
-    holding_restart_ = false;
-    restart_fired_ = false;
+    Mcp23017GpioSnapshot sample{};
+    const esp_err_t read_err = mcp23017_read_gpio(&sample);
+    if (read_err != ESP_OK) {
+        return read_err;
+    }
+    last_read_ok_ = true;
+    last_sample_ms_ = esp_timer_get_time() / 1000;
+    update_mute(mute_closed(sample));
+    // A key already held at boot must be released before its first press.
+    const uint32_t raw = button_mask(sample);
+    for (std::size_t i = 0; i < kButtonCount; ++i) {
+        buttons_[i].pressed = (raw & (1U << i)) != 0;
+    }
     ESP_LOGI(kTag, "MCP23017 controls ready (poll mode)");
     return ESP_OK;
 }
@@ -68,141 +51,105 @@ void ControlsInput::set_repeat_interval_ms(int interval_ms) {
     repeat_interval_ms_ = std::max(50, interval_ms);
 }
 
-bool ControlsInput::repeatable_action(ps_probe::PlayerAction action) const {
-    return action == ps_probe::PlayerAction::MoveUp ||
-           action == ps_probe::PlayerAction::MoveDown ||
-           action == ps_probe::PlayerAction::MoveLeft ||
-           action == ps_probe::PlayerAction::MoveRight;
-}
-
-void ControlsInput::emit_edge(ps_probe::PlayerAction action) {
+void ControlsInput::emit_edge(Action action) {
     pending_.push_back(ps_probe::TouchGestureEvent{action, 0, 0, 0});
 }
 
-void ControlsInput::maybe_emit_repeat() {
-    if (!holding_repeatable_) {
-        return;
-    }
-    const int64_t now = now_ms();
-    if (now - last_repeat_ms_ < repeat_interval_ms_) {
-        return;
-    }
-    pending_.push_back(ps_probe::TouchGestureEvent{held_action_, 0, 0, 0});
-    last_repeat_ms_ = now;
+void ControlsInput::interrupt_holds() {
+    update_mute(true);
+    repeat_button_ = kButtonCount;
+    pending_repeat_.reset();
+    restart_deadline_ms_ = 0;
+    // Keep confirmed held keys latched, so reconnection cannot invent a press.
+    for (auto& button : buttons_) button.changed_samples = 0;
 }
 
-void ControlsInput::begin_restart_hold() {
-    holding_restart_ = true;
-    restart_fired_ = false;
-    restart_press_ms_ = now_ms();
-    held_action_ = ps_probe::PlayerAction::Restart;
-    holding_repeatable_ = false;
+void ControlsInput::invalidate_sample() {
+    interrupt_holds();
+    last_read_ok_ = false;
+    pending_.clear();
 }
 
-void ControlsInput::cancel_restart_hold() {
-    holding_restart_ = false;
-    restart_fired_ = false;
-}
-
-void ControlsInput::maybe_emit_restart_hold() {
-    if (!holding_restart_ || restart_fired_) {
-        return;
+void ControlsInput::update_mute(bool closed) {
+    // Mute at once. Require consecutive open samples before enabling audio.
+    open_samples_ = closed ? 0 : std::min(open_samples_ + 1, kDebounceSamples);
+    const bool mute = open_samples_ < kDebounceSamples;
+    if (mute != muted_) {
+        ESP_ERROR_CHECK(gpio_set_level(kAmpEnableN, mute ? 1 : 0));
+        muted_ = mute;
     }
-    if (now_ms() - restart_press_ms_ < kRestartHoldMs) {
-        return;
-    }
-    emit_edge(ps_probe::PlayerAction::Restart);
-    restart_fired_ = true;
-}
-
-uint32_t ControlsInput::read_raw_mask() {
-    Mcp23017GpioSnapshot snapshot{};
-    if (mcp23017_read_gpio(&snapshot) != ESP_OK) {
-        return stable_mask_;
-    }
-
-    uint32_t mask = 0;
-    for (std::size_t i = 0; i < kButtonCount; ++i) {
-        const uint8_t port_value = kButtons[i].port_b ? snapshot.gpio_b : snapshot.gpio_a;
-        if ((port_value & kButtons[i].port_mask) == 0) {
-            mask |= (1U << i);
-        }
-    }
-    return mask;
 }
 
 void ControlsInput::poll() {
-    const uint32_t raw = read_raw_mask();
-    if (raw == last_raw_mask_) {
-        if (debounce_count_ < kDebounceSamples) {
-            ++debounce_count_;
+    Mcp23017GpioSnapshot sample{};
+    if (mcp23017_read_gpio(&sample) != ESP_OK) {
+        invalidate_sample();
+        return;
+    }
+    const int64_t now = esp_timer_get_time() / 1000;
+    // A delayed but successful read gives no evidence about the intervening
+    // switch levels. Keep confirmed edges, but require a new continuous hold.
+    if (last_read_ok_ && now - last_sample_ms_ > kMaxSampleGapMs) interrupt_holds();
+    last_sample_ms_ = now;
+    last_read_ok_ = true;
+    update_mute(mute_closed(sample));
+    const uint32_t raw = button_mask(sample);
+
+    for (std::size_t i = 0; i < kButtonCount; ++i) {
+        auto& button = buttons_[i];
+        const Action action = kButtons[i].action;
+        const bool pressed = (raw & (1U << i)) != 0;
+        // A release at the deadline must stop a hold before debounce finishes.
+        if (!pressed) {
+            if (repeat_button_ == i) {
+                repeat_button_ = kButtonCount;
+                pending_repeat_.reset();
+            }
+            if (action == Action::Restart) restart_deadline_ms_ = 0;
         }
-    } else {
-        last_raw_mask_ = raw;
-        debounce_count_ = 0;
-    }
+        if (pressed == button.pressed) {
+            button.changed_samples = 0;
+            continue;
+        }
+        if (++button.changed_samples < kDebounceSamples) continue;
+        button.changed_samples = 0;
+        button.pressed = pressed;
+        if (!pressed) continue;
 
-    if (debounce_count_ < kDebounceSamples) {
-        maybe_emit_repeat();
-        return;
-    }
-
-    const uint32_t previous = stable_mask_;
-    stable_mask_ = raw;
-
-    if (stable_mask_ == previous) {
-        maybe_emit_repeat();
-        maybe_emit_restart_hold();
-        return;
-    }
-
-    const bool was_pressed = previous != 0;
-    const bool is_pressed = stable_mask_ != 0;
-
-    if (!was_pressed && is_pressed) {
-        const ps_probe::PlayerAction action = action_from_mask(stable_mask_);
-        if (action == ps_probe::PlayerAction::Restart) {
-            begin_restart_hold();
+        if (action == Action::Restart) {
+            restart_deadline_ms_ = now + kRestartHoldMs;
         } else {
-            cancel_restart_hold();
             emit_edge(action);
+            // Only the most recently accepted direction owns auto-repeat.
             if (repeatable_action(action)) {
-                holding_repeatable_ = true;
-                held_action_ = action;
-                last_repeat_ms_ = now_ms();
-            } else {
-                holding_repeatable_ = false;
+                repeat_button_ = i;
+                pending_repeat_.reset();
+                last_repeat_ms_ = now;
             }
         }
-        return;
     }
 
-    if (was_pressed && !is_pressed) {
-        holding_repeatable_ = false;
-        cancel_restart_hold();
-        return;
+    if (repeat_button_ != kButtonCount && now - last_repeat_ms_ >= repeat_interval_ms_) {
+        pending_repeat_ = ps_probe::TouchGestureEvent{kButtons[repeat_button_].action, 0, 0, 0};
+        last_repeat_ms_ = now;
     }
-
-    if (was_pressed && is_pressed && stable_mask_ != previous) {
-        held_action_ = action_from_mask(stable_mask_);
-        if (held_action_ == ps_probe::PlayerAction::Restart) {
-            begin_restart_hold();
-        } else {
-            cancel_restart_hold();
-            emit_edge(held_action_);
-            holding_repeatable_ = repeatable_action(held_action_);
-            last_repeat_ms_ = now_ms();
-        }
+    if (restart_deadline_ms_ && now >= restart_deadline_ms_) {
+        emit_edge(Action::Restart);
+        restart_deadline_ms_ = 0;
     }
+}
 
-    maybe_emit_repeat();
-    maybe_emit_restart_hold();
+ControlsUpdate ControlsInput::drain_update() {
+    ControlsUpdate result{last_read_ok_, muted_, {}, repeat_button_ != kButtonCount, pending_repeat_};
+    result.presses.swap(pending_);
+    pending_repeat_.reset();
+    return result;
 }
 
 std::vector<ps_probe::TouchGestureEvent> ControlsInput::drain_events() {
-    std::vector<ps_probe::TouchGestureEvent> events;
-    events.swap(pending_);
-    return events;
+    auto update = drain_update();
+    if (update.repeat) update.presses.push_back(*update.repeat);
+    return std::move(update.presses);
 }
 
 } // namespace pocket_card

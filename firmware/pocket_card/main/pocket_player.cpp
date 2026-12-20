@@ -1,12 +1,17 @@
 #include "pocket_player.hpp"
 
-#include <cstdlib>
+#include <algorithm>
+#include <atomic>
 #include <memory>
 #include <string>
 
 #include "ambient_led.hpp"
 #include "board_display.hpp"
+#include "board_pins.hpp"
 #include "controls_input.hpp"
+#include "controls_mailbox.hpp"
+#include "pocket_gameplay.hpp"
+#include "pocket_frame.hpp"
 #include "probe_config.hpp"
 #include "ps_dot_font.hpp"
 #include "ps_framebuffer.hpp"
@@ -21,6 +26,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 
 extern const uint8_t embedded_ir_start[] asm("_binary_sokoban_basic_ir_json_start");
@@ -42,19 +48,96 @@ struct StateDeleter {
 using GamePtr = std::unique_ptr<ps_game, GameDeleter>;
 using StatePtr = std::unique_ptr<ps_full_state, StateDeleter>;
 
+class ControlsSampler {
+public:
+    esp_err_t start(int repeat_ms) {
+        const esp_err_t status = controls_.init();
+        if (status != ESP_OK) {
+            return status;
+        }
+        controls_.set_repeat_interval_ms(repeat_ms);
+        stopped_ = xSemaphoreCreateBinary();
+        if (!stopped_) {
+            return ESP_ERR_NO_MEM;
+        }
+        changed_ = xSemaphoreCreateBinary();
+        if (!changed_) {
+            vSemaphoreDelete(stopped_);
+            stopped_ = nullptr;
+            return ESP_ERR_NO_MEM;
+        }
+        // The worker is the sole owner of controls_ from this point on.
+        if (xTaskCreate(run, "pocket_input", 4096, this, uxTaskPriorityGet(nullptr) + 1,
+                        nullptr) != pdPASS) {
+            vSemaphoreDelete(changed_);
+            vSemaphoreDelete(stopped_);
+            stopped_ = nullptr;
+            return ESP_ERR_NO_MEM;
+        }
+        return ESP_OK;
+    }
+
+    ~ControlsSampler() {
+        if (stopped_) {
+            stop_requested_.store(true);
+            // Let the worker complete any I2C transaction and disable audio
+            // before destroying the mailbox or the controls.
+            xSemaphoreTake(stopped_, portMAX_DELAY);
+            vSemaphoreDelete(changed_);
+            vSemaphoreDelete(stopped_);
+        }
+    }
+
+    // A binary signal latches input arriving during SPI or before the wait.
+    // The mailbox, not the signal, owns the ordered presses and repeats.
+    void wait(int64_t ms) {
+        TickType_t delay = portMAX_DELAY;
+        if (ms >= 0) {
+            const auto ticks = (ms * configTICK_RATE_HZ + 999) / 1000;
+            // Even a very short realtime/again interval can expire during
+            // simulation with no DMA wait. Give the idle task a turn in that
+            // case. An already latched input still returns immediately.
+            delay = static_cast<TickType_t>(std::clamp<int64_t>(ticks, 1, portMAX_DELAY - 1));
+        }
+        (void)xSemaphoreTake(changed_, delay);
+    }
+
+    ControlsMailbox::Batch drain() { return mailbox_.drain(); }
+
+private:
+    static void run(void* context) {
+        auto& self = *static_cast<ControlsSampler*>(context);
+        constexpr TickType_t period = pdMS_TO_TICKS(5);
+        static_assert(period > 0, "Pocket input requires at least a 200 Hz FreeRTOS tick");
+        TickType_t wake = xTaskGetTickCount();
+        // init() already took the first sample. Space the next one normally.
+        while (!self.stop_requested_.load()) {
+            if (xTaskDelayUntil(&wake, period) == pdFALSE) {
+                // A slow read may span several periods. Never count a burst
+                // of catch-up reads as several debounce samples.
+                wake = xTaskGetTickCount();
+                continue;
+            }
+            if (self.stop_requested_.load()) break;
+            self.controls_.poll();
+            if (self.mailbox_.publish(self.controls_.drain_update())) {
+                xSemaphoreGive(self.changed_);
+            }
+        }
+        ESP_ERROR_CHECK(gpio_set_level(kAmpEnableN, 1));
+        xSemaphoreGive(self.stopped_);
+        vTaskDelete(nullptr);
+    }
+
+    ControlsInput controls_;
+    ControlsMailbox mailbox_;
+    std::atomic<bool> stop_requested_{false};
+    SemaphoreHandle_t changed_ = nullptr;
+    SemaphoreHandle_t stopped_ = nullptr;
+};
+
 int64_t now_ms() {
     return esp_timer_get_time() / 1000;
-}
-
-int parse_interval_ms(const char* metadata_value, int default_ms) {
-    if (metadata_value == nullptr || metadata_value[0] == '\0') {
-        return default_ms;
-    }
-    const double seconds = std::atof(metadata_value);
-    if (seconds <= 0.0) {
-        return default_ms;
-    }
-    return std::max(1, static_cast<int>(seconds * 1000.0));
 }
 
 uint16_t game_background_rgb565(const ps_game* game) {
@@ -185,60 +268,20 @@ void draw_error_screen(uint16_t* framebuffer, const char* message) {
         1);
 }
 
-bool handle_input(
-    const ps_probe::TouchGestureEvent& event,
-    GamePtr& game,
-    StatePtr& state,
-    bool& menu_open) {
-    if (event.action == ps_probe::PlayerAction::OpenMenu) {
-        menu_open = !menu_open;
-        return true;
-    }
-    if (event.action == ps_probe::PlayerAction::CloseMenu) {
-        menu_open = false;
-        return true;
-    }
-    if (event.action == ps_probe::PlayerAction::Undo) {
-        return ps_full_state_undo(state.get());
-    }
-    if (event.action == ps_probe::PlayerAction::Restart) {
-        return ps_full_state_restart(state.get());
-    }
-
-    ps_full_state_status_info status{};
-    ps_full_state_status(state.get(), &status);
-    if (status.mode == PS_FULL_STATE_MODE_MESSAGE) {
-        if (event.action == ps_probe::PlayerAction::Action) {
-            (void)ps_full_state_turn(state.get(), PS_INPUT_ACTION);
-        }
-        return true;
-    }
-
-    if (event.action == ps_probe::PlayerAction::MoveUp ||
-        event.action == ps_probe::PlayerAction::MoveDown ||
-        event.action == ps_probe::PlayerAction::MoveLeft ||
-        event.action == ps_probe::PlayerAction::MoveRight ||
-        event.action == ps_probe::PlayerAction::Action) {
-        if (event.action == ps_probe::PlayerAction::Action && ps_game_has_metadata(game.get(), "noaction")) {
-            return true;
-        }
-        (void)ps_full_state_turn(state.get(), ps_probe::player_action_to_ps_input(event.action));
-        return true;
-    }
-    return false;
-}
-
 void render_frame(
     uint16_t* framebuffer,
     const GamePtr& game,
     const StatePtr& state,
-    bool menu_open) {
+    PocketGameplay& gameplay,
+    bool muted) {
     const uint16_t game_bg = game_background_rgb565(game.get());
     const uint16_t game_fg = game_bg == 0x0000 ? kUiText : static_cast<uint16_t>(~game_bg);
 
     ps_full_state_status_info status{};
     ps_full_state_status(state.get(), &status);
-    if (status.mode == PS_FULL_STATE_MODE_MESSAGE) {
+    if (status.mode == PS_FULL_STATE_MODE_TITLE) {
+        gameplay.draw_completion(framebuffer);
+    } else if (status.mode == PS_FULL_STATE_MODE_MESSAGE) {
         draw_message_screen(framebuffer, game.get(), state.get());
     } else {
         const ps_probe::RenderResult rendered = ps_probe::render_level_to_native_framebuffer(
@@ -253,11 +296,13 @@ void render_frame(
         }
     }
 
-    if (menu_open) {
+    if (gameplay.menu_open()) {
         draw_menu_overlay(framebuffer, game_bg, game_fg);
+        if (muted) {
+            ps_probe::ui_draw_text(framebuffer, ps_probe::kNativeWidth, ps_probe::kNativeHeight,
+                                   6, 6, "MUTE", game_fg, 1);
+        }
     }
-
-    (void)ambient_led_apply_background(ps_game_background_color(game.get()));
 }
 
 } // namespace
@@ -270,50 +315,83 @@ void run_pocket_player() {
         return;
     }
 
-    ControlsInput controls;
-    if (controls.init() != ESP_OK) {
-        ESP_LOGE(kTag, "controls init failed");
-        return;
-    }
-
     if (!ps_probe::dot_font_init()) {
         ESP_LOGW(kTag, "dot font init failed; text screens may be blank");
     }
     (void)ambient_led_init();
 
-    auto* framebuffer = static_cast<uint16_t*>(
-        heap_caps_malloc(ps_probe::kNativeFramebufferBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
-    if (framebuffer == nullptr) {
-        framebuffer = static_cast<uint16_t*>(heap_caps_malloc(ps_probe::kNativeFramebufferBytes, MALLOC_CAP_8BIT));
+    using FrameBuffer = std::unique_ptr<uint16_t, decltype(&heap_caps_free)>;
+    FrameBuffer frame(static_cast<uint16_t*>(heap_caps_malloc(
+        ps_probe::kNativeFramebufferBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)), heap_caps_free);
+    if (!frame) {
+        frame.reset(static_cast<uint16_t*>(heap_caps_malloc(ps_probe::kNativeFramebufferBytes, MALLOC_CAP_8BIT)));
     }
-    if (framebuffer == nullptr) {
+    if (!frame) {
         ESP_LOGE(kTag, "framebuffer alloc failed");
         return;
     }
+    FrameBuffer shadow(static_cast<uint16_t*>(heap_caps_malloc(
+        ps_probe::kNativeFramebufferBytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)), heap_caps_free);
+    PocketFrame panel(shadow.get());
+    const auto present = [&] {
+        return panel.present(frame.get(), [](const uint16_t* pixels, int y, int rows) {
+            const esp_err_t draw = board::draw_rgb565(pixels, 0, y, ps_probe::kNativeWidth, rows);
+            if (draw != ESP_OK) ESP_LOGE(kTag, "display transfer failed: %s", esp_err_to_name(draw));
+            return draw == ESP_OK;
+        });
+    };
 
     GamePtr game;
     StatePtr state;
     std::string error_message;
     if (!load_embedded_game(game, state, error_message)) {
-        draw_error_screen(framebuffer, error_message.c_str());
-        (void)board::draw_rgb565(framebuffer, 0, 0, ps_probe::kNativeWidth, ps_probe::kNativeHeight);
-        heap_caps_free(framebuffer);
+        draw_error_screen(frame.get(), error_message.c_str());
+        (void)present();
         return;
     }
 
-    controls.set_repeat_interval_ms(
-        parse_interval_ms(ps_game_metadata_value(game.get(), "key_repeat_interval"), 150));
+    ControlsSampler sampler;
+    const esp_err_t start = sampler.start(
+        interval_ms(game.get(), "key_repeat_interval", 150, 150));
+    if (start != ESP_OK) {
+        ESP_LOGE(kTag, "controls unavailable: %s", esp_err_to_name(start));
+        draw_error_screen(frame.get(), "controls unavailable");
+        (void)present();
+        return;
+    }
 
-    bool menu_open = false;
+    // Background is per game. The LED holds its last colour without refresh.
+    (void)ambient_led_apply_background(ps_game_background_color(game.get()));
+    PocketGameplay gameplay(game.get(), state.get(), now_ms());
+    uint32_t errors = 0;
+    uint32_t dropped = 0;
+    TickType_t last_report = xTaskGetTickCount() - pdMS_TO_TICKS(1000);
     while (true) {
-        controls.poll();
-        for (const ps_probe::TouchGestureEvent& event : controls.drain_events()) {
-            (void)handle_input(event, game, state, menu_open);
+        const auto batch = sampler.drain();
+        errors += batch.read_errors;
+        dropped += batch.dropped;
+        const TickType_t now = xTaskGetTickCount();
+        if ((errors || dropped) && now - last_report >= pdMS_TO_TICKS(1000)) {
+            ESP_LOGW(kTag, "control read errors=%u dropped events=%u",
+                     static_cast<unsigned>(errors), static_cast<unsigned>(dropped));
+            errors = dropped = 0;
+            last_report = now;
+        }
+        for (std::size_t i = 0; i < batch.count; ++i) {
+            if (!gameplay.handle_input(batch.events[i].action, batch.is_repeat, now_ms())) {
+                ESP_LOGE(kTag, "game replay failed");
+                draw_error_screen(frame.get(), "game replay failed");
+                (void)present();
+                return;
+            }
         }
 
-        render_frame(framebuffer, game, state, menu_open);
-        (void)board::draw_rgb565(framebuffer, 0, 0, ps_probe::kNativeWidth, ps_probe::kNativeHeight);
-        vTaskDelay(pdMS_TO_TICKS(16));
+        gameplay.tick_if_due(now_ms());
+        if (gameplay.take_redraw(batch.muted)) {
+            render_frame(frame.get(), game, state, gameplay, batch.muted);
+            if (!present()) return;
+        }
+        sampler.wait(gameplay.wait_ms(now_ms()));
     }
 }
 

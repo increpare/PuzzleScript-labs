@@ -1,4 +1,6 @@
 #include "sdkconfig.h"
+#include "board_pins.hpp"
+#include "esp_err.h"
 
 #if CONFIG_POCKET_CARD_MCP23017_BENCH
 #include "mcp23017_bench.hpp"
@@ -10,6 +12,10 @@
 #endif
 
 extern "C" void app_main(void) {
+    // Preload the inactive level before enabling the output, in every app mode.
+    ESP_ERROR_CHECK(gpio_set_level(pocket_card::kAmpEnableN, 1));
+    ESP_ERROR_CHECK(gpio_set_direction(pocket_card::kAmpEnableN, GPIO_MODE_OUTPUT));
+    ESP_ERROR_CHECK(gpio_set_direction(pocket_card::kControlsInterrupt, GPIO_MODE_INPUT));
 #if CONFIG_POCKET_CARD_MCP23017_BENCH
     pocket_card::run_mcp23017_bench();
 #elif CONFIG_POCKET_CARD_PLAYER_APP

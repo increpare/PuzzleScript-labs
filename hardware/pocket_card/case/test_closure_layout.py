@@ -328,7 +328,7 @@ class ClosureLayoutContractTests(unittest.TestCase):
         self.assertEqual((h2.x_mm, h2.y_mm), (64.5, 84.0))
         self.assertTrue(h2.locked)
 
-        reset = self.board.footprints["SW_RESET1"]
+        reset = self.board.footprints["SW7"]
         self.assertEqual((reset.x_mm, reset.y_mm), (54.5, 80.0))
         self.assertTrue(reset.locked)
 
@@ -337,7 +337,7 @@ class ClosureLayoutContractTests(unittest.TestCase):
 
         for ref, expected in (
             ("H2", (64.5, 84.0)),
-            ("SW_RESET1", (54.5, 80.0)),
+            ("SW7", (54.5, 80.0)),
         ):
             feature = self.contract_features[ref]
             self.assertEqual((feature["xMm"], feature["yMm"]), expected)
@@ -347,7 +347,7 @@ class ClosureLayoutContractTests(unittest.TestCase):
         self.assertEqual((h1_contract["xMm"], h2_contract["xMm"]), (64.5, 64.5))
 
     def test_reset_electrical_net_assignments(self):
-        reset = self.board.footprints["SW_RESET1"]
+        reset = self.board.footprints["SW7"]
         self.assertEqual(
             tuple(pad.net for pad in reset.pads["1"]),
             ("SIG_RESET", "SIG_RESET"),
@@ -364,7 +364,7 @@ class ClosureLayoutContractTests(unittest.TestCase):
         )
 
     def test_mute_courtyard_is_truthful_and_clear_of_h2(self):
-        mute_span = _footprint_span(self.board_source, "SW_MUTE1")
+        mute_span = _footprint_span(self.board_source, "SW10")
         polygon = _closed_polygon(
             _layer_segments(self.board_source, mute_span, "F.CrtYd")
         )

@@ -1,19 +1,13 @@
-"""Headroom between the display module's rear face and the back tray.
+"""Headroom between the seated display PCB and the revised study tray.
 
-Everything the module carries on its back — connectors, the TF slot, the
-shielding can — has to live in the gap between the module PCB's rear plane and
-whatever the tray puts underneath. That gap is not one number: the back roll
-lifts the tray's inner surface near the perimeter, which is exactly where the
-module's wire-to-board connectors sit.
+The map samples vertical gaps at socket centres. Use the module fit and
+harness checks for housing edges, plug envelopes and wire bends.
 
 Run:  .venv/bin/python tools/plot_module_headroom.py
 """
 import os
 import sys
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -26,22 +20,18 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 
 REAR = -(P.MODULE_Z + P.MOD_FRONT_STACK)      # -7.50, module PCB rear plane
 
-# Rear connectors, read off the §5.1 outline drawing's back view. That view is
-# MIRRORED against the front (the MIC sits top-right on the front and top-left
-# on the back), so its left-hand edge is the module's y-max side here.
-#   along the 86 axis:  x = 88 - v, v measured from the drawing's top edge
-#   dimension chains :  left 18.25 / 17.85 / 13.55, right 35.03 / 15.97 / 11.82
-#
-# Only BAT is a vertical part. The rest are side-entry: they stand 3.5 off the
-# board (MEASURED on the module) and their wires leave horizontally, so they
-# never wanted the mated height a vertical connector does.
+# Centres of the housing bounds in the placed es3c28p_3d mesh. Layout Y
+# increases from the top of the case towards the slides. Side-entry
+# housings extend 3.40 mm behind the board. JP3 is vertical and needs
+# additional height for its mate and the first part of the speaker leads.
+SIDE_HEIGHT = 3.40
+SPEAKER_HEIGHT = P.DISPLAY_PLUG_MATED_H + P.DISPLAY_PLUG_CABLE
 CONNECTORS = [
-    #  name        x       y     stack height, mm
-    ("BAT",      25.18,   5.1,   5.70),   # PicoBlade 53398-0271 + 51021 housing
-    ("UART",     37.00,   5.1,   3.50),   # side-entry
-    ("SPEAKER",  38.35,  49.9,   3.50),
-    ("I2C",      51.90,  49.9,   3.50),
-    ("IO hdr",   69.75,  49.9,   3.50),
+    ("JP1 power", 25.19738, 7.67012, SIDE_HEIGHT),
+    ("P2 UART", 36.99025, 5.11763, SIDE_HEIGHT),
+    ("JP3 speaker", P.DISPLAY_PLUG_X, P.DISPLAY_PLUG_Y, SPEAKER_HEIGHT),
+    ("P4 I²C", 51.91782, 49.90113, SIDE_HEIGHT),
+    ("P3 interrupt", 69.76785, 49.90113, SIDE_HEIGHT),
 ]
 
 
@@ -50,13 +40,16 @@ def headroom(nx=180, ny=110):
     from OCP.gp import gp_Dir, gp_Lin, gp_Pnt
     from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
 
-    back = shell_back.to_model_space(shell_back.build_back())
+    back = shell_back.to_model_space(shell_back.build_back(revised_interior=True))
     isec = IntCurvesFace_ShapeIntersector()
     isec.Load(back.val().wrapped, 1e-6)
 
-    xs = np.linspace(P.MOD_X, P.MOD_X + P.MOD_W, nx)
-    ys = np.linspace(P.MOD_Y, P.MOD_Y + P.MOD_H, ny)
-    room = np.full((ny, nx), np.nan)
+    # Include the exact centres rather than the next grid point on a slope.
+    xs = np.unique(np.r_[np.linspace(P.MOD_X, P.MOD_X + P.MOD_W, nx),
+                         [c[1] for c in CONNECTORS]])
+    ys = np.unique(np.r_[np.linspace(P.MOD_Y, P.MOD_Y + P.MOD_H, ny),
+                         [c[2] for c in CONNECTORS]])
+    room = np.full((len(ys), len(xs)), np.nan)
     for j, y in enumerate(ys):
         for i, x in enumerate(xs):
             isec.Perform(gp_Lin(gp_Pnt(float(x), float(y), REAR),
@@ -68,16 +61,20 @@ def headroom(nx=180, ny=110):
 
 
 def main():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     xs, ys, room = headroom()
-    need = 5.70
 
     fig, ax = plt.subplots(figsize=(11.5, 7.4))
-    im = ax.imshow(room, origin="upper", cmap="RdYlGn", vmin=0.0, vmax=6.0,
-                   extent=(xs[0], xs[-1], ys[-1], ys[0]),
-                   interpolation="bilinear")
-    cs = ax.contour(xs, ys, room, levels=[4.70, need], colors=["#7c2d12", "#000"],
+    im = ax.pcolormesh(xs, ys, room, cmap="RdYlGn", vmin=0.0, vmax=7.0,
+                       shading="gouraud")
+    cs = ax.contour(xs, ys, room, levels=[SIDE_HEIGHT, SPEAKER_HEIGHT],
+                    colors=["#7c2d12", "#000"],
                     linewidths=[1.0, 1.6])
-    ax.clabel(cs, fmt={4.70: "4.70 bare header", need: "5.70 mated"}, fontsize=7)
+    ax.clabel(cs, fmt={SIDE_HEIGHT: f"{SIDE_HEIGHT:.2f} side socket",
+                       SPEAKER_HEIGHT: f"{SPEAKER_HEIGHT:.2f} JP3 with leads"}, fontsize=7)
     fig.colorbar(im, ax=ax, shrink=0.8, label="headroom below the module PCB (mm)")
 
     for name, x, y, h in CONNECTORS:
@@ -101,16 +98,16 @@ def main():
     ax.set_aspect("equal")
     ax.set_xlabel("x (mm)", fontsize=9)
     ax.set_ylabel("y (mm)", fontsize=9)
-    ax.set_title("headroom behind the display module\n"
-                 f"module PCB rear at z = {REAR:.2f}, tray floor inner at "
-                 f"z = {shell_back.FLOOR_Z:.2f}", fontsize=11)
+    ax.set_title("Display module headroom in the revised tray\n"
+                 f"Vertical gaps at socket centres, PCB rear at Z = {REAR:.2f} mm",
+                 fontsize=11)
     fig.tight_layout()
     fig.savefig(OUT, dpi=160)
     print(f"wrote {OUT}")
 
     finite = room[np.isfinite(room)]
     print(f"headroom over the module footprint: {finite.min():.2f} .. "
-          f"{finite.max():.2f} mm  (flat-floor value "
+          f"{finite.max():.2f} mm  (plateau value "
           f"{REAR - shell_back.FLOOR_Z:.2f})")
     for name, x, y, h in CONNECTORS:
         i = int(np.clip(np.searchsorted(xs, x), 0, len(xs) - 1))

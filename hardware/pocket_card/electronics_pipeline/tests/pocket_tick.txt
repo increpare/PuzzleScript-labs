@@ -1,0 +1,30 @@
+title Pocket Tick Test
+realtime_interval 0.1
+again_interval 0.04
+
+objects
+
+Background
+black
+
+Player
+white
+
+legend
+. = Background
+P = Player
+
+sounds
+
+collisionlayers
+Background
+Player
+
+rules
+right [ Player | no Player ] -> [ > Player | ] again
+
+winconditions
+
+levels
+
+P....

@@ -15,10 +15,9 @@ which met in a space curve that read as a crease, and left the north edge
 square at the full BODY_T. Along a straight run the two constructions are the
 same surface, so the side ergonomics are unchanged.
 
-Inner surfaces are a true parallel offset: same construction with every radius
-and the thickness reduced by ``inset``, which keeps every centre of curvature
-in place. Do NOT build a cavity as a rectangular boolean — the void has to
-follow the same profile or it punches out through the roll.
+The cavity follows the rolled envelope. The revised shoulder keeps the arc
+centres fixed for a true normal offset. Tooling for the historical texture
+and original order parts retains its original profile.
 
 See docs/superpowers/specs/2026-08-02-pocket-card-side-arc-ergonomics-design.md
 """
@@ -48,8 +47,10 @@ def _s_curve_depth(x: float, run: float, height: float, *, rising: bool) -> floa
 
 
 def rear_deck_extra_at(y: float) -> float:
-    if y <= P.DECK_RISE_Y0 or y >= P.BODY_H:
+    if y <= P.DECK_RISE_Y0 or y > P.BODY_H:
         return 0.0
+    if y == P.BODY_H:
+        return P.DECK_TAIL_EXTRA
     if y < P.DECK_PLATEAU_Y0:
         return _s_curve_depth(
             y - P.DECK_RISE_Y0,
@@ -59,10 +60,10 @@ def rear_deck_extra_at(y: float) -> float:
         )
     if y <= P.DECK_PLATEAU_Y1:
         return P.DECK_H
-    return _s_curve_depth(
+    return P.DECK_TAIL_EXTRA + _s_curve_depth(
         y - P.DECK_PLATEAU_Y1,
         P.DECK_TAPER_RUN,
-        P.DECK_H,
+        P.DECK_H - P.DECK_TAIL_EXTRA,
         rising=False,
     )
 
@@ -158,7 +159,7 @@ def _roll_back(solid: cq.Shape, inset: float) -> cq.Shape:
     return cq.Shape.cast(mk.Shape())
 
 
-def _deck_region(inset: float) -> cq.Workplane:
+def _deck_region(inset: float, *, normal_rise=False) -> cq.Workplane:
     """Deck rise, plateau, and lower return as one cutter swept in x.
 
     Each transition is a pair of tangent arcs, so the maximum-depth deck meets
@@ -167,12 +168,19 @@ def _deck_region(inset: float) -> cq.Workplane:
     rolled, which is why the profile goes into the plan solid first.
     """
     zn = -(P.BODY_T - inset)
+    tail_z = zn - P.DECK_TAIL_EXTRA
     zd = -(P.BODY_T + P.DECK_H - inset)
-    rise_y0 = P.DECK_RISE_Y0 - inset
-    plateau_y0 = P.DECK_PLATEAU_Y0 - inset
+    shift = 0.0 if normal_rise else inset
+    rise_y0 = P.DECK_RISE_Y0 - shift
+    plateau_y0 = P.DECK_PLATEAU_Y0 - shift
     plateau_y1 = P.DECK_PLATEAU_Y1 - inset
     bottom_y = P.BODY_H - inset
-    rise_r = P.DECK_RISE_R
+    # The arcs bend in opposite directions. Holding their centres fixed
+    # increases the first radius and decreases the second by the same amount.
+    # Their run and combined height therefore stay exactly the same.
+    offset = inset if normal_rise else 0.0
+    first_r = P.DECK_RISE_R + offset
+    second_r = P.DECK_RISE_R - offset
     rise_phi = math.radians(P.DECK_RISE_PHI)
     taper_r = P.DECK_TAPER_R
     taper_phi = math.radians(P.DECK_TAPER_PHI)
@@ -180,13 +188,13 @@ def _deck_region(inset: float) -> cq.Workplane:
     return (cq.Workplane("YZ")
             .moveTo(-pad, zn).lineTo(rise_y0, zn)
             .threePointArc(
-                (rise_y0 + rise_r * math.sin(rise_phi / 2),
-                 zn - rise_r * (1 - math.cos(rise_phi / 2))),
-                (rise_y0 + rise_r * math.sin(rise_phi),
-                 zn - rise_r * (1 - math.cos(rise_phi))))
+                (rise_y0 + first_r * math.sin(rise_phi / 2),
+                 zn - first_r * (1 - math.cos(rise_phi / 2))),
+                (rise_y0 + first_r * math.sin(rise_phi),
+                 zn - first_r * (1 - math.cos(rise_phi))))
             .threePointArc(
-                (plateau_y0 - rise_r * math.sin(rise_phi / 2),
-                 zd + rise_r * (1 - math.cos(rise_phi / 2))),
+                (plateau_y0 - second_r * math.sin(rise_phi / 2),
+                 zd + second_r * (1 - math.cos(rise_phi / 2))),
                 (plateau_y0, zd))
             .lineTo(plateau_y1, zd)
             .threePointArc(
@@ -196,24 +204,24 @@ def _deck_region(inset: float) -> cq.Workplane:
                  zd + taper_r * (1 - math.cos(taper_phi))))
             .threePointArc(
                 (bottom_y - taper_r * math.sin(taper_phi / 2),
-                 zn - taper_r * (1 - math.cos(taper_phi / 2))),
-                (bottom_y, zn))
+                 tail_z - taper_r * (1 - math.cos(taper_phi / 2))),
+                (bottom_y, tail_z))
             .lineTo(bottom_y, pad).lineTo(-pad, pad).close()
             .extrude(P.BODY_W + 2 * pad).translate((-pad, 0, 0)))
 
 
-def _profiled_plan(inset: float) -> cq.Shape:
+def _profiled_plan(inset: float, *, normal_rise=False) -> cq.Shape:
     """Plan solid deepened by the deck's rise, plateau, and lower return."""
     base = _plan_solid(inset, 0.0)
     if P.DECK_H <= 1e-6:
         return base
     deep = (cq.Workplane(_plan_solid(inset, P.DECK_H))
-            .intersect(_deck_region(inset)))
+            .intersect(_deck_region(inset, normal_rise=normal_rise)))
     return cq.Workplane(base).union(deep).val()
 
 
 @functools.lru_cache(maxsize=16)
-def _envelope(inset: float = 0.0) -> cq.Shape:
+def _envelope(inset: float = 0.0, *, normal_rise=False) -> cq.Shape:
     """Rolled envelope, offset inward by ``inset`` (0.0 = the outer skin).
 
     Cached: the back shell alone asks for this a dozen times per build.
@@ -227,12 +235,11 @@ def _envelope(inset: float = 0.0) -> cq.Shape:
     The order matters because a height field can describe the back but not the
     roll, where the surface turns under and becomes the wall.
 
-    Note the inner surfaces are an exact parallel offset on the flats but
-    slightly over-offset through the blend — the whole profile is shifted
-    (-inset, +inset) rather than along its own normal, which leaves up to 1.95
-    of wall there instead of 1.50. Thicker, in a band where nothing lives.
+    The historical diagonal translation thickens the lower return but
+    thins the rise. The study changes only the rise of the interior cavity.
+    The unmodified outer envelope also drives the recessed rear artwork.
     """
-    solid = _roll_back(_profiled_plan(inset), inset)
+    solid = _roll_back(_profiled_plan(inset, normal_rise=normal_rise), inset)
 
     if inset <= 1e-9:
         # Front perimeter only — the back has no sharp edge left to chamfer.
@@ -266,17 +273,13 @@ def shaped_brick(corner_r: float = 4.5, *, blend_seams: bool = True):
 
 
 def shaped_cavity_xy(wall: float, z0: float, z1: float,
-                     corner_r: float = 4.5) -> cq.Workplane:
-    """Inner void: the envelope inset by ``wall``, clipped to ``[z0, z1]``.
-
-    The inset is a parallel offset of the whole shape, so wall thickness is
-    ``wall`` everywhere including through the roll — not just on the flats.
-    """
+                     corner_r: float = 4.5, *, normal_rise=False) -> cq.Workplane:
+    """Inner void following the rolled envelope, clipped to [z0, z1]."""
     if z1 < z0:
         z0, z1 = z1, z0
     if (z1 - z0) < 0.5:
         raise ValueError("cavity z-span too thin")
-    body = cq.Workplane(_envelope(float(wall)))
+    body = cq.Workplane(_envelope(float(wall), normal_rise=normal_rise))
     pad = 0.05
     slab = (cq.Workplane("XY")
             .box(P.BODY_W + 4, P.BODY_H + 4, (z1 - z0) + 2 * pad,

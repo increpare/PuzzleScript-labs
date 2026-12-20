@@ -21,4 +21,23 @@ config POCKET_CARD_PLAYER_APP
 
 endchoice
 
+config POCKET_CARD_IDLE_DFS
+    bool "Scale CPU frequency while the player is idle"
+    depends on POCKET_CARD_PLAYER_APP && SOC_PM_SUPPORTED && !FREERTOS_SMP
+    default y
+    select PM_ENABLE
+    select PM_DFS_INIT_AUTO
+    help
+        Use ESP-IDF dynamic frequency scaling between the crystal clock
+        and the configured maximum. Keep automatic light sleep off.
+
+config POCKET_CARD_BACKLIGHT_PERCENT
+    int "Screen backlight duty (%)"
+    range 1 100
+    default 80 if POCKET_CARD_PLAYER_APP
+    default 100
+    help
+        Set a steady brightness for the entire game, including time spent
+        thinking. 100 uses the original full-on GPIO path without PWM.
+
 endmenu

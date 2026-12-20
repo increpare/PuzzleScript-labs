@@ -184,89 +184,78 @@ _APPROVED_FEATURE_POLICY = {
         0.1,
         "Rear enclosure machine-screw and captive-nut axis.",
     ),
-    "SW_UP1": (
+    "SW1": (
         0.05,
         0.1,
         "Up button must remain concentric with its enclosure guide.",
     ),
-    "SW_DOWN1": (
+    "SW2": (
         0.05,
         0.1,
         "Down button must remain concentric with its enclosure guide.",
     ),
-    "SW_LEFT1": (
+    "SW3": (
         0.05,
         0.1,
         "Left button must remain concentric with its enclosure guide.",
     ),
-    "SW_RIGHT1": (
+    "SW4": (
         0.05,
         0.1,
         "Right button must remain concentric with its enclosure guide.",
     ),
-    "SW_UNDO1": (
+    "SW6": (
         0.05,
         0.1,
         "Undo button must remain concentric with its enclosure guide.",
     ),
-    "SW_ACTION1": (
+    "SW5": (
         0.05,
         0.1,
         "Action button must remain concentric with its enclosure guide.",
     ),
-    "SW_RESET1": (
+    "SW7": (
         0.05,
         0.1,
         "Reset button must remain concentric with its relocated enclosure guide.",
     ),
-    "SW_MENU1": (
+    "SW8": (
         0.05,
         0.1,
         "Menu button must remain aligned with its pill-shaped enclosure guide.",
     ),
-    "SW_PWR1": (
+    "SW9": (
         0.05,
         0.1,
         "Power switch actuator must remain aligned with the enclosure slide tip.",
     ),
-    "SW_MUTE1": (
+    "SW10": (
         0.05,
         0.1,
         "Mute switch actuator must remain aligned with the enclosure slide tip.",
     ),
-    "J_I2C1": (
+    "J1": (
         0.05,
         0.1,
         "I2C connector must remain in the rear wiring pocket.",
     ),
-    "J_EXP1": (
+    "J2": (
         0.05,
         0.1,
         "Expansion connector must remain in the rear wiring pocket and clear the PCB notch.",
     ),
-    "J_BAT_IN1": (
+    "J3": (
         0.05,
         0.1,
         "Battery input connector must remain beside the cell pocket.",
     ),
-    "J_BAT_OUT1": (
+    "J4": (
         0.05,
         0.1,
         "Module battery output connector must remain in the north rear wiring band.",
     ),
 }
-_APPROVED_ALLOWED_OVERLAPS = {
-    "J_BAT_IN1": (
-        "Reviewed baseline: the connector courtyard enters the cell fence envelope by 0.08 mm while the established mechanical stack remains acceptable.",
-        (59.52, 72.8, 66.48, 79.2),
-        (59.52, 72.8, 59.6, 79.2),
-    ),
-    "J_I2C1": (
-        "Reviewed baseline: the connector courtyard enters the cell fence envelope by 1.33 mm; any increase requires renewed mechanical review.",
-        (58.27, 59.8, 67.73, 66.2),
-        (58.27, 59.8, 59.6, 66.2),
-    ),
-}
+_APPROVED_ALLOWED_OVERLAPS = {}
 
 
 def _object_without_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -667,6 +656,30 @@ def check_mechanics(
             findings.add(
                 f"{feature.ref} wrong side: expected {feature.side}, found {footprint.layer}"
             )
+        if feature.ref in {"J1", "J2", "J3", "J4"}:
+            # Pad offsets are local to the already flipped footprint. Relabelling layers
+            # alone preserves net parity but reflects every solder land.
+            count = 4 if feature.ref in {"J1", "J2"} else 2
+            span = (count - 1) * 1.25
+            expected = {
+                (str(i + 1), (i * 1.25 - span / 2, 1.85), (0.6, 1.7))
+                for i in range(count)
+            }
+            for sign in (-1, 1):
+                expected.add(("MP", (sign * (span / 2 + 1.85), -1.35), (1.0, 2.7)))
+            pads = [pad for group in footprint.pads.values() for pad in group]
+            # KiCad rounds rotated coordinates to its 1 nm grid. J3 at
+            # 151 degrees can return 1.849999 mm for a 1.85 mm offset.
+            # Match every unique land, keeping numbers and sizes exact.
+            def matches(number, location, size):
+                return any(
+                    pad.number == number and pad.size_mm == size
+                    and pad.local_mm is not None
+                    and math.dist(pad.local_mm, location) <= 1.000001e-6
+                    for pad in pads
+                )
+            if len(pads) != len(expected) or not all(matches(*land) for land in expected):
+                findings.add(f"{feature.ref} GH rear pad geometry or numbering changed")
         if feature.locked_required and not footprint.locked:
             findings.add(f"{feature.ref} is not locked")
 
@@ -728,20 +741,20 @@ def check_contract_against_case_params(
     expected = {
         "H1": (*case_params.PCB_MOUNTS[0], 0.0, "F.Cu"),
         "H2": (*case_params.PCB_MOUNTS[1], 0.0, "F.Cu"),
-        "SW_UP1": (case_params.DIR_CX, case_params.DIR_CY - case_params.DIR_RADIUS, 0.0, "F.Cu"),
-        "SW_DOWN1": (case_params.DIR_CX, case_params.DIR_CY + case_params.DIR_RADIUS, 0.0, "F.Cu"),
-        "SW_LEFT1": (case_params.DIR_CX - case_params.DIR_RADIUS, case_params.DIR_CY, 0.0, "F.Cu"),
-        "SW_RIGHT1": (case_params.DIR_CX + case_params.DIR_RADIUS, case_params.DIR_CY, 0.0, "F.Cu"),
-        "SW_UNDO1": (case_params.UNDO_X, case_params.UNDO_Y, 0.0, "F.Cu"),
-        "SW_ACTION1": (case_params.ACT_X, case_params.ACT_Y, 0.0, "F.Cu"),
-        "SW_RESET1": (case_params.RESET_X, case_params.RESET_Y, 0.0, "F.Cu"),
-        "SW_MENU1": (case_params.MENU_X, case_params.MENU_Y, 0.0, "F.Cu"),
-        "SW_PWR1": (case_params.POWER_SW_X, case_params.POWER_SW_Y, 0.0, "F.Cu"),
-        "SW_MUTE1": (case_params.MUTE_SW_X, case_params.MUTE_SW_Y, 0.0, "F.Cu"),
-        "J_I2C1": (*case_params.CONN_I2C, case_params.CONN_ROT, case_params.CONN_SIDE),
-        "J_EXP1": (*case_params.CONN_EXP, case_params.CONN_ROT, case_params.CONN_SIDE),
-        "J_BAT_IN1": (*case_params.CONN_BAT_IN, case_params.CONN_ROT, case_params.CONN_SIDE),
-        "J_BAT_OUT1": (*case_params.CONN_BAT_OUT, case_params.CONN_ROT, case_params.CONN_SIDE),
+        "SW1": (case_params.DIR_CX, case_params.DIR_CY - case_params.DIR_RADIUS, 0.0, "F.Cu"),
+        "SW2": (case_params.DIR_CX, case_params.DIR_CY + case_params.DIR_RADIUS, 0.0, "F.Cu"),
+        "SW3": (case_params.DIR_CX - case_params.DIR_RADIUS, case_params.DIR_CY, 0.0, "F.Cu"),
+        "SW4": (case_params.DIR_CX + case_params.DIR_RADIUS, case_params.DIR_CY, 0.0, "F.Cu"),
+        "SW6": (case_params.UNDO_X, case_params.UNDO_Y, 0.0, "F.Cu"),
+        "SW5": (case_params.ACT_X, case_params.ACT_Y, 0.0, "F.Cu"),
+        "SW7": (case_params.RESET_X, case_params.RESET_Y, 0.0, "F.Cu"),
+        "SW8": (case_params.MENU_X, case_params.MENU_Y, 0.0, "F.Cu"),
+        "SW9": (case_params.POWER_SW_X, case_params.POWER_SW_Y, 0.0, "F.Cu"),
+        "SW10": (case_params.MUTE_SW_X, case_params.MUTE_SW_Y, 0.0, "F.Cu"),
+        "J1": (*case_params.CONN_I2C, case_params.CONN_ANGLES["J1"], case_params.CONN_SIDE),
+        "J2": (*case_params.CONN_EXP, case_params.CONN_ANGLES["J2"], case_params.CONN_SIDE),
+        "J3": (*case_params.CONN_BAT_IN, case_params.CONN_ANGLES["J3"], case_params.CONN_SIDE),
+        "J4": (*case_params.CONN_BAT_OUT, case_params.CONN_ANGLES["J4"], case_params.CONN_SIDE),
     }
     features_by_ref = contract.features_by_ref
     if contract.schema_version != 1:
@@ -829,7 +842,7 @@ def check_contract_against_case_params(
             missing = ", ".join(sorted(expected_overlap_refs - actual_overlap_refs)) or "none"
             extra = ", ".join(sorted(actual_overlap_refs - expected_overlap_refs)) or "none"
             findings.add(
-                "battery allowed overlap ref set must be exactly J_BAT_IN1 and J_I2C1: "
+                "battery allowed overlap ref set differs from approved policy: "
                 f"missing {missing}; extra {extra}"
             )
         for ref in sorted(expected_overlap_refs & actual_overlap_refs):

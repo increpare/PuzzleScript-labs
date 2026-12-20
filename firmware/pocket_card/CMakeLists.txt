@@ -1,3 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+if(POCKET_CARD_BENCH_ONLY)
+  # The bench may be built with a different supported IDF version.
+  idf_build_set_property(DEPENDENCIES_LOCK "${CMAKE_BINARY_DIR}/dependencies.lock")
+endif()
 project(puzzlescript_pocket_card_probe)
+if(POCKET_CARD_BENCH_ONLY AND NOT CONFIG_POCKET_CARD_MCP23017_BENCH)
+  message(FATAL_ERROR "This build directory is for the MCP23017 bench only")
+endif()

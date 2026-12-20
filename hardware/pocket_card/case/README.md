@@ -7,13 +7,24 @@ live in:
 - `docs/superpowers/specs/2026-07-31-pocket-card-skqg-rear-connectors-design.md`
   (amendment: SKQGABE010 tact stack, snap-over shoulder, module JSTs on PCB back)
 
-Where those two disagree, the SKQG/rear-connectors document wins.
+For the controller and internal support locations, [Rev D](../electronics/REV_D.md)
+supersedes both July documents. Fabrication and battery connection are on hold.
+
+**For a disconnected fit trial**, use the [Pocket case study](CASE_STUDY.md)
+front, revised rear and white Power and Mute tips together. Both versions use
+the Rev D controller, a continuous 1.4 mm support rib above the smaller
+50 × 30 × 5 mm inert pack and an opening in the right fence for its leads.
+Only the study includes the H1 relief for the P3 plug, display corner,
+UART and USB clearances, revised slide openings, 1.50 mm shoulder and
+local floor relief. The standard `out/order/` pack still has slide
+interference, a 0.885 mm shoulder and collisions with the display and
+expanded pack envelope. Keep it separate from the fit trial.
 
 ## Setup
 
 ```
 python3.12 -m venv .venv          # OCP wheels do not cover 3.14
-.venv/bin/pip install cadquery
+.venv/bin/pip install cadquery scipy
 ```
 
 ## Build
@@ -47,6 +58,10 @@ Or from this directory:
 ```
 
 Outputs land in `out/`.
+
+The standard build does not generate the harness study. Follow the
+[separate rebuild](CASE_STUDY.md#files-and-rebuild) for the matching
+tray, full display mesh, eight plug envelopes and eleven wire paths.
 
 ## Controller PCB electrical source
 
@@ -154,10 +169,11 @@ collections:
   referenced display images are packed into the completed `.blend`
 
 When regenerating an existing `pocket_card_complete.blend`, the finishing pass
-updates only the shell mesh data and preserves every authored collection and
-object. Extra QLE/lookdev collections, cameras, lights, materials, transforms,
-and render settings therefore remain alongside the four generated part
-collections listed above.
+updates the shell, controller and hardware meshes while retaining the authored
+scene. The current native `Battery` reference has a 50 × 30 × 5 mm control
+mesh. The clean fallback can still copy older artwork and the larger battery
+from the template. Use the study's `payload.step` for the dummy dimensions.
+All eight caps and both slide tips in the fit study are white.
 
 ## What to print first
 
@@ -235,25 +251,25 @@ shoulder** hard stop. Tack real **SKQGABE010** (or any SKQG-with-stem) parts to
 the backing to prove make-before-stop: the stem actuates before the flange hits
 the lip.
 
-Controller PCB thickness is **1.6 mm** (`PCB_T`) — JLCPCB standard. Order the
-board at 1.6 mm to match the shell.
+Controller PCB thickness is **1.6 mm** (`PCB_T`) — JLCPCB standard. The shell
+and contract both assume that thickness.
 
 Module interconnect GH headers live on the **board back** (B.Cu) in the
 right-rear wiring pocket.
 
-Power/mute slides are C&K **PCM12SMTR** (`SW_SPDT_PCM12`) with the official
+Power/mute slides are C&K **PCM12SMTR** (`PocketCard:SW_SPDT_PCM12_Pocket`) with the official
 KiCad packages3D STEP — low profile (~1.5 mm body), no project stand-in needed.
 ([PCM series datasheet](https://datasheet.octopart.com/PCM12SMTR-ITT-datasheet-7274995.pdf))
 
-### JLCPCB SMT package
+### Assembly files for engineering review
 
-```
-python3 export_smt.py
-```
+From the repository root, `make pocket_card_pcb_exports` validates the native
+project and refreshes the files together. Inspect `out/pcb/BOM_JLCPCB.csv`
+and `out/pcb/CPL.csv` against the Gerbers. The generic `BOM.csv` includes
+unfitted options. The fasteners have a separate `out/hardware_BOM.csv`.
 
-Writes `out/pcb/BOM.csv` + `out/pcb/CPL.csv`, and the case-assembly fastener
-list `out/hardware_BOM.csv`. Upload the SMT pair with
-`out/pcb/pocket_card_controller_gerbers.zip`.
+The Power slide now controls two MOSFETs. See [Rev B](../electronics/REV_B.md)
+for OFF behaviour with USB, 1–2 detents and the bench plan.
 
 Case closure uses pan-head M2 machine screws threaded into six mechanically
 captive DIN 934 M2 nuts in the front shell. Print and qualify the SLA 8001 nut
@@ -275,27 +291,26 @@ the screw to self-tap printed resin or pull a reluctant nut into its cavity. A
 tiny epoxy dot is optional only as anti-rattle retention, must not be
 structural, and must stay clear of the threads.
 
-Connector populate (land stays KiCad JST GH; parts are GH-compatible XUNPU
-wafers — genuine JST often OOS):
+### Rear connectors
 
-| Ref | MPN | LCSC |
-|---|---|---|
-| `J_I2C1`, `J_EXP1` | `WAFER-GH1.25-4PWB` | C3029379 |
-| `J_BAT_IN1`, `J_BAT_OUT1` | `WAFER-GH1.25-2PWB` | C3029377 |
+| Ref | Destination | JST part | LCSC |
+|---|---|---|---|
+| J1, J2 | P4, P3 respectively | SM04B-GHS-TB(LF)(SN) | C189895 |
+| J3, J4 | Protected cell, module JP1 respectively | SM02B-GHS-TB(LF)(SN) | C189893 |
 
-Constants: `params.CONN_4P_*` / `CONN_2P_*`. Spec:
-`docs/superpowers/specs/2026-07-31-pocket-card-skqg-rear-connectors-design.md`.
+Rev D uses the native KiCad rear-side footprints and legends. Avoid the
+legacy layer-swap and silk scripts. J1 and J4 exit towards the right edge,
+J2 faces the speaker cutout and J3 exits diagonally towards the pack.
+Label both four-way plugs and check the [pin map](../electronics/REV_D.md)
+against each physical lead. J2 uses pin 1 only. Its other positions
+remain empty. The two speaker leads go to JP3 on the display.
 
-Silk is punched clear of every pad/NPTH (+0.25 mm) so JLCPCB previews don't
-show ink on contacts. `params.DECORATIVE_SILK` defaults to `False` (POWER/MUTE +
-connector legends + front KiCad refs; no brick/rules/logo/d-pad glyphs; back
-connector refs stay hidden so generated titles/pin names win). Set it `True`
-to restore decorative art. After a silk tweak on the native routed board:
-
-```
-python3 -c "import silk; print(silk.refresh_board_silk('../electronics/pocket_card_controller.kicad_pcb'))"
-# then re-export gerbers (subtract-soldermask is on in pcbplotparams)
-```
+Run `python -m unittest test_controller_clearance` in the case environment
+after refreshing the exports. Then run the [full harness and module
+checks](CASE_STUDY.md#files-and-rebuild) against the revised rear.
+Check both the solid insertion sweep and the seated mesh distances.
+Pay particular attention to the P3 plug beside H1 and the four P4
+conductors turning back above the support rib.
 
 ### Overlay previews (no manual reposition)
 

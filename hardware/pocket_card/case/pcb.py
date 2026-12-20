@@ -121,7 +121,11 @@ def _mod_path(lib, name):
 
 
 def _flip_layers(text):
-    """Swap front/back layer tokens the way pcbnew Flip() does for SMD parts."""
+    """Legacy layer swap only. It omits pad reflection and cannot place rear parts.
+
+    The native controller uses KiCad's Flip operation for the GH footprints.
+    Never transfer rear geometry from this historical generator to that board.
+    """
     for a, b in _LAYER_PAIRS:
         text = text.replace('"%s"' % a, '"__TMP_%s__"' % a)
     for a, b in _LAYER_PAIRS:
@@ -502,10 +506,10 @@ def build_sexpr():
         SLIDE[0], SLIDE[1], P.MUTE_SW_X, P.MUTE_SW_Y, "SW_MUTE1"))
     placed.append(("SW_MUTE1", SLIDE[1], P.MUTE_SW_X, P.MUTE_SW_Y, "F.Cu"))
 
-    for ref, ways, x, y, _note in CONNECTORS:
+    for index, (ref, ways, x, y, _note) in enumerate(CONNECTORS, 1):
         lib, name = (JST4 if ways == 4 else JST2)
         parts.append(footprint_sexpr(
-            lib, name, x, y, ref, rot=P.CONN_ROT, back=True))
+            lib, name, x, y, ref, rot=P.CONN_ANGLES[f"J{index}"], back=True))
         placed.append((ref, name, x, y, "B.Cu"))
 
     for i, (x, y) in enumerate(PCB_MOUNTS):
@@ -584,9 +588,9 @@ def build_pcbnew():
     place(board, EXPANDER[0], EXPANDER[1], 45.0, 72.0, "U1")
     place(board, SLIDE[0], SLIDE[1], P.POWER_SW_X, P.POWER_SW_Y, "SW_PWR1")
     place(board, SLIDE[0], SLIDE[1], P.MUTE_SW_X, P.MUTE_SW_Y, "SW_MUTE1")
-    for ref, ways, x, y, _note in CONNECTORS:
+    for index, (ref, ways, x, y, _note) in enumerate(CONNECTORS, 1):
         lib, name = (JST4 if ways == 4 else JST2)
-        place(board, lib, name, x, y, ref, P.CONN_ROT, back=True)
+        place(board, lib, name, x, y, ref, P.CONN_ANGLES[f"J{index}"], back=True)
     for i, (x, y) in enumerate(PCB_MOUNTS):
         place(board, MHOLE[0], MHOLE[1], x, y, "H%d" % (i + 1))
     return board
