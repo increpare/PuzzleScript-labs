@@ -1,0 +1,84 @@
+title Pocket Card Again Compatibility
+author PuzzleScript Labs
+background_color black
+text_color white
+again_interval 0.05
+
+========
+OBJECTS
+========
+
+Background
+black
+.....
+.....
+.....
+.....
+.....
+
+Wall
+gray
+00000
+00000
+00000
+00000
+00000
+
+Player
+lightblue
+.000.
+00000
+00000
+00000
+.000.
+
+Active
+orange
+.....
+.....
+..0..
+.....
+.....
+
+Moved
+transparent
+
+========
+LEGEND
+========
+
+. = Background
+# = Wall
+P = Player
+
+================
+COLLISIONLAYERS
+================
+
+Background
+Player, Wall
+Active
+Moved
+
+======
+RULES
+======
+
+[ > Player ] -> [ Player Active ]
+right [ Active no Moved | no Wall ] -> [ | Active Moved ] again
+right [ Active no Moved | Wall ] -> [ Player | Wall ]
+late [ Moved ] -> [ ]
+
+==============
+WINCONDITIONS
+==============
+
+no Active
+
+========
+LEVELS
+========
+
+######
+#P...#
+######

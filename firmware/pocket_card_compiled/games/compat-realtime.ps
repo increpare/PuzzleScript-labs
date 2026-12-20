@@ -1,0 +1,84 @@
+title Pocket Card Realtime Compatibility
+author PuzzleScript Labs
+background_color black
+text_color white
+realtime_interval 0.10
+noaction
+
+========
+OBJECTS
+========
+
+Background
+black
+.....
+.....
+.....
+.....
+.....
+
+Target
+yellow
+.....
+.000.
+.0.0.
+.000.
+.....
+
+Wall
+gray
+00000
+00000
+00000
+00000
+00000
+
+Player
+lightblue
+.000.
+00000
+00000
+00000
+.000.
+
+Moved
+transparent
+
+========
+LEGEND
+========
+
+. = Background
+# = Wall
+P = Player
+T = Target
+
+================
+COLLISIONLAYERS
+================
+
+Background
+Target
+Player, Wall
+Moved
+
+======
+RULES
+======
+
+right [ Player no Moved | no Wall ] -> [ | Player Moved ]
+late [ Moved ] -> [ ]
+
+==============
+WINCONDITIONS
+==============
+
+all Player on Target
+
+========
+LEVELS
+========
+
+######
+#P.T.#
+######

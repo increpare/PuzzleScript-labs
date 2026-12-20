@@ -1,0 +1,90 @@
+title Pocket Card Save Compatibility
+author PuzzleScript Labs
+background_color black
+text_color white
+
+========
+OBJECTS
+========
+
+Background
+darkblue blue
+00000
+01110
+01010
+01110
+00000
+
+Target
+yellow
+.....
+.000.
+.0.0.
+.000.
+.....
+
+Wall
+lightgray gray
+01010
+10101
+01010
+10101
+01010
+
+Player
+lightblue white
+.000.
+01110
+01110
+.010.
+.0.0.
+
+Crate
+orange brown
+00000
+01110
+01010
+01110
+00000
+
+========
+LEGEND
+========
+
+. = Background
+# = Wall
+P = Player
+C = Crate
+T = Target
+
+================
+COLLISIONLAYERS
+================
+
+Background
+Target
+Player, Wall, Crate
+
+======
+RULES
+======
+
+[ > Player | Crate ] -> [ > Player | > Crate ]
+
+==============
+WINCONDITIONS
+==============
+
+all Target on Crate
+
+========
+LEVELS
+========
+
+#######
+#PC.T.#
+#######
+
+#######
+#P.C.T#
+#######

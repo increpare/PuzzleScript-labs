@@ -1,0 +1,9 @@
+/build/
+/sdkconfig
+/sdkconfig.old
+/managed_components/
+/generated/
+/generated.staging/
+/compat/
+/sample_scan/
+/tmp/

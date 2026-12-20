@@ -1,0 +1,604 @@
+{
+  "schema_version": 1,
+  "generated_from": "good_games",
+  "source_corpus": "src/tests/good_games",
+  "sort": "estimated_rom_input_bytes_ascending",
+  "eligible_sample_count": 177,
+  "selected_game_count": 99,
+  "games": [
+    {
+      "id": "participating_in_society",
+      "title": "Participating in society",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/participating in society.txt"
+    },
+    {
+      "id": "alternatey",
+      "title": "Alternatey",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/alternatey.txt"
+    },
+    {
+      "id": "individuals_can_produce_a_society_but_can_a_society_produce_individuals",
+      "title": "Individuals can produce a society, but can a society produce individuals?",
+      "author": "",
+      "source": "engine:src/tests/good_games/Individuals can produce a society, but can a society produce individuals.txt"
+    },
+    {
+      "id": "a_cliche_for_bedtime",
+      "title": "A cliche for bedtime",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/a cliche for bedtime.txt"
+    },
+    {
+      "id": "constellationz",
+      "title": "constellation z",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/constellationz.txt"
+    },
+    {
+      "id": "crate_swap",
+      "title": "Crate Swarp",
+      "author": "incurpareh",
+      "source": "engine:src/tests/good_games/crate swap.txt"
+    },
+    {
+      "id": "pushy_v_pully_h",
+      "title": "Pushy-V Pully-H",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Pushy-V Pully-H.txt"
+    },
+    {
+      "id": "the_far_away_danish_pastry_is_always_delicio",
+      "title": "The Far Away Danish Pastry is always Deliciouser.",
+      "author": "increpare [variant of Lexaloffle's Neko Puzzle]",
+      "source": "engine:src/tests/good_games/The Far Away Danish Pastry is always Delicio.txt"
+    },
+    {
+      "id": "i_am_a_gust_of_wind",
+      "title": "I am a gust of wind",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/i am a gust of wind.txt"
+    },
+    {
+      "id": "push_pull",
+      "title": "Push Pull",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/push pull.txt"
+    },
+    {
+      "id": "flesh_handed_hot_casserole_delivery_bot",
+      "title": "flesh-handed hot casserole delivery bot",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/flesh-handed hot casserole delivery bot.txt"
+    },
+    {
+      "id": "pushit",
+      "title": "pushit",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/pushit.txt"
+    },
+    {
+      "id": "no_forbidden_symbols_2",
+      "title": "NO FORBIDDEN SYMBOLS 2",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/no forbidden symbols 2.txt"
+    },
+    {
+      "id": "game_15_push_pull_levels",
+      "title": "15 push pull levels",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/15 push pull levels.txt"
+    },
+    {
+      "id": "muraphilic_monophobic_multiban",
+      "title": "Muraphilic Monophobic Multiban",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Muraphilic Monophobic Multiban.txt"
+    },
+    {
+      "id": "fickle_fred",
+      "title": "Fickle Fred",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/fickle fred.txt"
+    },
+    {
+      "id": "bring_the_ice_cube_to_the_goal_without_exposing_it_to_heat",
+      "title": "Bring the ice cube to the goal without exposing it to heat.",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Bring the ice cube to the goal without exposing it to heat.txt"
+    },
+    {
+      "id": "mazezam",
+      "title": "MazezaM",
+      "author": "Malcolm Tyrrell",
+      "source": "engine:src/tests/good_games/mazezam.txt"
+    },
+    {
+      "id": "crate_guardian",
+      "title": "crate guardian",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/crate guardian.txt"
+    },
+    {
+      "id": "no_forbidden_symbols",
+      "title": "NO FORBIDDEN SYMBOLS",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/no forbidden symbols.txt"
+    },
+    {
+      "id": "crates_move_when_you_move",
+      "title": "Crates move when you move",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Crates move when you move.txt"
+    },
+    {
+      "id": "the_monsterous_autoshove",
+      "title": "The Monsterous Autoshove",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/The Monsterous Autoshove.txt"
+    },
+    {
+      "id": "explodoban",
+      "title": "Explodoban",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Explodoban.txt"
+    },
+    {
+      "id": "all_green_and_blue_on_yellow",
+      "title": "All Green and Blue on Yellow",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/All Green and Blue on Yellow.txt"
+    },
+    {
+      "id": "no_heroes_necessary",
+      "title": "no heroes necessary",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/no heroes necessary.txt"
+    },
+    {
+      "id": "all_green_to_blue",
+      "title": "ALL GREEN TO BLUE",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/ALL GREEN TO BLUE.txt"
+    },
+    {
+      "id": "resin_caster",
+      "title": "Resin-Caster",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Resin-Caster.txt"
+    },
+    {
+      "id": "acorn_scorchery_paradise",
+      "title": "Acorn Scorchery Paradise",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Acorn Scorchery Paradise.txt"
+    },
+    {
+      "id": "legend_of_swixero",
+      "title": "Legend of Swixero",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Legend of Swixero.txt"
+    },
+    {
+      "id": "van_to_mobile_living_space_conversion_window",
+      "title": "Van-to-Mobile-Living-Space-Conversion Window-Frame-Installation",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Van-to-Mobile-Living-Space-Conversion Window.txt"
+    },
+    {
+      "id": "subway_upholstry_snot_smearing_championship",
+      "title": "Subway upholstry snot smearing championship",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Subway upholstry snot smearing championship.txt"
+    },
+    {
+      "id": "slide_pull",
+      "title": "Slide Pull",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/slide pull.txt"
+    },
+    {
+      "id": "limerick",
+      "title": "Lime Rick",
+      "author": "Tommi Tuovinen",
+      "source": "engine:src/tests/good_games/limerick.txt"
+    },
+    {
+      "id": "attractor_net",
+      "title": "Attractor Net",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Attractor Net.txt"
+    },
+    {
+      "id": "make_way",
+      "title": "Make way!",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/make way.txt"
+    },
+    {
+      "id": "short_adventure_in_sticky_wall_land",
+      "title": "short adventure in sticky wall land",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/short adventure in sticky wall land.txt"
+    },
+    {
+      "id": "byyourside",
+      "title": "By Your Side",
+      "author": "Alan Hazelden",
+      "source": "engine:src/tests/good_games/byyourside.txt"
+    },
+    {
+      "id": "gapfiller",
+      "title": "GAPFILLER / LUECKEFUELLER",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/gapfiller.txt"
+    },
+    {
+      "id": "hedgehog_stimulator",
+      "title": "hedgehog stimulator",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/hedgehog stimulator.txt"
+    },
+    {
+      "id": "nightmarecroban",
+      "title": "NIGHTMARECROBAN",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/NIGHTMARECROBAN.txt"
+    },
+    {
+      "id": "sokobansokobansokoban",
+      "title": "Sokoban[Sokoban[Sokoban]]]",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/sokobansokobansokoban.txt"
+    },
+    {
+      "id": "cucumber_surprise",
+      "title": "Cucumber Surprise",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Cucumber Surprise.txt"
+    },
+    {
+      "id": "chevron_lodger",
+      "title": "Chevron Lodger",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Chevron Lodger.txt"
+    },
+    {
+      "id": "hole_stuffer",
+      "title": "Hole-Stuffer",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Hole-Stuffer.txt"
+    },
+    {
+      "id": "bicycle_kick_football",
+      "title": "Bicycle-Kick Football",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Bicycle-Kick Football.txt"
+    },
+    {
+      "id": "snkaey_makes_a_sixy",
+      "title": "Snakey Snakey Makes A Sixy",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/snkaey makes a sixy.txt"
+    },
+    {
+      "id": "don_t_let_your_goals_slip_away",
+      "title": "Don't let your goals slip away",
+      "author": "increpare [riff on david skinner's levels]",
+      "source": "engine:src/tests/good_games/Don't let your goals slip away.txt"
+    },
+    {
+      "id": "you_complete_me",
+      "title": "You Complete Me",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/you complete me.txt"
+    },
+    {
+      "id": "an_ok_multiban_level",
+      "title": "An OK multiban level",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/an ok multiban level.txt"
+    },
+    {
+      "id": "unclean_residues",
+      "title": "Unclean Residues",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/unclean residues.txt"
+    },
+    {
+      "id": "microban_x_10",
+      "title": "Microban x 10",
+      "author": "David Skinner, assembled by increpare",
+      "source": "engine:src/tests/good_games/Microban x 10.txt"
+    },
+    {
+      "id": "smother",
+      "title": "Smother",
+      "author": "Team Borse",
+      "source": "engine:src/tests/good_games/smother.txt"
+    },
+    {
+      "id": "kettle",
+      "title": "Kettle",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/kettle.txt"
+    },
+    {
+      "id": "recondite_star_sector_sigma",
+      "title": "Recondite Star Sector Sigma",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Recondite Star Sector Sigma.txt"
+    },
+    {
+      "id": "the_red_ring_of_immortality",
+      "title": "The Red Ring of Immortality",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/the red ring of immortality.txt"
+    },
+    {
+      "id": "it_dies_in_the_light",
+      "title": "It Dies In The Light",
+      "author": "Christopher Wells",
+      "source": "engine:src/tests/good_games/it dies in the light.txt"
+    },
+    {
+      "id": "dollyban",
+      "title": "Dollyban",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/dollyban.txt"
+    },
+    {
+      "id": "slime_vat_filler",
+      "title": "SLIME VAT FILLER",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/slime vat filler.txt"
+    },
+    {
+      "id": "midas",
+      "title": "Midas",
+      "author": "wanderlands",
+      "source": "engine:src/tests/good_games/midas.txt"
+    },
+    {
+      "id": "voitex_rasteriser",
+      "title": "Voitex Rasteriser [Demake of Vertex Dispenser Puzzle Mode]",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Voitex Rasteriser.txt"
+    },
+    {
+      "id": "yellow_box",
+      "title": "Yellow Box",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Yellow Box.txt"
+    },
+    {
+      "id": "schleimban",
+      "title": "Schleimban",
+      "author": "increpare [+ ein Level von David Skinners Microban]",
+      "source": "engine:src/tests/good_games/Schleimban.txt"
+    },
+    {
+      "id": "match_three_billiards",
+      "title": "match three billiards",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/match three billiards.txt"
+    },
+    {
+      "id": "place_the_crate_on_the_targets",
+      "title": "Place the crate on the targets",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Place the crate on the targets.txt"
+    },
+    {
+      "id": "ledchallenge",
+      "title": "LED Challenge",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/ledchallenge.txt"
+    },
+    {
+      "id": "slot_machine",
+      "title": "Slot Machine",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/slot machine.txt"
+    },
+    {
+      "id": "put_the_logs_in_the_water_elephant",
+      "title": "Put the logs in the water, elephant!",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Put the logs in the water, elephant.txt"
+    },
+    {
+      "id": "whaleworld",
+      "title": "2D Whale World",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/whaleworld.txt"
+    },
+    {
+      "id": "two_step_pete",
+      "title": "Two-Step Pete",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Two-Step Pete.txt"
+    },
+    {
+      "id": "scalesoban",
+      "title": "Scalesoban",
+      "author": "increpare - remix of David Skinner's Microban",
+      "source": "engine:src/tests/good_games/Scalesoban.txt"
+    },
+    {
+      "id": "sokogoban",
+      "title": "Sokogoban",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/sokogoban.txt"
+    },
+    {
+      "id": "dungeon_janitor",
+      "title": "Dungeon Janitor",
+      "author": "Farbs",
+      "source": "engine:src/tests/good_games/dungeon janitor.txt"
+    },
+    {
+      "id": "you_can_t_make_this_up",
+      "title": "You can't make this up!",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/you can't make this up.txt"
+    },
+    {
+      "id": "xorro_the_chaos_warden",
+      "title": "Xorro The Chaos Warden",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Xorro The Chaos Warden.txt"
+    },
+    {
+      "id": "riverpuzzle",
+      "title": "Cliched River Puzzle",
+      "author": "Weeble",
+      "source": "engine:src/tests/good_games/riverpuzzle.txt"
+    },
+    {
+      "id": "pipe_puffer",
+      "title": "pipe puffer",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/pipe puffer.txt"
+    },
+    {
+      "id": "game_5_junctions_maker",
+      "title": "5-junctions-maker / 5kreuzungenmacher",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/5-junctions-maker.txt"
+    },
+    {
+      "id": "m_c_eschers_armageddon",
+      "title": "MC Escher's Equestrian Armageddon",
+      "author": "Anna Clarke",
+      "source": "engine:src/tests/good_games/m c eschers armageddon.txt"
+    },
+    {
+      "id": "konsum",
+      "title": "KONSUM",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/konsum.txt"
+    },
+    {
+      "id": "gobble_rush",
+      "title": "Gobble Rush!",
+      "author": "Mark Richardson",
+      "source": "engine:src/tests/good_games/gobble_rush.txt"
+    },
+    {
+      "id": "slidings",
+      "title": "Slidings",
+      "author": "Alain Brobecker",
+      "source": "engine:src/tests/good_games/slidings.txt"
+    },
+    {
+      "id": "take_heart_lass",
+      "title": "Take Heart Lass",
+      "author": "Kevin Zuhn",
+      "source": "engine:src/tests/good_games/take heart lass.txt"
+    },
+    {
+      "id": "dice_goblin",
+      "title": "DICE GOBLIN",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/dice goblin.txt"
+    },
+    {
+      "id": "newton",
+      "title": "newton",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/newton.txt"
+    },
+    {
+      "id": "pupush",
+      "title": "Pupush",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/pupush.txt"
+    },
+    {
+      "id": "autohurdler",
+      "title": "AUTOHURDLER",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/autohurdler.txt"
+    },
+    {
+      "id": "icecrates",
+      "title": "IceCrates",
+      "author": "Tyler Glaiel",
+      "source": "engine:src/tests/good_games/icecrates.txt"
+    },
+    {
+      "id": "game_8_happy_snakes",
+      "title": "8 Happy Snakes",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/8 happy snakes.txt"
+    },
+    {
+      "id": "s_tercourse",
+      "title": "S-tercourse",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/S-tercourse.txt"
+    },
+    {
+      "id": "die_schoene_steinmetzin",
+      "title": "Die schoene Steinmetzin",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/die schoene steinmetzin.txt"
+    },
+    {
+      "id": "a_clear_view_of_the_sky",
+      "title": "A CLEAR VIEW OF THE SKY",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/a clear view of the sky.txt"
+    },
+    {
+      "id": "unewton",
+      "title": "unewton",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/unewton.txt"
+    },
+    {
+      "id": "bouncers",
+      "title": "Bouncers",
+      "author": "Tyler Glaiel",
+      "source": "engine:src/tests/good_games/bouncers.txt"
+    },
+    {
+      "id": "garten_der_medusen",
+      "title": "Garten der Medusen",
+      "author": "Stephen Lavelle",
+      "source": "engine:src/tests/good_games/Garten der Medusen.txt"
+    },
+    {
+      "id": "match_maker",
+      "title": "Match-Maker",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Match-Maker.txt"
+    },
+    {
+      "id": "sokobond_demake",
+      "title": "Sokobond: The Demake",
+      "author": "Jonah Ostroff",
+      "source": "engine:src/tests/good_games/sokobond demake.txt"
+    },
+    {
+      "id": "codex_lubricus",
+      "title": "C\u014cDEX\u00b7L\u016aBRICUS",
+      "author": "INCREP\u0100RE",
+      "source": "engine:src/tests/good_games/CODEX LUBRICUS.txt"
+    },
+    {
+      "id": "any_hole_is_a_goal",
+      "title": "Any hole is a goal",
+      "author": "increpare",
+      "source": "engine:src/tests/good_games/Any hole is a goal.txt"
+    },
+    {
+      "id": "zokoban",
+      "title": "The Legend of Zokoban",
+      "author": "Joshua Minor",
+      "source": "engine:src/tests/good_games/zokoban.txt"
+    }
+  ]
+}
