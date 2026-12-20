@@ -38,7 +38,7 @@ function forcedComparisonVetsNoactionTarget(forcedComparison) {
 
 function classificationForTarget(existingNoaction, actionUnnecessary, hypotheses, forcedComparison = null) {
     if (existingNoaction) return 'existing_noaction';
-    if (actionUnnecessary && actionUnnecessary.status === 'proved') return 'proved_insertable';
+    if (actionUnnecessary && actionUnnecessary.status === 'candidate') return 'candidate_action_unnecessary';
     if (hypotheses.includes('direct_action_reader_requires_runtime_or_level_proof')) return 'rejected_direct_action_reader';
     if (hypotheses.includes('only_autonomous_object_mutation')) return 'candidate_autonomous_object_mutation';
     if (hypotheses.includes('object_mutation_limited_to_transient_objects')) return 'candidate_transient_object_mutation';
@@ -60,10 +60,11 @@ function summarizeTargets(targets, games) {
         target_count: targets.length,
         unique_game_count: games.length,
         existing_noaction_games: games.filter(game => game.existing_noaction).length,
-        proved_insertable_games: games.filter(game => !game.existing_noaction && game.action_unnecessary.status === 'proved').length,
+        proved_insertable_games: 0, // Retained for readers of v1 reports.
+        candidate_games: games.filter(game => game.action_unnecessary.status === 'candidate').length,
         runtime_vetted_target_solved_targets: targets.filter(target => target.classification === 'runtime_vetted_target_solved').length,
         rejected_games: games.filter(game => game.action_unnecessary.status === 'rejected').length,
-        rejected_candidate_targets: targets.filter(target => target.classification.startsWith('candidate_')).length,
+        rejected_candidate_targets: targets.filter(target => target.action_unnecessary.status === 'rejected' && target.classification.startsWith('candidate_')).length,
         classifications,
         hypotheses,
     };

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { analyzeSource } = require('./ps_static_analysis');
 const { ensureRuntimeLoaded } = require('./run_static_analysis_runtime_contracts_node');
-const { createIntraTurnOracle } = require('./lib/static_analysis_intra_turn_oracle');
+const { createIntraTurnOracle, ensureRuleProbeState } = require('./lib/static_analysis_intra_turn_oracle');
 ensureRuntimeLoaded();
 unitTesting = true;
 lazyFunctionGeneration = false;
@@ -47,6 +47,7 @@ for (const left of rules) for (const right of rules) {
     for (let index = 0; index < boards.length; index++) {
         curlevel = index;
         loadLevelFromState(state, index, 19);
+        ensureRuleProbeState(level);
         state.calculateRowColMasks(level);
         const oracle = createIntraTurnOracle(report, { maxProbes: 32, maxTuples: 64 });
         oracle.attach(state);

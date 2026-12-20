@@ -554,6 +554,19 @@ struct GameInformation {
 
 using Game = GameInformation;
 
+inline bool gameHasRuleCommand(const Game& game, std::string_view commandName) {
+    for (const auto* groups : {&game.rules, &game.lateRules}) {
+        for (const auto& group : *groups) {
+            for (const auto& rule : group) {
+                for (const auto& command : rule.commands) {
+                    if (command.name == commandName) return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 class ScopedMaskInterner {
 public:
     explicit ScopedMaskInterner(Game& game, MaskInternSeed seed = MaskInternSeed::Empty);

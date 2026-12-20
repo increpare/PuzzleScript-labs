@@ -1,0 +1,1345 @@
+{
+  "revision": "63fe5543b57ea09227f164fb47999133dab6d4cd",
+  "date": "2026-12-20",
+  "node": "v25.8.1",
+  "scope": "Each case is a complete PuzzleScript source with selected observations on the audited revision. All start on level 0. Only invalid intentionally fails validation. The results include observed errors.",
+  "input_ids": [
+    "up",
+    "left",
+    "down",
+    "right",
+    "action"
+  ],
+  "search": {
+    "js": "node src/tests/run_solver_tests_js.js",
+    "native": "puzzlescript_solver built with PS_MASK_WORD_BITS=64 and PS_ENABLE_LTO=OFF",
+    "shared_arguments": [
+      "<directory of sources>",
+      "--game",
+      "<id>.txt",
+      "--strategy",
+      "bfs",
+      "--timeout-ms",
+      "1000",
+      "--no-solutions",
+      "--json",
+      "--quiet"
+    ],
+    "flags": "Append the flags for the run. An empty array means the baseline. <report> denotes a JSON file containing the complete analyzeSource(source) result for this game.",
+    "native_analysis": "The static and projected arrays come from --dump-static-analysis without imported hints."
+  },
+  "analysis": "src/tests/ps_static_analysis.js analyzeSource(source). The action_unnecessary field lists the proof reasons for a proved true fact. Projected objects are candidates. A probe exception is the first failing assertion.",
+  "probe": "src/tests/run_static_analysis_runtime_contracts_node.js runSimulationWithStaticChecks(id, [source, inputs, expected, 0, seed]). The expected string comes from replayFinalSerializedLevel(id, source, inputs, {randomSeed: seed}) to isolate the tag checks. Empty inputs probe the initial boundary. final_board is that serialization.",
+  "direct_rule_checks": "Compile with unitTesting=true, lazyFunctionGeneration=false and seed 19. Initialize level.sounds, level.randomGen and row/column masks before rule.tryApply. Positions and matches are zero-based. In command the observed call is processInput(4).",
+  "mis": "Checked-in bundles run in Node with MIS worker shims. ok and hasErrors come from misCompile. analyzed and proved come from MISAnalysis.analyze(source) on authored levels. For search, baseline is MISCore.solve on the first board. Optimized uses MISOptimizer.prepare(source, model, {hasErrors}) and createBackend(preparation).solve with BFS and timeMs 1000.",
+  "mis_wasm": "Checked-in src/js/mis/wasm/mis_native.wasm via MISNative.create. Baseline uses attach(source, model). Optimized uses the attach and originalNative branches of mis_worker.js and createBackend(preparation, native, {originalNative}).solve with BFS, timeMs 1000 and verifyOriginalJS=true.",
+  "corpus": {
+    "games": 184,
+    "non_message_levels": 1346,
+    "tagged_rule_entries": 15510,
+    "opportunities": {
+      "level_singletons": {
+        "games": 67,
+        "levels": 367
+      },
+      "positive_lower_bounds": {
+        "games": 125,
+        "game_object_pairs": 424
+      },
+      "blocked_variants": {
+        "games": 84,
+        "levels": 574
+      },
+      "constant_clauses": {
+        "games": 33,
+        "levels": 136
+      }
+    },
+    "game_counts": {
+      "again": 77,
+      "again_and_unblocked_projection": 38,
+      "again_without_random_and_with_win_irrelevant_rules": 25,
+      "multi_layer_lhs_property": 55,
+      "moving_but_no_action_rules_tag": 20,
+      "action_proofs": {
+        "noaction_metadata_disables_action_input": 45,
+        "no_reachable_action_effects": 31,
+        "input_independent_turn_effects_do_not_require_action_input": 2,
+        "action_effects_covered_by_directional_inputs": 0
+      }
+    }
+  },
+  "cases": {
+    "action": {
+      "source": "title Audit action\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nGoal\nyellow\n\nlegend\n. = Background\nP = Player\nG = Goal\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nGoal\n\nrules\n[ right Player ] -> cancel\n[ action Player ] -> [ right Player ]\n\nwinconditions\nSome Player on Goal\n\nlevels\nPG\n",
+      "analysis": "ok",
+      "action_unnecessary": [
+        "action_effects_covered_by_directional_inputs"
+      ],
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "action"
+          ],
+          "unique_states": 1,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "action"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 4
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "action",
+            "--solver-opt-parity"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 4
+        }
+      ],
+      "probe": {
+        "inputs": [],
+        "seed": 19,
+        "violation": "action: action-unnecessary claim violated",
+        "final_board": "background player:0,background goal:1,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 16,
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "replay_checks": 0
+      },
+      "native": {
+        "static": [
+          "background",
+          "goal"
+        ],
+        "projected": [],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 4
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 4
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 0
+      }
+    },
+    "again": {
+      "source": "title Audit again\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nF = Player and Flag\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n[ Flag ] -> [ ]\n[ action Player ] [ ] -> [ action Player ] [ Flag ]\n[ action Player ] -> again\n[ stationary Player ] -> win\n\nwinconditions\n\nlevels\nF\n",
+      "analysis": "ok",
+      "projected_objects": [
+        "Flag"
+      ],
+      "irrelevant_rules": [
+        "early_group_0_rule_0"
+      ],
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "right",
+            "action"
+          ],
+          "unique_states": 2,
+          "generated": 10
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "win-relevance"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-hash-projection"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-hash-projection-parity"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        }
+      ],
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 13,
+        "baseline": "solved",
+        "original_solution": [
+          0,
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "replay_checks": 0
+      },
+      "native": {
+        "static": [
+          "background"
+        ],
+        "projected": [
+          "flag"
+        ],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "right",
+              "action"
+            ],
+            "unique_states": 2,
+            "generated": 10
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "right",
+              "action"
+            ],
+            "unique_states": 2,
+            "generated": 10
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 5
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          3,
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 0
+      }
+    },
+    "switch": {
+      "source": "title Audit switch\n\nobjects\nBackground\nblack\n\nPlayer\nwhite\n\nWall\ngrey\n\nSwitch\nred\n\nGoal\nblue\n\nlegend\n. = Background\nP = Player\n# = Wall\nG = Goal\nsounds\ncollisionlayers\nBackground\nPlayer,Wall\nSwitch\nGoal\nrules\n[Switch] [Wall] -> [] []\n[action Player] -> [action Player Switch]\nwinconditions\nsome Player on Goal\nlevels\nP#G\n",
+      "analysis": "ok",
+      "projected_objects": [
+        "Switch"
+      ],
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "action",
+            "right",
+            "right"
+          ],
+          "unique_states": 5,
+          "generated": 11
+        },
+        {
+          "flags": [
+            "--solver-hash-projection"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-hash-projection-parity"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        }
+      ],
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 14,
+        "baseline": "solved",
+        "original_solution": [
+          4,
+          3,
+          3
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4,
+          3,
+          3
+        ],
+        "optimizer_enabled": true,
+        "replay_checks": 1
+      },
+      "native": {
+        "static": [
+          "background",
+          "goal"
+        ],
+        "projected": [],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right",
+              "right"
+            ],
+            "unique_states": 5,
+            "generated": 11
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right",
+              "right"
+            ],
+            "unique_states": 5,
+            "generated": 11
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right",
+              "right"
+            ],
+            "unique_states": 5,
+            "generated": 11
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right",
+              "right"
+            ],
+            "unique_states": 5,
+            "generated": 11
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4,
+          3,
+          3
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4,
+          3,
+          3
+        ],
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 1
+      }
+    },
+    "property": {
+      "source": "title Audit property\n\nobjects\nBackground\nblack\n\nPlayer\nwhite\n\nWall\ngrey\n\nA\nred\n\nB\nblue\n\nlegend\n. = Background\nP = Player\n# = Wall\nT = A or B\nX = B and Wall\nsounds\ncollisionlayers\nBackground\nPlayer,Wall,A\nB\nrules\nright [action Player | T] -> [T | Player]\nright [B no Wall | Player] -> [Player | B]\nwinconditions\nsome Player on B\nlevels\nPX\n",
+      "analysis": "ok",
+      "wall_tags": {
+        "present_in_all_levels": true,
+        "present_in_some_levels": false,
+        "present_in_no_levels": false,
+        "cosmetic": false,
+        "may_be_created": false,
+        "may_be_destroyed": false,
+        "quantity": {
+          "never_increases": true,
+          "never_decreases": true,
+          "exactly_zero": false,
+          "exactly_one": true,
+          "at_most_one": true
+        },
+        "static": true,
+        "temporary": false
+      },
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "action",
+            "right"
+          ],
+          "unique_states": 2,
+          "generated": 6
+        },
+        {
+          "flags": [
+            "--solver-static-hash"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        }
+      ],
+      "probe": {
+        "inputs": [
+          4
+        ],
+        "seed": 19,
+        "violation": "property: cardinality claim violated",
+        "final_board": "background player:0,b background:1,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 12,
+        "baseline": "solved",
+        "original_solution": [
+          4,
+          3
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4,
+          3
+        ],
+        "optimizer_enabled": true,
+        "replay_checks": 1
+      },
+      "native": {
+        "static": [
+          "background",
+          "wall"
+        ],
+        "projected": [],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right"
+            ],
+            "unique_states": 2,
+            "generated": 6
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right"
+            ],
+            "unique_states": 2,
+            "generated": 6
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right"
+            ],
+            "unique_states": 2,
+            "generated": 6
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "action",
+              "right"
+            ],
+            "unique_states": 2,
+            "generated": 6
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4,
+          3
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4,
+          3
+        ],
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 1
+      },
+      "erased_by_first_rule": [
+        "A",
+        "B",
+        "Player"
+      ]
+    },
+    "aggregate": {
+      "source": "title Audit aggregate\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nWhole = Background and Player and Flag\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n[ action Player ] -> [ action Player Flag ]\n\nwinconditions\nsome Player on Whole\n\nlevels\nP\n",
+      "analysis": "ok",
+      "action_unnecessary": [
+        "no_reachable_action_effects"
+      ],
+      "projected_objects": [
+        "Flag"
+      ],
+      "win_tags": {
+        "plain": true,
+        "objects_matched": [
+          "Player"
+        ],
+        "subjects_matched": [
+          "Player"
+        ],
+        "targets_matched": [],
+        "object_absences_matched": []
+      },
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "action"
+          ],
+          "unique_states": 1,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "action"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 4
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "all"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 4
+        }
+      ],
+      "probe": {
+        "inputs": [],
+        "seed": 19,
+        "violation": "aggregate: action-unnecessary claim violated",
+        "final_board": "background player:0,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 12,
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "replay_checks": 0
+      },
+      "native": {
+        "static": [
+          "background"
+        ],
+        "projected": [
+          "flag"
+        ],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 4
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 4
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 0
+      }
+    },
+    "players": {
+      "source": "title Audit players\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nGoal\ngreen\n\nlegend\nX = Player and Flag\nG = Goal\n. = Background\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\nGoal\n\nrules\n[ action Player Flag ] -> [ right Player Flag ]\n[ action Player no Flag ] -> [ left Player ]\n\nwinconditions\nAll Player on Goal\n\nlevels\nXG.GP\n",
+      "analysis": "ok",
+      "action_unnecessary": [
+        "action_effects_covered_by_directional_inputs"
+      ],
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "action"
+          ],
+          "unique_states": 3,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "action"
+          ],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "right",
+            "right",
+            "left"
+          ],
+          "unique_states": 6,
+          "generated": 16
+        }
+      ],
+      "probe": {
+        "inputs": [],
+        "seed": 19,
+        "violation": "players: action-unnecessary claim violated",
+        "final_board": "background flag player:0,background goal:1,background:2,1,background player:3,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 19,
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          1,
+          1,
+          3
+        ],
+        "optimizer_enabled": true,
+        "replay_checks": 1
+      },
+      "native": {
+        "static": [
+          "background",
+          "flag",
+          "goal"
+        ],
+        "projected": [],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 3,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 3,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "right",
+              "right",
+              "left"
+            ],
+            "unique_states": 6,
+            "generated": 16
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "right",
+              "right",
+              "left"
+            ],
+            "unique_states": 6,
+            "generated": 16
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          3,
+          3,
+          1
+        ],
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 1
+      }
+    },
+    "transient": {
+      "source": "title Audit transient\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nF = Player and Flag\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n[ orthogonal Player ] -> cancel\n[ Player ] -> [ Player Flag ] win\nlate [ Flag ] -> [ ]\n\nwinconditions\n\nlevels\nP\n",
+      "analysis": "ok",
+      "action_unnecessary": [
+        "input_independent_turn_effects_do_not_require_action_input"
+      ],
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "action"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 4
+        }
+      ],
+      "probe": {
+        "inputs": [],
+        "seed": 19,
+        "violation": "transient: action-unnecessary claim violated",
+        "final_board": "background player:0,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 15,
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4
+        ],
+        "optimizer_enabled": true,
+        "replay_checks": 1
+      },
+      "native": {
+        "static": [
+          "background"
+        ],
+        "projected": [
+          "flag"
+        ],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 4
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "exhausted",
+            "solution": [],
+            "unique_states": 1,
+            "generated": 4
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4
+        ],
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 1
+      }
+    },
+    "partial": {
+      "source": "title Audit partial\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nGoal\nyellow\n\nlegend\n. = Background\nP = Player\nG = Goal\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nGoal\n\nrules\n[ right Player ] -> cancel\n[ action Player ] -> [ right Player ]\n\nwinconditions\nSome Player\nSome Player on Goal\n\nlevels\nPG\n",
+      "analysis": "ok",
+      "action_unnecessary": [
+        "action_effects_covered_by_directional_inputs"
+      ],
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "solved",
+          "solution": [
+            "action"
+          ],
+          "unique_states": 1,
+          "generated": 5
+        },
+        {
+          "flags": [
+            "--solver-opt",
+            "action"
+          ],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 4
+        }
+      ],
+      "probe": {
+        "inputs": [],
+        "seed": 19,
+        "action_checks": 0,
+        "tick_checks": 0,
+        "final_board": "background player:0,background goal:1,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 16,
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "replay_checks": 0
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 0
+      }
+    },
+    "command": {
+      "source": "title Audit command\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nF = Player and Flag\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n[ action Player ] -> win\n\nwinconditions\n\nlevels\nP\n",
+      "analysis": "ok",
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        }
+      ],
+      "action": {
+        "changed": false,
+        "titleScreen": true
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 13,
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4
+        ],
+        "optimizer_enabled": true,
+        "replay_checks": 1
+      },
+      "native": {
+        "static": [
+          "background",
+          "flag"
+        ],
+        "projected": [
+          "flag"
+        ],
+        "bfs": [
+          {
+            "flags": [],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--solver-hash-projection"
+            ],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          },
+          {
+            "flags": [
+              "--solver-opt",
+              "win-relevance",
+              "--static-analysis-hints",
+              "<report>"
+            ],
+            "status": "solved",
+            "solution": [
+              "action"
+            ],
+            "unique_states": 1,
+            "generated": 5
+          }
+        ]
+      },
+      "mis_wasm": {
+        "baseline": "solved",
+        "original_solution": [
+          4
+        ],
+        "optimized": "solved",
+        "optimized_solution": [
+          4
+        ],
+        "optimizer_enabled": true,
+        "original_native": false,
+        "replay_checks": 1
+      }
+    },
+    "overlap": {
+      "source": "title Audit overlap\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nMarker\nblue\n\nlegend\n. = Background\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\nMarker\n\nrules\nright [ Player | | no Marker ] -> [ Player Marker | no Flag | Flag ]\n\nwinconditions\n\n\nlevels\nPP.P..\n",
+      "analysis": "ok",
+      "idempotent_effect": true,
+      "matches_before": [
+        [
+          0,
+          1,
+          3
+        ]
+      ],
+      "flags_after_first": [
+        3,
+        5
+      ],
+      "matches_after_first": [
+        [
+          0,
+          3
+        ]
+      ],
+      "flags_after_second": [
+        2,
+        3,
+        5
+      ],
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 12
+      },
+      "may_invalidate_other_matches": true,
+      "may_enable_other_matches": false
+    },
+    "random_group": {
+      "source": "title Audit random group\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nF = Player and Flag\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n[ Player ] -> [ Player Flag ]\nlate random [ Player ] -> [ Player ]\n+ late [ Flag ] -> [ ]\n\nwinconditions\n\nlevels\nPP\n",
+      "analysis": "ok",
+      "flag_temporary": true,
+      "probe": {
+        "inputs": [
+          3
+        ],
+        "seed": 9,
+        "violation": "random_group: temporary object survived stable boundary",
+        "final_board": "background player:0,background flag player:1,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 15
+      }
+    },
+    "random_rhs": {
+      "source": "title Audit random rhs\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nOther\nblue\n\nlegend\nToggle = Flag or Other\n. = Background\nF = Player and Flag\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag, Other\n\nrules\n[ Player ] -> [ Player Flag ]\nlate [ Flag ] -> [ random Toggle ]\n\nwinconditions\n\nlevels\nP\n",
+      "analysis": "ok",
+      "flag_temporary": true,
+      "probe": {
+        "inputs": [
+          3
+        ],
+        "seed": 1,
+        "violation": "random_rhs: temporary object survived stable boundary",
+        "final_board": "background flag player:0,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 12
+      }
+    },
+    "stacked": {
+      "source": "title Audit stacked\n\nobjects\nBackground\nblack\n\nPlayer\nwhite\n\nWall\ngrey\n\nA\nred\n\nB\ngreen\n\nC\nblue\n\nlegend\n. = Background\nP = Player\n# = Wall\nT = A or B or C\nU = B or C\nsounds\ncollisionlayers\nBackground\nPlayer, Wall\nA,B,C\nrules\n[ A no U ] -> [ A random U ]\nwinconditions\n\nlevels\nPA.\n",
+      "analysis": "ok",
+      "property_quantity": {
+        "never_increases": true,
+        "never_decreases": true,
+        "exactly_zero": false,
+        "exactly_one": true,
+        "at_most_one": true
+      },
+      "probe": {
+        "inputs": [
+          4
+        ],
+        "seed": 9,
+        "violation": "stacked: cardinality claim violated",
+        "final_board": "background player:0,a background c:1,background:2,\n"
+      },
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 14
+      }
+    },
+    "horizontal": {
+      "source": "title Audit horizontal\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n[ Player ] -> [ right Player ]\n[ horizontal Player ] -> [ Player Flag ]\n\nwinconditions\n\n\nlevels\nP\n",
+      "analysis": "ok",
+      "wake_edges": [],
+      "reader_before": [],
+      "reader_after": [
+        [
+          0
+        ]
+      ],
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 11
+      },
+      "has_action_rules": false,
+      "reader_reads_action": false
+    },
+    "moving": {
+      "source": "title Audit moving\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n[ Player ] -> [ action Player ]\n[ moving Player ] -> [ Player Flag ]\n\nwinconditions\n\n\nlevels\nP\n",
+      "analysis": "ok",
+      "wake_edges": [],
+      "reader_before": [],
+      "reader_after": [
+        [
+          0
+        ]
+      ],
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 11
+      },
+      "has_action_rules": false,
+      "reader_reads_action": false
+    },
+    "impossible": {
+      "source": "title Audit impossible\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nFlag\nyellow\n\nlegend\n. = Background\nP = Player\n\nsounds\n\ncollisionlayers\nBackground\nPlayer\nFlag\n\nrules\n\n\nwinconditions\nSome Flag\n\nlevels\nP\n",
+      "analysis": "ok",
+      "can_win": true,
+      "js_bfs": [
+        {
+          "flags": [],
+          "exit": 0,
+          "status": "exhausted",
+          "solution": [],
+          "unique_states": 1,
+          "generated": 5
+        }
+      ],
+      "mis": {
+        "ok": true,
+        "hasErrors": false,
+        "analyzed": true,
+        "proved": 14,
+        "baseline": "unsolvable",
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "replay_checks": 0
+      },
+      "mis_wasm": {
+        "baseline": "unsolvable",
+        "optimized": "unsolvable",
+        "optimizer_enabled": true,
+        "original_native": true,
+        "replay_checks": 0
+      }
+    },
+    "invalid": {
+      "source": "title Audit invalid\n\nobjects\n\nBackground\nblack\n\nPlayer\nwhite\n\nGoal\nyellow\n\nlegend\n. = Background\nP = Player\nG = Goal\n\nsounds\n\ncollisionlayers\nBackground\nPlayer, Goal\n\nrules\n[ Player ] -> [ Player Goal ]\n\nwinconditions\nSome Player on Goal\n\nlevels\nPG\n",
+      "analysis": "compile_error",
+      "mis": {
+        "ok": true,
+        "hasErrors": true,
+        "analyzed": true,
+        "proved": 10
+      }
+    }
+  }
+}

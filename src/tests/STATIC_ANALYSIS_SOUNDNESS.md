@@ -6,6 +6,28 @@ analyzer (`src/tests/ps_static_analysis.js`, front-ended by
 for these decisions — there is no repo-root `TODO.md` (an old, unrelated solver
 `TODO.md` was deleted in commit `07d73fb3`; do not cite it).
 
+## Solver input and state reductions
+
+The [December audit](../../docs/solver-forensics/2026-12-20-static-analysis-audit.md)
+records counterexamples and the original results. Only authored `noaction`
+metadata proves `action_unnecessary`. The heuristic result remains available
+as a candidate with diagnostic hypotheses. A true candidate value never
+authorizes pruning. Game-facing canonicalization and both solver backends
+ignore inferred Action removal, including old reports that called it proved.
+The legacy `--solver-opt action` selector is accepted and gated.
+`--force-noaction` remains an explicit comparison tool.
+
+The solver must preserve the board-change test that schedules AGAIN. All
+object writes in an AGAIN game seed win relevance, and solver hash projection
+is blocked. Movement also reads occupancy on the entire moving layer.
+Win conditions with a full aggregate target read every member, and an OR
+spanning layers cannot by itself rule out an overwrite on any one layer.
+
+Use `--solver-opt-parity` or `--solver-hash-projection-parity` to compare
+against the original game. Completed searches must agree on solvability and
+BFS length. Timeouts are inconclusive. Cross-replay checks legal inputs and
+terminal outcomes, including command wins without board changes.
+
 ## Setup rule certificates
 
 Rule tags `self_disabling`, `persistent_guard`, `idempotent_effect`, and

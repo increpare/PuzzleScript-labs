@@ -220,7 +220,7 @@
     {
       "rule_id": "early_group_2_rule_0",
       "line": 38,
-      "text": "[ randomdir Player ] -> [ randomdir Player ]",
+      "text": "[ orthogonal Player ] -> [ randomdir Player ]",
       "bitvec_format": {
         "object_words": 1,
         "movement_words": 1,
@@ -230,17 +230,17 @@
       "reads": {
         "object_present": ["Player"],
         "object_absent": [],
-        "movement": ["Player:randomdir"],
-        "movement_present": ["Player:randomdir"],
+        "movement": ["Player:orthogonal"],
+        "movement_present": ["Player:orthogonal"],
         "movement_absent": []
       },
       "writes": {
         "object_wake": ["Player"],
         "object_set": [],
         "object_clear": [],
-        "movement_wake": [],
-        "movement_set": [],
-        "movement_clear": []
+        "movement_wake": ["Player:down", "Player:left", "Player:moving", "Player:randomdir", "Player:right", "Player:up"],
+        "movement_set": ["Player:down", "Player:left", "Player:right", "Player:up"],
+        "movement_clear": ["Player:orthogonal"]
       },
       "masks": {
         "read_objects_present": [2],
@@ -256,7 +256,7 @@
         "write_objects_clear": [0],
         "write_movements_wake": [992],
         "runtime_write_movements_wake": [32767],
-        "write_movements_set": [0],
+        "write_movements_set": [480],
         "write_movements_clear": [992]
       }
     },

@@ -202,6 +202,7 @@ for (const sourceRules of [
 // Floor x Seed x (empty/Mark/Other), with and without transient movement. They exercise overlapping tuples, optional
 // occupants, implicit overwrites, inferred stationary writes, and consumed LHS.
 const { loadPuzzleScript } = require('./js_oracle/lib/puzzlescript_node_env');
+const { ensureRuleProbeState } = require('./lib/static_analysis_intra_turn_oracle');
 if (typeof global.compile !== 'function') loadPuzzleScript();
 global.unitTesting = false;
 global.lazyFunctionGeneration = false;
@@ -238,6 +239,7 @@ for (const text of [
     const analyzed = rulesOf(analyzeSource(source))[0];
     assert.strictEqual(analyzed.tags.idempotent_effect, true, text);
     compileGame(source);
+    ensureRuleProbeState(level);
     const rule = state.rules[0][0];
     const delta = ({ 1: -1, 2: 1, 4: -level.height, 8: level.height })[rule.direction];
     for (let encoding = 0; encoding < 2 * 12 ** 3; encoding++) {

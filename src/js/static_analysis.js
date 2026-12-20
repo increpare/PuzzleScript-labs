@@ -138,7 +138,9 @@ function buildWinconditions(state) {
     const objectCount = Object.keys(state.objects).length;
     return Array.from(state.winconditions, (condition, index) => {
         const targetNames = condition[2] ? objectInternalNamesFromMask(state, condition[2]) : [];
-        const plainCondition = targetNames.length === objectCount;
+        // The default target matches any object. An explicit aggregate with
+        // the same mask requires every member on this tile.
+        const plainCondition = !condition[5] && targetNames.length === objectCount;
         const subjects = objectNamesFromMask(state, condition[1]);
         const targets = plainCondition ? [] : targetNames.map(name => displayName(state, name));
         const isNo = condition[0] === -1;
@@ -1003,11 +1005,11 @@ function actionUnnecessaryRuleDiagnostic(psTagged, entry, reasonsOverride = null
     };
 }
 
-function actionUnnecessaryDiagnosticHypotheses(uniqueBlockers, blockerRules, provedProof = null) {
+function actionUnnecessaryDiagnosticHypotheses(uniqueBlockers, blockerRules, hypothesis) {
     const blockers = new Set(uniqueBlockers);
     const hypotheses = [];
     if (uniqueBlockers.length === 0) {
-        hypotheses.push(...(provedProof || ['no_reachable_action_effects']));
+        hypotheses.push(hypothesis);
         return hypotheses;
     }
     if (blockers.has('reads_action')) {
@@ -1032,19 +1034,15 @@ function actionUnnecessaryDiagnosticHypotheses(uniqueBlockers, blockerRules, pro
     return uniqueSorted(hypotheses);
 }
 
-function actionUnnecessaryDiagnosticsFact(uniqueBlockers, blockerRules, provedProof = null) {
-    const hypotheses = actionUnnecessaryDiagnosticHypotheses(uniqueBlockers, blockerRules, provedProof);
-    const proof = uniqueBlockers.length === 0
-        ? (provedProof || ['no_reachable_action_effects'])
-        : [];
-    return fact('movement_action', 'action_unnecessary_diagnostics', uniqueBlockers.length === 0 ? 'proved' : 'candidate', {
+function actionUnnecessaryDiagnosticsFact(uniqueBlockers, blockerRules, hypothesis) {
+    const hypotheses = actionUnnecessaryDiagnosticHypotheses(uniqueBlockers, blockerRules, hypothesis);
+    return fact('movement_action', 'action_unnecessary_diagnostics', 'candidate', {
         value: {
             hypotheses,
             blockers: uniqueBlockers,
             blocker_rules: blockerRules,
         },
         blockers: uniqueBlockers,
-        proof,
         evidence: blockerRules.map(rule => rule.rule_id),
     });
 }
@@ -1223,21 +1221,16 @@ function actionExclusiveRuleReasons(psTagged, rule, reachabilityTaint, direction
     return uniqueSorted(reasons);
 }
 
-function actionUnnecessaryProvedByInputIndependentTurnEffects(psTagged, uniqueBlockers, blockerRules) {
-    const blockers = new Set(uniqueBlockers);
-    void psTagged;
-    if (blockers.size === 0) return true;
-    if (blockers.has('reads_action') || blockers.has('rigid_rule')) return false;
+function actionChangesOnlyTransientObjects(uniqueBlockers, blockerRules) {
+    if (uniqueBlockers.some(reason => reason !== 'autonomous_solver_active_rule'
+        && reason !== 'action_may_mutate_objects')) return false;
 
     const changedObjects = uniqueSorted(blockerRules.flatMap(rule => rule.changed_objects || []));
     const transientChangedObjects = uniqueSorted(blockerRules.flatMap(rule => rule.transient_changed_objects || []));
     const movementEffects = uniqueSorted(blockerRules.flatMap(rule => rule.movement_effects || []));
-    const changesOnlyTransientObjects = changedObjects.length > 0
+    return changedObjects.length > 0
         && sameArray(changedObjects, transientChangedObjects)
         && movementEffects.length === 0;
-    if (changesOnlyTransientObjects) return true;
-
-    return false;
 }
 
 function deriveMovementActionFacts(psTagged) {
@@ -1313,35 +1306,27 @@ function deriveMovementActionFacts(psTagged) {
     const blockerRules = Array.from(blockerRulesById.values())
         .sort((left, right) => left.source_line - right.source_line || compareNumericNames(left.rule_id, right.rule_id));
     const uniqueBlockers = uniqueSorted(blockerRules.flatMap(rule => rule.reasons));
-    const provedByInputIndependentTurnEffects = actionUnnecessaryProvedByInputIndependentTurnEffects(
-        psTagged,
-        uniqueBlockers,
-        blockerRules
-    );
-    const actionUnnecessaryProved = uniqueBlockers.length === 0 || provedByInputIndependentTurnEffects;
-    const reportedBlockers = actionUnnecessaryProved ? [] : uniqueBlockers;
-    const reportedBlockerRules = actionUnnecessaryProved ? [] : blockerRules;
-    const actionUnnecessaryProof = uniqueBlockers.length === 0
-        ? (actionEffectsCoveredByDirectionalInputs
-            ? ['action_effects_covered_by_directional_inputs']
-            : ['no_reachable_action_effects'])
-        : (actionUnnecessaryProved ? ['input_independent_turn_effects_do_not_require_action_input'] : []);
+    // These are diagnostic hypotheses only. Local direction coverage and
+    // transient writes do not establish equivalence of complete turns.
+    // Only the explicit noaction branch above certifies a disabled input.
+    const candidate = uniqueBlockers.length === 0 || actionChangesOnlyTransientObjects(uniqueBlockers, blockerRules);
+    const reportedBlockers = candidate ? [] : uniqueBlockers;
+    const hypothesis = uniqueBlockers.length > 0
+        ? 'input_independent_turn_effects_do_not_require_action_input'
+        : actionEffectsCoveredByDirectionalInputs
+            ? 'action_effects_covered_by_directional_inputs'
+            : 'no_reachable_action_effects';
     return [
         fact('movement_action', 'movements_reachable_from_action_input', 'proved', {
             value: Array.from(possibleMovements).sort(),
             proof: ['conservative_movement_reachability_fixpoint'],
         }),
-        fact('movement_action', 'action_unnecessary', actionUnnecessaryProved ? 'proved' : 'rejected', {
-            value: actionUnnecessaryProved,
+        fact('movement_action', 'action_unnecessary', candidate ? 'candidate' : 'rejected', {
+            value: candidate,
             blockers: reportedBlockers,
-            proof: actionUnnecessaryProof,
             evidence: activeRules.map(rule => rule.id),
         }),
-        actionUnnecessaryDiagnosticsFact(
-            reportedBlockers,
-            reportedBlockerRules,
-            actionUnnecessaryProved ? actionUnnecessaryProof : null
-        ),
+        actionUnnecessaryDiagnosticsFact(reportedBlockers, candidate ? [] : blockerRules, hypothesis),
     ];
 }
 
@@ -1736,6 +1721,7 @@ function deriveSolverHashProjectionFacts(psTagged) {
         .map(object => object.name));
     const blockers = [];
     if (psTagged.game.tags.has_random) blockers.push('random_mechanics');
+    if (psTagged.game.tags.has_again) blockers.push('again_observes_board_change');
     const value = {
         projected_objects: projectedObjects,
         projected_layers: projectedLayers,
@@ -1778,7 +1764,7 @@ function ruleOverlapExposedObjects(psTagged, rule) {
                 : lhsCellExcludesObject(psTagged, joint, objectName);
             if (earlierNoop) continue;
             const laterDefinite = requiredPresentObjectSet(later.lhsCell).has(objectName)
-                || !cellCouldContainObjectBefore(psTagged, presentObjectSet(later.lhsCell), absentObjectSet(later.lhsCell), objectName);
+                || lhsCellExcludesObject(psTagged, later.lhsCell, objectName);
             if (laterDefinite) exposed.add(objectName);
         }
     }
@@ -1851,9 +1837,10 @@ function cellObjectWrites(psTagged, lhsCell, rhsCell) {
     return { sets, clears };
 }
 
-// True when every board cell matching these LHS terms lacks the object.
-function lhsCellExcludesObject(psTagged, lhsTerms, objectName) {
-    if (absentObjectSet(lhsTerms).has(objectName)) return true;
+// Only a term forced onto this layer excludes a sibling. A multi-layer OR
+// can match elsewhere while an unrelated object occupies this slot.
+function lhsCellExcludesObject(psTagged, lhsTerms, objectName, absent = absentObjectSet(lhsTerms)) {
+    if (absent.has(objectName)) return true;
     const layer = layerForObject(psTagged, objectName);
     return lhsTerms.some(term => term.kind === 'present' && termObjects(term).length > 0
         && termObjects(term).every(name => layerForObject(psTagged, name) === layer)
@@ -1936,7 +1923,7 @@ function ruleCountEffectObjects(psTagged, rule) {
                 const rhsInferredObject = rhsInferredPresent.has(objectName);
                 const rhsPreservesObject = !rhsAbsent.has(objectName)
                     && (rhsRequiredPresent.has(objectName) || rhsInferredObject);
-                const couldContainObject = cellCouldContainObjectBefore(psTagged, lhsPresent, lhsAbsent, objectName);
+                const couldContainObject = !lhsCellExcludesObject(psTagged, lhsCell, objectName, lhsAbsent);
 
                 if (rhsPreservesObject) {
                     if (!couldContainObject) {
@@ -2517,14 +2504,18 @@ function objectWriteNames(psTagged, rule) {
     return names;
 }
 
-function tagCosmeticObjects(psTagged) {
-    const nonCosmetic = new Set(playerObjectNameSet(psTagged));
+function cosmeticRootObjects(psTagged) {
+    const roots = playerObjectNameSet(psTagged);
 
     for (const win of psTagged.winconditions) {
-        addValues(nonCosmetic, win.tags.objects_matched);
-        addValues(nonCosmetic, win.tags.object_absences_matched);
+        addValues(roots, win.tags.objects_matched);
+        addValues(roots, win.tags.object_absences_matched);
     }
+    return roots;
+}
 
+function tagCosmeticObjects(psTagged) {
+    const nonCosmetic = cosmeticRootObjects(psTagged);
     for (const { rule } of allRuleEntries(psTagged)) {
         if (rule.tags.cosmetic) continue;
         addValues(nonCosmetic, rule.tags.objects_matched);
@@ -2608,7 +2599,9 @@ function tagCosmeticRules(psTagged) {
     const allRules = allRuleEntries(psTagged).map(entry => entry.rule);
     const nonCosmetic = new Set();
     const pending = [];
-    const playerObjects = playerObjectNameSet(psTagged);
+    // Movement resolution reads the whole collision layer. Follow those
+    // dependencies at each step, including blockers of intermediate movers.
+    const rootObjects = objectNamesWithLayerSiblings(psTagged, cosmeticRootObjects(psTagged));
     const affectIndex = buildCosmeticRuleAffectIndex(allRules);
 
     function markNonCosmetic(rule) {
@@ -2620,19 +2613,8 @@ function tagCosmeticRules(psTagged) {
     for (const rule of allRules) {
         if (rule.summary.semantic_commands.some(cmd => NON_COSMETIC_COMMANDS.has(cmd))) {
             markNonCosmetic(rule);
-        } else if (ruleCanAffectObjectReadSet(rule, playerObjects)) {
+        } else if (ruleCanAffectObjectReadSet(rule, rootObjects)) {
             markNonCosmetic(rule);
-        }
-    }
-
-    for (const rule of allRules) {
-        if (nonCosmetic.has(rule.id)) continue;
-        for (const win of psTagged.winconditions) {
-            const winReadSet = new Set([...win.tags.objects_matched, ...win.tags.object_absences_matched]);
-            if (ruleCanAffectObjectReadSet(rule, winReadSet)) {
-                markNonCosmetic(rule);
-                break;
-            }
         }
     }
 
@@ -2640,7 +2622,7 @@ function tagCosmeticRules(psTagged) {
     const propagatedMovements = new Set();
     for (let index = 0; index < pending.length; index++) {
         const rule = pending[index];
-        for (const objectName of cosmeticRuleReadObjects(rule)) {
+        for (const objectName of objectNamesWithLayerSiblings(psTagged, cosmeticRuleReadObjects(rule))) {
             if (propagatedObjects.has(objectName)) continue;
             propagatedObjects.add(objectName);
             for (const affectingRule of affectIndex.byObject.get(objectName) || []) {
@@ -2911,10 +2893,6 @@ function layerObjectsForObject(psTagged, objectName) {
     return collisionLayer ? collisionLayer.objects : [];
 }
 
-function objectsInLayer(psTagged, objectNames, layer) {
-    return Array.from(objectNames).filter(objectName => layerForObject(psTagged, objectName) === layer);
-}
-
 function objectCanCoexistWithRequiredObjects(psTagged, requiredObjects, objectName) {
     const objectLayer = layerForObject(psTagged, objectName);
     for (const requiredObject of requiredObjects) {
@@ -2923,12 +2901,6 @@ function objectCanCoexistWithRequiredObjects(psTagged, requiredObjects, objectNa
         }
     }
     return true;
-}
-
-function cellCouldContainObjectBefore(psTagged, lhsPresent, lhsAbsent, objectName) {
-    if (lhsAbsent.has(objectName)) return false;
-    const lhsPresentOnLayer = objectsInLayer(psTagged, lhsPresent, layerForObject(psTagged, objectName));
-    return lhsPresentOnLayer.length === 0 || lhsPresentOnLayer.includes(objectName);
 }
 
 function maxCellsInRows(leftRow, rightRow) {
@@ -2989,12 +2961,6 @@ function ruleFlowWrites(psTagged, rule) {
                 // write. Matches native's objectsPresent-based preserve check.
                 const lhsPresentObjects = requiredPresentObjectSet(lhsCell);
                 const lhsMatchedPresent = presentObjectSet(lhsCell, lhsAbsent);
-                // Layer occupancy for "could this sibling have been here before?"
-                // must use the raw present set (NOT minus the `no` set). In a dead
-                // `X` + `no X` branch the slot is still occupied by X, so a
-                // same-layer sibling could not also be there and is not overwritten.
-                // Matches native's objectsPresent-based reachability gate.
-                const lhsOccupiedPresent = presentObjectSet(lhsCell);
                 const rhsInferredPresent = inferredRhsPropertyObjectSet(psTagged, lhsCell, rhsCell);
                 const rhsCellDefinitePresent = requiredPresentObjectSet(rhsCell);
                 const lhsProperties = lhsCell.filter(term =>
@@ -3040,14 +3006,14 @@ function ruleFlowWrites(psTagged, rule) {
                         for (const objectName of rhsTermObjects) {
                             for (const sibling of layerObjectsForObject(psTagged, objectName)) {
                                 if (sibling === objectName || rhsCellDefinitePresent.has(sibling)) continue;
-                                if (cellCouldContainObjectBefore(psTagged, lhsOccupiedPresent, lhsAbsent, sibling)) {
+                                if (!lhsCellExcludesObject(psTagged, lhsCell, sibling, lhsAbsent)) {
                                     objectAbsent.add(sibling);
                                 }
                             }
                         }
                     } else if (term.kind === 'absent') {
                         for (const objectName of termObjects(term)) {
-                            if (cellCouldContainObjectBefore(psTagged, lhsOccupiedPresent, lhsAbsent, objectName)) {
+                            if (!lhsCellExcludesObject(psTagged, lhsCell, objectName, lhsAbsent)) {
                                 objectAbsent.add(objectName);
                             }
                         }
@@ -3928,18 +3894,10 @@ function movementRootRuleIds(rules) {
 }
 
 function movementCollisionRootRuleIds(psTagged, rules) {
-    const moverLayers = new Set(Array.from(psTagged.objects_originating_movement || [])
-        .map(objectName => layerForObject(psTagged, objectName))
-        .filter(layer => layer !== null));
-    const movementLayerObjects = new Set((psTagged.objects || [])
-        .filter(object => moverLayers.has(object.layer))
-        .map(object => object.name));
+    const movementLayerObjects = objectNamesWithLayerSiblings(psTagged, psTagged.objects_originating_movement);
     return uniqueSorted(rules
-        .filter(rule => {
-            const writes = ruleFlowWrites(psTagged, rule);
-            return Array.from(writes.object_present).some(objectName => movementLayerObjects.has(objectName))
-                || Array.from(writes.object_absent).some(objectName => movementLayerObjects.has(objectName));
-        })
+        .filter(rule => rule.tags.objects_written.some(name => movementLayerObjects.has(name))
+            || rule.tags.objects_erased.some(name => movementLayerObjects.has(name)))
         .map(rule => rule.id));
 }
 
@@ -3974,10 +3932,16 @@ function deriveWinRelevanceFacts(psTagged) {
     // that creates or removes an object on any mover layer can open or close a
     // route even when no PuzzleScript rule reads that object directly.
     const movementCollisionRoots = movementCollisionRootRuleIds(psTagged, rules);
+    // AGAIN runs only if the full board changed. Even a write no other
+    // rule reads can determine whether the next turn happens.
+    const boardChangeRoots = psTagged.game.tags.has_again
+        ? rules.filter(rule => rule.tags.object_mutating).map(rule => rule.id)
+        : [];
     const rootRuleIds = uniqueSorted(directWinRoots.concat(
         semanticRoots,
         movementRoots,
-        movementCollisionRoots
+        movementCollisionRoots,
+        boardChangeRoots
     ));
     const relevantRuleIds = backwardRelevantRuleIds(rootRuleIds, relevanceEdges);
     const relevantSet = new Set(relevantRuleIds);
@@ -3997,6 +3961,7 @@ function deriveWinRelevanceFacts(psTagged) {
             semantic_root_rule_ids: semanticRoots,
             movement_root_rule_ids: movementRoots,
             movement_collision_root_rule_ids: movementCollisionRoots,
+            board_change_root_rule_ids: boardChangeRoots,
         },
         proof: ['backward_relevance_slice_from_winflow_semantic_movement_collision_roots_and_conservative_dependencies'],
         evidence: relevantRuleIds,

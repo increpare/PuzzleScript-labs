@@ -2,7 +2,8 @@
 'use strict';
 
 const assert = require('assert');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
+const os = require('os');
 const fs = require('fs');
 const path = require('path');
 const { loadPuzzleScript } = require('./js_oracle/lib/puzzlescript_node_env');
@@ -36,6 +37,43 @@ function assertThrows(fn, msg) {
         }
     }
     assert.ok(threw, 'expected throw');
+}
+
+function checkAuditRegressions(runner) {
+    const { cases } = require('../../docs/solver-forensics/2026-12-20-static-analysis-audit.json');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'solver-parity-'));
+    const args = id => [runner, dir, '--game', id + '.txt', '--strategy', 'bfs', '--timeout-ms', '3000',
+        '--no-solutions', '--quiet', '--json', '--solver-opt-parity'];
+    try {
+        for (const [id, length] of Object.entries({
+            action: 1, partial: 1, aggregate: 1, players: 1, transient: 1, command: 1,
+            again: 2, switch: 3, property: 2,
+        })) {
+            const source = cases[id].source;
+            fs.writeFileSync(path.join(dir, id + '.txt'), source);
+            const report = analyzeSource(source);
+            const fact = report.facts.movement_action.find(f => f.id === 'action_unnecessary');
+            assert.notStrictEqual(fact.status, 'proved', id);
+            const flags = ['--solver-opt', 'all', '--solver-static-hash', '--solver-hash-projection-parity'];
+            const [row] = JSON.parse(execFileSync(process.execPath, [...args(id), ...flags])).results;
+            assert.strictEqual(row.solver_opt_parity.status, 'passed', id);
+            assert.strictEqual(row.status, 'solved', id);
+            assert.strictEqual(row.solution_length, length, id);
+            assert.strictEqual(row.inserted_noaction_metadata, 0, id);
+            if (id === 'again') assert.strictEqual(row.solver_hash_projection_projected_objects, 0);
+        }
+        // Deliberately break search while leaving the rules replayable.
+        for (const [id, message] of [
+            ['action', /status mismatch .*baseline=solved optimized=exhausted/],
+            ['players', /BFS length mismatch .*baseline=1 optimized=3/],
+        ]) {
+            const child = spawnSync(process.execPath, [...args(id), '--force-noaction'], { encoding: 'utf8' });
+            assert.notStrictEqual(child.status, 0, id);
+            assert.match(child.stderr, message);
+        }
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
 }
 
 function run() {
@@ -126,7 +164,7 @@ function run() {
     assert.strictEqual(nestGated.gated, true);
     assert.ok(formatSolverOptimizationHumanSuffixFromTotals({ solver_optimization_gated: true }).includes('opt_gated=1'));
 
-    assert.deepStrictEqual(parseSolverOptPassList('all'), { inert: true, cosmetic: true, cosmeticRules: true, merge: true, action: true, winRelevance: true });
+    assert.deepStrictEqual(parseSolverOptPassList('all'), { inert: true, cosmetic: true, cosmeticRules: true, merge: true, action: false, winRelevance: true });
     assert.deepStrictEqual(parseSolverOptPassList('inert,cosmetic'), { inert: true, cosmetic: true, cosmeticRules: false, merge: false, action: false, winRelevance: false });
     assert.deepStrictEqual(parseSolverOptPassList('cosmetic-rules'), { inert: false, cosmetic: false, cosmeticRules: true, merge: false, action: false, winRelevance: false });
     assert.deepStrictEqual(parseSolverOptPassList('win-relevance'), {
@@ -209,47 +247,23 @@ function run() {
         2,
     );
 
-    const actionReport = {
-        status: 'ok',
-        facts: {
-            movement_action: [{ id: 'action_unnecessary', status: 'proved' }],
-        },
-    };
-    const actionState = { invalid: 0, metadata: [] };
-    createSolverOptimizationHook(actionReport, { action: true })(actionState);
-    assert.ok(actionState.metadata.includes('noaction'), 'action pass should insert noaction metadata when action_unnecessary is proved');
-    assert.strictEqual(actionState.solverOptimizationTelemetry.inserted_noaction_metadata, 1);
-
-    const actionUnnecessaryReport = {
-        status: 'ok',
-        facts: {
-            movement_action: [{
-                id: 'action_unnecessary',
-                status: 'proved',
-                proof: ['action_effects_covered_by_directional_inputs'],
-            }],
-        },
-    };
-    const solverActionState = { invalid: 0, metadata: [] };
-    createSolverOptimizationHook(actionUnnecessaryReport, { action: true })(solverActionState);
-    assert.ok(
-        solverActionState.metadata.includes('noaction'),
-        'solver action pass should insert noaction when action is unnecessary even if it has a direction-covered effect',
-    );
-
-    const gameActionState = { invalid: 0, metadata: [] };
-    createSolverOptimizationHook(actionUnnecessaryReport, { action: true }, { actionNoactionMode: 'game' })(gameActionState);
-    assert.ok(
-        !gameActionState.metadata.includes('noaction'),
-        'game action pass should not insert noaction when action has a direction-covered effect',
-    );
-
-    const rejectedActionState = { invalid: 0, metadata: [] };
-    createSolverOptimizationHook({
-        status: 'ok',
-        facts: { movement_action: [{ id: 'action_unnecessary', status: 'rejected' }] },
-    }, { action: true })(rejectedActionState);
-    assert.ok(!rejectedActionState.metadata.includes('noaction'), 'action pass should not insert noaction when action_unnecessary is rejected');
+    // Reports from older analyzers can still have 'proved' here. A direct
+    // hook call can bypass effectiveSolverPassesForHook entirely.
+    const actionPass = parseSolverOptPassList('action');
+    assert.strictEqual(actionPass.action, true);
+    for (const id of ['action_unnecessary', 'action_noop']) {
+        for (const proof of ['action_effects_covered_by_directional_inputs', 'no_reachable_action_effects',
+            'input_independent_turn_effects_do_not_require_action_input', 'noaction_metadata_disables_action_input']) {
+            const report = { status: 'ok', facts: { movement_action: [{ id, status: 'proved', value: true, proof: [proof] }] } };
+            assert.strictEqual(effectiveSolverPassesForHook(report, actionPass).action, false);
+            for (const metadata of [[], {}, ['noaction', true], { noaction: true }]) {
+                const state = { invalid: 0, metadata: structuredClone(metadata) };
+                createSolverOptimizationHook(report, actionPass)(state);
+                assert.deepStrictEqual(state.metadata, metadata);
+                assert.strictEqual(state.solverOptimizationTelemetry.inserted_noaction_metadata, 0);
+            }
+        }
+    }
 
     const inertLine = new Set([42]);
     assert.strictEqual(
@@ -919,8 +933,9 @@ PT
     ));
     assert.strictEqual(actionOptimized.results[0].status, 'solved');
     assert.strictEqual(actionBaseline.results[0].solution_length, actionOptimized.results[0].solution_length);
-    assert.ok(actionOptimized.results[0].generated < actionBaseline.results[0].generated, 'action-unnecessary static pass should prune solver action branches');
-    assert.strictEqual(actionOptimized.results[0].inserted_noaction_metadata, 1);
+    assert.strictEqual(actionOptimized.results[0].generated, actionBaseline.results[0].generated);
+    assert.strictEqual(actionOptimized.results[0].inserted_noaction_metadata, 0);
+    assert.strictEqual(actionOptimized.results[0].solver_optimization_gated, true);
 
     const actionForcedNoaction = JSON.parse(execFileSync(
         process.execPath,
@@ -938,6 +953,9 @@ PT
     ));
     assert.strictEqual(actionForcedNoaction.results[0].status, 'solved');
     assert.strictEqual(actionBaseline.results[0].solution_length, actionForcedNoaction.results[0].solution_length);
+
+    assert.ok(actionForcedNoaction.results[0].generated < actionBaseline.results[0].generated);
+    checkAuditRegressions(runner);
 
     const winRelevancePayload = JSON.parse(execFileSync(
         process.execPath,

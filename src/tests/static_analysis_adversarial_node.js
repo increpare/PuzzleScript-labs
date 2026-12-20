@@ -149,7 +149,7 @@ function ok(condition, message) {
 }
 
 // --- action_unnecessary is relative to the cosmetic projection. --------------
-// With no win conditions every effect is cosmetic, so action may be proved
+// With no win conditions every effect is cosmetic, so action may be considered
 // unnecessary even though raw states differ. Adding win conditions makes the
 // turn-counter solver-visible and the claim must flip to rejected, because
 // action is the only "wait" move.
@@ -162,13 +162,13 @@ function ok(condition, message) {
         levels: '#######\n#.....#\n#..P..#\n#..1.G#\n#######',
     };
     const cosmeticOnly = staticContractForSource(game(base), 'adversarial:counter_no_wins');
-    ok(cosmeticOnly.actionUnnecessaryProved === true,
-        'without win conditions the turn counter is cosmetic, so action may be proved unnecessary');
+    ok(cosmeticOnly.actionUnnecessaryCandidate && !cosmeticOnly.actionUnnecessaryProved,
+        'without win conditions the turn counter is cosmetic, so action may be considered unnecessary');
     const solverVisible = staticContractForSource(
         game({ ...base, wins: 'Some T4\nAll Player on Goal' }),
         'adversarial:counter_with_wins'
     );
-    ok(solverVisible.actionUnnecessaryProved === false,
+    ok(!solverVisible.actionUnnecessaryCandidate && !solverVisible.actionUnnecessaryProved,
         'with win conditions the turn counter is solver-visible and action (the only wait move) must not be proved unnecessary');
     runContract('adversarial:counter_with_wins', game({ ...base, wins: 'Some T4\nAll Player on Goal' }), [3, 4], 9);
 }

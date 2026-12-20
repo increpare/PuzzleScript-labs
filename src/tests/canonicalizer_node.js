@@ -482,7 +482,11 @@ const actionOptimized = canonicalizeSource(actionUnnecessaryOptimizationSource, 
     staticOptimizations: 'action',
 });
 assert.strictEqual(actionBaseline.metadata.some(item => item.key === 'noaction'), false, 'baseline canonicalization should not synthesize noaction');
-assert.strictEqual(actionOptimized.metadata.some(item => item.key === 'noaction'), true, 'static action optimization should synthesize noaction metadata');
+assert.deepStrictEqual(actionOptimized.metadata, actionBaseline.metadata, 'action selectors preserve authored metadata');
+const explicitNoaction = canonicalizeSource('noaction\n' + actionUnnecessaryOptimizationSource, 'semantic', {
+    staticOptimizations: 'all',
+});
+assert.ok(explicitNoaction.metadata.some(item => item.key === 'noaction'));
 
 const actionCoveredByDirectionSource = actionUnnecessaryOptimizationSource.replace(
     '=====\nRULES\n=====\n\n',
@@ -502,7 +506,7 @@ const actionStaticAnalysisOptions = captureStaticAnalysisOptions(() => {
         staticOptimizations: 'action',
     });
 });
-assert.deepStrictEqual(actionStaticAnalysisOptions.familyFilter, ['movement_action'], 'action static optimization should request only movement_action facts');
+assert.deepStrictEqual(actionStaticAnalysisOptions.familyFilter, [], 'disabled Action optimization needs no proof');
 
 function countNumericLocaleCompareCalls(fn) {
     const originalLocaleCompare = String.prototype.localeCompare;

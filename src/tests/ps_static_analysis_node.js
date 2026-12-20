@@ -6,7 +6,8 @@ const fs = require('fs');
 const path = require('path');
 
 const { analyzeSource } = require('./ps_static_analysis');
-const { loadPuzzleScript } = require('./js_oracle/lib/puzzlescript_node_env');
+const { loadPuzzleScript, stripHTMLTags } = require('./js_oracle/lib/puzzlescript_node_env');
+const { ensureRuleProbeState } = require('./lib/static_analysis_intra_turn_oracle');
 
 const SIMPLE_GAME = `
 title Static Analysis Simple
@@ -174,14 +175,14 @@ assert.strictEqual(
 );
 
 assert.deepStrictEqual(
-    report.ps_tagged.properties.find(property => property.name === 'avatar').members,
+    report.ps_tagged.properties.find(property => property.canonical_name === 'avatar').members,
     ['Hero'],
     'ps_tagged should expose legend synonym members'
 );
 assert.deepStrictEqual(
-    report.ps_tagged.properties.find(property => property.name === 'avatar'),
+    report.ps_tagged.properties.find(property => property.canonical_name === 'avatar'),
     {
-        name: 'avatar',
+        name: 'Avatar',
         canonical_name: 'avatar',
         kind: 'synonym',
         members: ['Hero'],
@@ -630,9 +631,9 @@ h.g
 
 const mergeable = analyzeSource(MERGEABLE_GAME, { sourcePath: 'mergeable.txt' });
 assert.deepStrictEqual(
-    mergeable.ps_tagged.properties.find(property => property.name === 'body'),
+    mergeable.ps_tagged.properties.find(property => property.canonical_name === 'body'),
     {
-        name: 'body',
+        name: 'Body',
         canonical_name: 'body',
         kind: 'property',
         members: ['BodyH', 'BodyV'],
@@ -1247,7 +1248,7 @@ assert.strictEqual(
     'a same-cell overlap rule the engine rejects must not be analyzed'
 );
 assert.ok(
-    engineInvalidOverlap.errors.some(error => /can't overlap/i.test(error)),
+    engineInvalidOverlap.errors.some(error => /can't overlap/i.test(stripHTMLTags(error))),
     'compile_error should surface the engine overlap diagnostic'
 );
 assert.strictEqual(engineInvalidOverlap.ps_tagged, null, 'rejected game should expose no ps_tagged');
@@ -1508,7 +1509,7 @@ function assertActionUnnecessaryAfterReplay(source, inputs, options = {}) {
     const analysis = analyzeSource(source, { sourcePath: options.sourcePath || 'action_unnecessary_runtime.txt' });
     const actionUnnecessary = analysis.facts.movement_action.find(item => item.id === 'action_unnecessary');
     assert.ok(actionUnnecessary, 'runtime fixture should emit action_unnecessary fact');
-    assert.strictEqual(actionUnnecessary.status, 'proved', 'runtime fixture should prove action_unnecessary before replay checks');
+    assert.strictEqual(actionUnnecessary.status, 'candidate', 'runtime fixture should identify a candidate for replay checks');
 
     const levelIndex = options.levelIndex || 0;
     const assertActionIsRedundant = (label, prefixInputs) => {
@@ -1867,14 +1868,14 @@ function assertCastleClosetActionUnnecessaryRejected() {
 }
 
 function assertKnownActionUnnecessaryClassifications() {
-    const expectedStrictStaticProved = [
+    const expectedActionCandidates = [
         'dollyban.txt',
         'Wand Spinner.txt',
     ];
-    for (const fileName of expectedStrictStaticProved) {
+    for (const fileName of expectedActionCandidates) {
         const analysis = analyzeSource(solverTestSource(fileName), { sourcePath: fileName });
         const actionUnnecessary = analysis.facts.movement_action.find(item => item.id === 'action_unnecessary');
-        assert.strictEqual(actionUnnecessary.status, 'proved', `${fileName} should prove strict static action_unnecessary`);
+        assert.strictEqual(actionUnnecessary.status, 'candidate', `${fileName} should be a candidate for action redundancy`);
     }
 
     const expectedStrictStaticRejected = [
@@ -2072,6 +2073,7 @@ function assertMatchInteractionCertificates() {
             ], tags, `${text}: lowered compiler and semantic analysis should agree`);
             assert.strictEqual(rule.skipOtherMatchRecheck, !tags[0],
                 `${text}: compiler certificate should select the generated fast path`);
+            ensureRuleProbeState(level);
             state.calculateRowColMasks(level);
             const before = Array.from(rule.findMatches(level)[0] || []);
             assert.ok(before.length > 0, `${text}: needs an initial match`);
@@ -2144,6 +2146,7 @@ function assertMatchInteractionCertificates() {
                   level.setCell(index, cell);
               }
               level.movements.fill(0);
+              ensureRuleProbeState(level);
               state.calculateRowColMasks(level);
               const previousInputSpecialization = inputSpecializationActive;
               inputSpecializationActive = false;

@@ -9,8 +9,7 @@ function psCompileSemantic(str, includeWinConditions = true, optimizationOptions
         const optimizer = optimizationOptions && optimizationOptions.staticAnalysisReport
             ? optimizerAPI.createSolverOptimizationHook(
                 optimizationOptions.staticAnalysisReport,
-                optimizationOptions.passes || {},
-                { actionNoactionMode: optimizationOptions.actionNoactionMode || 'solver' }
+                optimizationOptions.passes || {}
             )
             : null;
         const processor = new codeMirrorFn();

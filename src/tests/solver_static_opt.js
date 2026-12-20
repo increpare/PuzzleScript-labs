@@ -3,7 +3,7 @@
 /**
  * Solver-only static optimizations for compiled PuzzleScript state.
  *
- * Six independent passes, all opt-in via createSolverOptimizationHook(report, passes):
+ * Five independent passes, all opt-in via createSolverOptimizationHook(report, passes):
  *
  *   inert    — drop rules whose only effect is firing a sound or showing a
  *              message (sfx0..sfx10, message). These can't change game state,
@@ -15,10 +15,6 @@
  *   merge    — fold mergeability-candidate object pairs into a single canonical
  *              name (alphabetically first). Identical objects are equivalent
  *              for the solver.
- *   action   — insert noaction metadata when static analysis proves ACTION
- *              input is unnecessary for the solver/generator. Game-facing
- *              callers can request stricter insertion that avoids changing
- *              action inputs with direction-covered in-game effects.
  *   winRelevance — drop solver-active rules outside the proved win_relevance
  *              backward slice. This is solver-only and parity-gated by callers.
  *
@@ -878,6 +874,8 @@ function ruleSourceLinesByStaticRuleId(report) {
 
 function winRelevanceIrrelevantRuleSourceLines(report) {
     const lines = new Set();
+    // Older reports did not include AGAIN's whole-board read in the slice.
+    if (report?.ps_tagged?.game?.tags?.has_again) return lines;
     const fact = winRelevanceFact(report);
     const value = fact && fact.value;
     if (!fact || fact.status !== 'proved' || !value || !Array.isArray(value.irrelevant_rule_ids)) {
@@ -1088,55 +1086,19 @@ function passMerge(state, report, telemetry) {
     rebuildAfterStructuralEdit(state, alias);
 }
 
-function movementActionFact(report, id) {
-    const facts = report && report.facts && report.facts.movement_action;
-    if (!Array.isArray(facts)) return false;
-    return facts.find(fact => fact && fact.id === id) || null;
-}
-
-function actionUnnecessaryFact(report) {
-    return movementActionFact(report, 'action_unnecessary')
-        || movementActionFact(report, 'action_noop');
-}
-
+// Keep the report helper for callers reading archived analyses. The only
+// reliable positive answer describes metadata the author already supplied.
+// Even that fact must never change metadata on another compiled state.
 function actionUnnecessaryProved(report) {
-    const actionFact = actionUnnecessaryFact(report);
-    return !!(actionFact && actionFact.status === 'proved');
-}
-
-function actionNoactionSafeForGame(report) {
-    const actionFact = actionUnnecessaryFact(report);
-    if (!actionFact || actionFact.status !== 'proved') return false;
-    const proof = new Set(actionFact.proof || []);
-    return !proof.has('action_effects_covered_by_directional_inputs');
-}
-
-function passActionNoop(state, report, telemetry, options = {}) {
-    const actionMode = options.actionNoactionMode || 'solver';
-    const canInsert = actionMode === 'game'
-        ? actionNoactionSafeForGame(report)
-        : actionUnnecessaryProved(report);
-    if (!canInsert) return;
-    if (Array.isArray(state.metadata)) {
-        for (let index = 0; index < state.metadata.length; index += 2) {
-            if (state.metadata[index] === 'noaction') return;
-        }
-        state.metadata.push('noaction', true);
-        telemetry.inserted_noaction_metadata += 1;
-        return;
-    }
-    if (!state.metadata || typeof state.metadata !== 'object') {
-        state.metadata = {};
-    }
-    if (!Object.prototype.hasOwnProperty.call(state.metadata, 'noaction')) {
-        state.metadata.noaction = true;
-        telemetry.inserted_noaction_metadata += 1;
-    }
+    const facts = report && report.facts && report.facts.movement_action;
+    return Array.isArray(facts) && facts.some(fact => fact && fact.id === 'action_unnecessary'
+        && fact.status === 'proved' && fact.value === true
+        && Array.isArray(fact.proof) && fact.proof.includes('noaction_metadata_disables_action_input'));
 }
 
 // ---------- Pass orchestration ----------
 
-function createSolverOptimizationHook(staticAnalysisReport, passes, options = {}) {
+function createSolverOptimizationHook(staticAnalysisReport, passes) {
     const p = passes || {};
     return (compiledState) => {
         const telemetry = defaultTelemetry();
@@ -1181,11 +1143,6 @@ function createSolverOptimizationHook(staticAnalysisReport, passes, options = {}
             passMerge(compiledState, staticAnalysisReport, telemetry);
             telemetry.ms_merge += nowFn() - t0;
         }
-        if (p.action) {
-            const t0 = nowFn();
-            passActionNoop(compiledState, staticAnalysisReport, telemetry, options);
-            telemetry.ms_action += nowFn() - t0;
-        }
         compiledState.solverOptimizationTelemetry = telemetry;
     };
 }
@@ -1208,7 +1165,7 @@ function parseSolverOptPassList(arg) {
     };
     const parts = String(arg || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
     if (parts.includes('all')) {
-        passes.inert = passes.cosmetic = passes.cosmeticRules = passes.merge = passes.action = passes.winRelevance = true;
+        passes.inert = passes.cosmetic = passes.cosmeticRules = passes.merge = passes.winRelevance = true;
         return passes;
     }
     for (const p of parts) {
@@ -1241,7 +1198,9 @@ function effectiveSolverPassesForHook(staticAnalysisReport, passes) {
         cosmetic: !!p.cosmetic && reportOk,
         cosmeticRules: !!p.cosmeticRules && reportOk,
         merge: !!p.merge && reportOk,
-        action: !!p.action && reportOk,
+        // Accept the old selector, but never synthesize noaction. Inferred
+        // direction coverage can lose wins and increase shortest paths.
+        action: false,
         winRelevance: !!p.winRelevance && reportOk,
     };
 }
@@ -1349,7 +1308,7 @@ module.exports = {
     mergeabilityCandidatePairs,
     mergeMutationObjectNames,
     actionUnnecessaryProved,
-    actionNoactionSafeForGame,
+    actionNoactionSafeForGame: actionUnnecessaryProved,
     runtimeObjectNameForStaticName,
     buildMergeAliasMap,
     applyNameSubstitutionToWinconditions: (state, renameFn) => {

@@ -1,5 +1,15 @@
 'use strict';
 
+// Direct rule calls and pre-turn setup probes bypass simulateInput. Keep
+// accumulated sound masks and the turn's RNG when probing mid-turn.
+function ensureRuleProbeState(board) {
+    board.randomGen ??= RandomGen;
+    board.sounds ??= {
+        created: new BitVec(STRIDE_OBJ), destroyed: new BitVec(STRIDE_OBJ),
+        canMove: [], cantMove: [],
+    };
+}
+
 // Test-only, deliberately slow reference execution. Never use tryApply's match
 // recheck elision, group wake pruning, input specialization or rescan shortcut.
 // Replacement/match code is shared with the real engine; scheduling is not.
@@ -93,6 +103,7 @@ function createIntraTurnOracle(report, options = {}) {
         level = probeLevel;
         RandomGen = cloneRng(RandomGen);
         level.randomGen = actualLevel.randomGen === actualRng ? RandomGen : cloneRng(actualLevel.randomGen);
+        ensureRuleProbeState(level);
         suspended++;
         try { return fn(); }
         finally {
@@ -411,4 +422,4 @@ function createIntraTurnOracle(report, options = {}) {
         stats: () => JSON.parse(JSON.stringify(counts)) };
 }
 
-module.exports = { createIntraTurnOracle };
+module.exports = { createIntraTurnOracle, ensureRuleProbeState };

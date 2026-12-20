@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { analyzeSource } = require('./ps_static_analysis');
 const { loadPuzzleScript } = require('./js_oracle/lib/puzzlescript_node_env');
+const { ensureRuleProbeState } = require('./lib/static_analysis_intra_turn_oracle');
 const fixture = fs.readFileSync(path.join(__dirname, 'static_analysis_testdata/rule_tags/match-interactions.txt'), 'utf8');
 const pusher = fs.readFileSync(path.join(__dirname, 'static_analysis_testdata/rulegroup_flow/rulegroup-pusher-style.txt'), 'utf8');
 const sourceFor = (rules, board = 'aaa\nm..') => fixture
@@ -100,6 +101,7 @@ test('a singleton with conflicting overlapping tuples must keep rescanning', () 
     compileGame(sourceFor('right [ alpha | alpha ] -> [ right alpha | left alpha ]', 'aaa'));
     const rule = state.rules[0][0];
     assert.equal(rule.skipSingleRuleGroupRescan, false);
+    ensureRuleProbeState(level);
     state.calculateRowColMasks(level);
     const previous = inputSpecializationActive;
     inputSpecializationActive = false;

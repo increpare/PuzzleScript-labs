@@ -611,7 +611,8 @@ function usage(exitCode) {
         '  --solver-hash-projection: project certified solver_hash_projection object bits out of visited-state hashes. --solver-hash-projection-parity pairs each run with a baseline solve and replay check.\n' +
         '  --solver-certified-wake-prune: opt into certified movement wake-mask pruning from static analysis facts.\n' +
         '  --solver-wake-prune-counters: copy opt-in incremental/certified wake-prune counters into solver JSON and bench-store rows.\n' +
-        '  Static solver optimizations (off by default): --solver-optimize-static enables inert-command-only rule pruning. --solver-opt selects passes (inert, cosmetic, cosmetic-rules, merge, action, win-relevance, or all). --solver-opt-parity re-solves each level without optimizations first and fails on status/solution mismatch vs optimized compile.\n' +
+        '  Static solver optimizations (off by default): --solver-optimize-static enables inert-command-only rule pruning. --solver-opt selects passes (inert, cosmetic, cosmetic-rules, merge, win-relevance, or all). The legacy action pass is disabled and accepted for compatibility.\n' +
+        '  --solver-opt-parity compares completed outcomes and BFS lengths against the unoptimized game, including before --force-noaction. Both parity modes cross-replay solutions and mark timeouts inconclusive.\n' +
         '  --force-noaction injects noaction metadata before compiling, for A/B candidate vetting.\n' +
         '  --adaptive-step-cost: after a small timing probe, bias expensive-step levels toward greedy search.\n';
     (exitCode === 0 ? process.stdout : process.stderr).write(message);
@@ -3564,7 +3565,8 @@ function stepSolverAction(action, stepProfile = null) {
             }
         }
         settleAgain(stepProfile);
-        const solved = changed && (curlevel !== beforeLevel || (!beforeTitle && titleScreen));
+        // A win command can finish the level without changing any object bits.
+        const solved = curlevel !== beforeLevel || (!beforeTitle && titleScreen);
         return { changed, solved };
     } finally {
         currentSolverStepProfile = previousStepProfile;
@@ -3598,9 +3600,11 @@ function replaySolutionOnCurrentCompiledState(game, levelIndex, solution) {
         }
         for (let index = 0; index < solution.length; index++) {
             const token = solution[index];
-            const action = ACTIONS_WITH_ACTION.find(candidate => candidate.token === token);
+            const actions = textMode ? ACTIONS_WITH_ACTION : solverActionsForGame();
+            const action = actions.find(candidate => candidate.token === token);
             if (!action) {
-                return { status: 'invalid_solution', steps: index, error: `unknown action token: ${token}` };
+                const error = token === 'action' ? 'action disabled by noaction' : `unknown action token: ${token}`;
+                return { status: 'invalid_solution', steps: index, error };
             }
             const step = stepSolverAction(action);
             if (step.solved) {
@@ -3869,7 +3873,8 @@ function runNaivePsPlusSolver(game, levelIndex, timeoutMs, compileMs, options, r
             const beforeRestartTarget = restartTarget;
             const stepResult = stepSolverAction(action, modeResult);
             return {
-                changed: stepResult.changed,
+                // The naive search drops unchanged steps before checking solved.
+                changed: stepResult.changed || stepResult.solved,
                 solved: stepResult.solved || Boolean(winning ||
                     (restartTargetIsCheckpoint && restartTarget !== beforeRestartTarget)),
             };
@@ -4844,6 +4849,27 @@ function addNoactionMetadata(source) {
     return `noaction\n${source}`;
 }
 
+// The engine consults these flags during execution as well as startup. Keep
+// them scoped to each corpus run, including nested unoptimized parity runs.
+const WAKE_PRUNE_ENV = ['PUZZLESCRIPT_INCREMENTAL_PRUNE', 'PUZZLESCRIPT_CERTIFIED_WAKE_PRUNE'];
+
+function setSolverWakePruning(enabled) {
+    for (const key of WAKE_PRUNE_ENV) process.env[key] = enabled ? '1' : '0';
+}
+
+function withSolverWakePruning(enabled, run) {
+    const saved = WAKE_PRUNE_ENV.map(key => [key, process.env[key]]);
+    setSolverWakePruning(enabled);
+    try {
+        return run();
+    } finally {
+        for (const [key, value] of saved) {
+            if (value === undefined) delete process.env[key];
+            else process.env[key] = value;
+        }
+    }
+}
+
 function runGame(root, file, options = {}) {
     const game = gameName(root, file);
     let source = fs.readFileSync(file, 'utf8');
@@ -4862,13 +4888,10 @@ function runGame(root, file, options = {}) {
         || passes.cosmetic
         || passes.cosmeticRules
         || passes.merge
-        || passes.action
-        || passes.winRelevance
-        || options.solverOptParity;
+        || passes.winRelevance;
     const useFullStaticFamilies = solverPassesNeedFullStaticReport(passes)
         || passes.inert
-        || options.solverOptimizeStatic
-        || options.solverOptParity;
+        || options.solverOptimizeStatic;
 
     let staticAnalysisReport = null;
     let staticAnalysisMs = 0;
@@ -4880,7 +4903,6 @@ function runGame(root, file, options = {}) {
                 options.solverStaticHash ? 'count_layer_invariants' : null,
                 options.solverHashProjection ? 'solver_hash_projection' : null,
                 options.solverCertifiedWakePrune ? 'certified_wake_masks' : null,
-                passes.action ? 'movement_action' : null,
                 passes.winRelevance ? 'win_relevance' : null,
             ].filter(Boolean);
         staticAnalysisReport = analyzeSource(source, {
@@ -4891,10 +4913,6 @@ function runGame(root, file, options = {}) {
     }
 
     const compileStart = performance.now();
-    if (options.solverCertifiedWakePrune) {
-        process.env.PUZZLESCRIPT_INCREMENTAL_PRUNE = '1';
-        process.env.PUZZLESCRIPT_CERTIFIED_WAKE_PRUNE = '1';
-    }
     unitTesting = true;
     lazyFunctionGeneration = false;
     const hookPasses = effectiveSolverPassesForHook(staticAnalysisReport, passes);
@@ -4909,7 +4927,7 @@ function runGame(root, file, options = {}) {
     }
     const inertLines = hookPasses.inert ? inertCommandOnlyRuleSourceLines(staticAnalysisReport) : new Set();
     const installOptimizerHook = typeof setPluginOptimizationHook === 'function'
-        && (hookPasses.cosmetic || hookPasses.merge || hookPasses.action || hookPasses.winRelevance || (hookPasses.inert && inertLines.size > 0));
+        && (hookPasses.cosmetic || hookPasses.merge || hookPasses.winRelevance || (hookPasses.inert && inertLines.size > 0));
     const optimizationHook = installOptimizerHook
         ? createSolverOptimizationHook(staticAnalysisReport, hookPasses)
         : null;
@@ -5135,6 +5153,7 @@ function summarizeHuman(results) {
     const summary = {
         solved: 0,
         timeout: 0,
+        parity_inconclusive: 0,
         exhausted: 0,
         skipped_message: 0,
         errors: 0,
@@ -5144,6 +5163,7 @@ function summarizeHuman(results) {
     for (const result of results) {
         summary.solved += result.status === 'solved' ? 1 : 0;
         summary.timeout += result.status === 'timeout' ? 1 : 0;
+        if (result.solver_opt_parity?.status === 'inconclusive') summary.parity_inconclusive++;
         summary.exhausted += result.status === 'exhausted' ? 1 : 0;
         summary.skipped_message += result.status === 'skipped_message' ? 1 : 0;
         summary.errors += ['compile_error', 'level_error'].includes(result.status) ? 1 : 0;
@@ -5164,6 +5184,9 @@ function printHumanBlock(stream, label, summary, elapsedMs) {
     stream.write(`${label} (${secondsString(elapsedMs)} sec)\n`);
     stream.write(`Levels Solved: ${summary.solved}/${summary.playable_levels}\n`);
     stream.write(`Timeout: ${summary.timeout}\n`);
+    if (summary.parity_inconclusive > 0) {
+        stream.write(`Inconclusive parity checks: ${summary.parity_inconclusive}\n`);
+    }
     if (summary.exhausted > 0) {
         stream.write(`Unsolvable: ${summary.exhausted}\n`);
     }
@@ -5183,18 +5206,63 @@ function assertReplaySolved(label, game, levelIndex, solution, replay) {
     }
 }
 
-function assertSolverOptParityOnCurrentOptimized(baselineByLevel, optimizedByLevel, game) {
+// Both the initial search and the reverse replay must use the original game.
+// In particular, hashing happens at solve time, after the compiler hooks run.
+function withParityBaseline(opts, file, check) {
+    const baselineOpts = {
+        ...opts,
+        solverOptParityBaseline: true,
+        solverOptParity: false,
+        solverOptimizeStatic: false,
+        solverOptPasses: null,
+        solverStaticHash: false,
+        solverHashProjection: false,
+        solverHashProjectionParity: false,
+        solverCertifiedWakePrune: false,
+        forceNoaction: false,
+    };
+    return withSolverWakePruning(false, () => {
+        const compiled = runGame(opts.corpusPath, file, baselineOpts);
+        return Array.isArray(compiled) ? null : check(compiled, baselineOpts);
+    });
+}
+
+function assertSolverOptParityOnCurrentOptimized(baselineByLevel, optimizedByLevel, game, opts) {
+    if (baselineByLevel.length !== state.levels.length) {
+        throw new Error(`solver_opt_parity level count mismatch game=${game} baseline=${baselineByLevel.length} optimized=${state.levels.length}`);
+    }
     for (let levelIndex = 0; levelIndex < baselineByLevel.length; levelIndex++) {
         const baseline = baselineByLevel[levelIndex];
         const optimized = optimizedByLevel.get(levelIndex);
-        if (!baseline || !optimized) continue;
+        if (!baseline && !optimized) continue; // Excluded by a level filter.
+        const where = `game=${game} level=${levelIndex}`;
+        if (!baseline || !optimized) {
+            throw new Error(`solver_opt_parity missing result ${where}`);
+        }
+        const statuses = `baseline=${baseline.status} optimized=${optimized.status}`;
+        if (baseline.status === 'level_error' || optimized.status === 'level_error') {
+            throw new Error(`solver_opt_parity level error ${where} ${statuses} ${baseline.error || optimized.error}`);
+        }
+        const timedOut = baseline.status === 'timeout' || optimized.status === 'timeout';
+        if (!timedOut && baseline.status !== optimized.status) {
+            throw new Error(`solver_opt_parity status mismatch ${where} ${statuses}`);
+        }
+        if (opts.strategy === 'bfs' && baseline.status === 'solved' && optimized.status === 'solved'
+            && baseline.solution.length !== optimized.solution.length) {
+            throw new Error(`solver_opt_parity BFS length mismatch ${where} baseline=${baseline.solution.length} optimized=${optimized.solution.length}`);
+        }
+        optimized.solver_opt_parity = {
+            status: timedOut ? 'inconclusive' : 'passed',
+            baseline_status: baseline.status,
+        };
+        if (timedOut && !opts.quiet) {
+            process.stderr.write(`solver_opt_parity inconclusive ${where} ${statuses}\n`);
+        }
+        // A timeout cannot settle equivalence, but a solution on either side
+        // is still a concrete witness that must replay on the other side.
         if (baseline.status === 'solved') {
             const replay = replaySolutionOnCurrentCompiledState(game, levelIndex, baseline.solution);
             assertReplaySolved('baseline_on_optimized', game, levelIndex, baseline.solution, replay);
-            continue;
-        }
-        if (optimized.status !== 'solved' && baseline.status !== optimized.status) {
-            throw new Error(`solver_opt_parity status mismatch game=${game} level=${levelIndex} baseline=${baseline.status} optimized=${optimized.status}`);
         }
     }
 }
@@ -5284,6 +5352,13 @@ function ensureSolverPuzzleScriptLoaded() {
 }
 
 function runCorpus(options) {
+    if (options.solverCertifiedWakePrune) {
+        return withSolverWakePruning(true, () => runCorpusJobs(options));
+    }
+    return runCorpusJobs(options);
+}
+
+function runCorpusJobs(options) {
     ensureSolverPuzzleScriptLoaded();
     const results = [];
     let attemptedLevels = 0;
@@ -5308,22 +5383,14 @@ function runCorpus(options) {
         if (!opts.quiet && !opts.progressPerGame) {
             process.stderr.write(`solver_progress game=${name} phase=compile\n`);
         }
-        const passes = resolveSolverPasses(opts);
+        const checkParity = opts.solverOptParity || opts.solverHashProjectionParity;
         let baselineByLevel = null;
-        const needsSolverOptParity = opts.solverOptParity && (passes.inert || passes.cosmetic || passes.cosmeticRules || passes.merge || passes.action || passes.winRelevance);
-        const needsHashProjectionParity = opts.solverHashProjectionParity && opts.solverHashProjection;
-        if (needsSolverOptParity || needsHashProjectionParity) {
-            const baselineOpts = Object.assign({}, opts, {
-                solverOptParityBaseline: true,
-                solverHashProjection: false,
-                solverHashProjectionParity: false,
-            });
-            const compiledBaseline = runGame(opts.corpusPath, file, baselineOpts);
-            if (!Array.isArray(compiledBaseline)) {
-                baselineByLevel = [];
+        if (checkParity) {
+            baselineByLevel = withParityBaseline(opts, file, (compiledBaseline, baselineOpts) => {
+                const levels = [];
                 for (let li = 0; li < state.levels.length; li++) {
-                    if (!levelIncludedForRun(opts, li)) {
-                        baselineByLevel.push(null);
+                    if (!levelIncludedForRun(baselineOpts, li)) {
+                        levels.push(null);
                         continue;
                     }
                     let baselineResult;
@@ -5331,21 +5398,26 @@ function runCorpus(options) {
                         if (typeof resetParserErrorState === 'function') {
                             resetParserErrorState();
                         }
-                        baselineResult = solveLevel(compiledBaseline.game, li, opts.timeoutMs, compiledBaseline.compileMs, {
-                            ...opts,
+                        baselineResult = solveLevel(compiledBaseline.game, li, baselineOpts.timeoutMs, compiledBaseline.compileMs, {
+                            ...baselineOpts,
                             staticAnalysisReport: compiledBaseline.staticAnalysisReport,
                         });
                     } catch (error) {
                         if (typeof resetParserErrorState === 'function') {
                             resetParserErrorState();
                         }
-                        baselineResult = levelErrorResult(compiledBaseline.game, li, opts.timeoutMs, compiledBaseline.compileMs, error);
+                        baselineResult = levelErrorResult(compiledBaseline.game, li, baselineOpts.timeoutMs, compiledBaseline.compileMs, error);
                     }
-                    baselineByLevel.push(baselineResult);
+                    levels.push(baselineResult);
                 }
-            }
+                return levels;
+            });
         }
         const compiled = runGame(opts.corpusPath, file, opts);
+        if (checkParity && (baselineByLevel === null) !== Array.isArray(compiled)) {
+            const failed = baselineByLevel === null ? 'baseline' : 'optimized';
+            throw new Error(`solver_opt_parity ${failed} compile failed game=${name}`);
+        }
         if (Array.isArray(compiled)) {
             results.push(...compiled);
             if (!opts.quiet && opts.progressPerGame) {
@@ -5440,17 +5512,14 @@ function runCorpus(options) {
             const optimizedByLevel = new Map(slice
                 .filter(row => row && row.level >= 0)
                 .map(row => [row.level, row]));
-            assertSolverOptParityOnCurrentOptimized(baselineByLevel, optimizedByLevel, compiled.game);
-            const baselineOpts = Object.assign({}, opts, {
-                solverOptParityBaseline: true,
-                solverHashProjection: false,
-                solverHashProjectionParity: false,
+            assertSolverOptParityOnCurrentOptimized(baselineByLevel, optimizedByLevel, compiled.game, opts);
+            const replayed = withParityBaseline(opts, file, () => {
+                assertSolverOptParityOnCurrentBaseline(baselineByLevel, optimizedByLevel, compiled.game);
+                return true;
             });
-            const compiledBaseline = runGame(opts.corpusPath, file, baselineOpts);
-            if (Array.isArray(compiledBaseline)) {
+            if (!replayed) {
                 throw new Error(`solver_opt_parity baseline compile failed game=${compiled.game}`);
             }
-            assertSolverOptParityOnCurrentBaseline(baselineByLevel, optimizedByLevel, compiled.game);
         }
         writeAnnotatedSolutions(opts, compiled.game, compiled.source, slice);
         if (!opts.quiet && opts.progressPerGame) {
@@ -5609,7 +5678,8 @@ function printHuman(results) {
     for (const result of results) {
         const solution = result.solution.length > 0 ? ` solution=${result.solution.join(',')}` : '';
         const error = result.error ? ` error=${result.error}` : '';
-        process.stdout.write(`${result.game} level=${result.level} status=${result.status} solution_length=${result.solution.length} elapsed_ms=${result.elapsed_ms} expanded=${result.expanded} generated=${result.generated} unique_states=${result.unique_states}${solution}${error}\n`);
+        const parity = result.solver_opt_parity ? ` parity=${result.solver_opt_parity.status}` : '';
+        process.stdout.write(`${result.game} level=${result.level} status=${result.status} solution_length=${result.solution.length} elapsed_ms=${result.elapsed_ms} expanded=${result.expanded} generated=${result.generated} unique_states=${result.unique_states}${parity}${solution}${error}\n`);
     }
     const t = totals(results);
     process.stdout.write(`solver_totals levels=${t.levels} solved=${t.solved} timeout=${t.timeout} exhausted=${t.exhausted} skipped_message=${t.skipped_message} errors=${t.errors}\n`);
@@ -5789,6 +5859,8 @@ if (require.main === module) {
 
 function compileGameFile(filePath, options = {}) {
     ensureSolverPuzzleScriptLoaded();
+    // This API leaves the compiled state active for direct engine calls.
+    if (options.solverCertifiedWakePrune) setSolverWakePruning(true);
     const abs = path.resolve(filePath);
     const compiled = runGame(path.dirname(abs), abs, Object.assign({ quiet: true }, options));
     if (Array.isArray(compiled)) {

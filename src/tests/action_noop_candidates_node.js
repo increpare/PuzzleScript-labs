@@ -15,13 +15,14 @@ const report = buildActionUnnecessaryCandidateReport({
 });
 
 assert.strictEqual(report.summary.target_count, 50);
-assert.ok(report.summary.proved_insertable_games >= 4, 'focus report should find games where noaction can be inserted');
+assert.strictEqual(report.summary.proved_insertable_games, 0);
+assert.ok(report.summary.candidate_games >= 4, 'focus report should identify candidates for investigation');
 assert.ok(report.summary.rejected_candidate_targets > 0, 'focus report should expose rejected candidate targets to vet');
 
 const dollyban = report.targets.find(target => target.game === 'dollyban.txt' && target.level === 3);
 assert.ok(dollyban, 'report should include dollyban focus target');
-assert.strictEqual(dollyban.action_unnecessary.status, 'proved');
-assert.strictEqual(dollyban.classification, 'proved_insertable');
+assert.strictEqual(dollyban.action_unnecessary.status, 'candidate');
+assert.strictEqual(dollyban.classification, 'candidate_action_unnecessary');
 
 const elephant = report.targets.find(target => target.game === 'Put the logs in the water, elephant.txt' && target.level === 7);
 assert.ok(elephant, 'report should include elephant focus target');

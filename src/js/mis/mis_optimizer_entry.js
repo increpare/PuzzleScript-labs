@@ -20,7 +20,7 @@ function activate(runtime, force) {
 function analyze(semanticState) {
     return analyzeCompiledState(semanticState, {
         arbitraryBoards: true,
-        familyFilter: ['mergeability', 'movement_action', 'win_relevance', 'count_layer_invariants'],
+        familyFilter: ['mergeability', 'win_relevance', 'count_layer_invariants'],
     });
 }
 

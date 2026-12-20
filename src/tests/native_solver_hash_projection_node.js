@@ -19,6 +19,7 @@ const solverPath = path.resolve(process.argv[2]);
 const corpusDir = path.join(rootDir, 'src/tests/solver_smoke_tests');
 const blockerCorpusDir = path.join(rootDir, 'src/tests/static_analysis_testdata/solver_hash_projection');
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'native-solver-hash-projection-'));
+process.on('exit', () => fs.rmSync(tmpDir, { recursive: true, force: true }));
 const hintsPath = path.join(tmpDir, 'static-analysis-hints.json');
 const blockerHintsPath = path.join(tmpDir, 'static-analysis-blocker-hints.json');
 fs.writeFileSync(hintsPath, `${JSON.stringify(buildStaticAnalysisHintsManifest(corpusDir), null, 2)}\n`);
@@ -144,5 +145,56 @@ assert.ok(
     !blockedProjection.hash_mode.includes('hash_projection'),
     `blocked projection should not alter hash_mode, got ${blockedProjection.hash_mode}`
 );
+
+// A pre-fix report can contain a false Action proof, a projection with no
+// blockers, or a request to drop the rule that makes AGAIN observe a change.
+const { cases } = require('../../docs/solver-forensics/2026-12-20-static-analysis-audit.json');
+const staleHintsPath = path.join(tmpDir, 'stale.json');
+for (const [id, length] of Object.entries({
+    action: 1, partial: 1, aggregate: 1, players: 1, transient: 1, again: 2, switch: 3, property: 2,
+})) {
+    const example = cases[id];
+    const game = id + '.txt';
+    fs.writeFileSync(path.join(tmpDir, game), example.source);
+    const facts = {};
+    if (example.action_unnecessary) {
+        facts.movement_action = [{ id: 'action_unnecessary', status: 'proved', value: true }];
+    }
+    if (example.projected_objects) {
+        facts.solver_hash_projection = [{ id: 'solver_hash_projection', status: 'candidate', value: {
+            scope: 'solver_hash_only', projected_objects: example.projected_objects, blockers: [],
+        } }];
+    }
+    const report = { status: 'ok', facts };
+    if (id === 'again') {
+        const line = example.source.split('\n').indexOf('[ Flag ] -> [ ]') + 1;
+        assert.ok(line > 0);
+        const rules = [{ id: 'clear', source_line: line }];
+        report.ps_tagged = { rule_sections: [{ groups: [{ rules }] }] };
+        facts.win_relevance = [{ id: 'win_relevance', status: 'proved', value: { irrelevant_rule_ids: ['clear'] } }];
+    }
+    fs.writeFileSync(staleHintsPath, JSON.stringify(report));
+    for (const hints of [null, staleHintsPath]) {
+        const result = onlyResult(runNative(game, ['--solver-hash-projection', '--solver-opt', 'win-relevance'], tmpDir, hints));
+        assert.strictEqual(result.status, 'solved', id);
+        assert.strictEqual(result.solution.length, length, id);
+        assert.strictEqual(result.action_input_pruned, false, id);
+        if (id === 'again') {
+            assert.deepStrictEqual(result.solver_hash_projection_blockers, ['again_observes_board_change']);
+            assert.strictEqual(result.removed_win_irrelevant_rules, 0);
+        }
+        if (hints && (id === 'switch' || id === 'aggregate')) {
+            assert.strictEqual(result.solver_hash_projection_projected_objects, 0, id);
+        }
+    }
+}
+const nativeProperty = runNative('property.txt', ['--dump-static-analysis'], tmpDir, null).games[0];
+assert.strictEqual(nativeProperty.status, 'ok');
+assert(!nativeProperty.static_objects.includes('wall'), 'A cross-layer OR may leave Wall exposed to overwrite');
+
+fs.writeFileSync(path.join(tmpDir, 'noaction.txt'), 'noaction\n' + cases.action.source);
+const noaction = onlyResult(runNative('noaction.txt', [], tmpDir, null));
+assert.strictEqual(noaction.status, 'exhausted', 'An explicit noaction still disables the only winning input');
+assert.strictEqual(noaction.generated, 4);
 
 process.stdout.write('native_solver_hash_projection_node: ok\n');

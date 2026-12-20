@@ -17,6 +17,14 @@ assert.strictEqual(solved.steps, 1);
 const notSolved = replaySolutionOnGameFile(oneMove, 0, ['left']);
 assert.strictEqual(notSolved.status, 'not_solved');
 
+// A replay must use the same legal inputs as search, even if an illegal
+// input would leave a board from which the remaining moves still win.
+const waitThenMove = ['action', 'right'];
+const disabled = replaySolutionOnGameFile(oneMove, 0, waitThenMove, { forceNoaction: true });
+assert.strictEqual(disabled.status, 'invalid_solution');
+assert.strictEqual(disabled.steps, 0);
+assert.strictEqual(replaySolutionOnGameFile(oneMove, 0, waitThenMove).status, 'solved');
+
 const exhausted = replaySolutionOnGameFile(impossible, 0, []);
 assert.strictEqual(exhausted.status, 'not_solved');
 

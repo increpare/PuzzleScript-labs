@@ -61,7 +61,7 @@ const OWN = {
     has_action_input: 'Action input is enabled (no noaction metadata).',
     run_rules_on_level_start: 'The run_rules_on_level_start metadata flag is set.',
     'game.has_again': 'Some rule issues again.',
-    can_win: 'Some level can be won: there are win conditions, or a rule issues win.',
+    can_win: 'The game has win conditions or a rule that issues win. A winning state may still be unreachable.',
     has_random: 'Some rule is random, spawns random objects, or uses randomdir.',
     has_rigid: 'Some rule is rigid.',
     has_action_rules: 'Some rule reads the action movement.',
@@ -79,10 +79,12 @@ const OWN = {
     semantic_root: 'Seeds the win-relevance slice through a semantic command (cancel, again, restart, win, checkpoint).',
     movement_root: 'Seeds the win-relevance slice through movement.',
     movement_collision_root: 'Seeds the win-relevance slice through movement collisions.',
+    board_change_root: 'AGAIN checks whether the board changed. This rule can affect that check even if no other rule reads its writes.',
+    action_unnecessary: 'Only explicit noaction metadata disables Action. A candidate is a hypothesis for testing and leaves Action available.',
     schema: 'Mechanic schema fingerprint this rule matches (mechanic_profile).',
     hash_projected: 'Can be projected out of forward solver hashes (solver_hash_projection).',
     transient: 'Proved absent at stable turn boundaries (solver_hash_projection).',
-    tick_restart_possible: 'A tick may restart the level (program_flow).',
+    tick_restart_possible: 'A rule can request another turn with AGAIN (program_flow).',
     mergeable: 'Same-layer object pair that the solver may treat as one object (mergeability).',
     count_sum: 'Linear count invariant over a group of objects (linear_count_invariants).',
     unreachable: 'Objects proved never to exist in this level by the conservative closure.',
@@ -492,6 +494,7 @@ function buildBadges(report, info) {
         mark(v.semantic_root_rule_ids, 'semantic_root');
         mark(v.movement_root_rule_ids, 'movement_root');
         mark(v.movement_collision_root_rule_ids, 'movement_collision_root');
+        mark(v.board_change_root_rule_ids, 'board_change_root');
     }
     const profile = factsOf('mechanic_profile')[0];
     if (profile && profile.value && profile.value.rule_ids_by_schema) {
@@ -501,7 +504,9 @@ function buildBadges(report, info) {
     }
     const hash = factsOf('solver_hash_projection')[0];
     if (hash && hash.value) {
-        for (const name of hash.value.projected_objects || []) add(objectLine.get(name), [{ t: 'hash_projected', k: hash.status, d: tip('hash_projected', OWN.hash_projected, factDetails([hash], ruleLine)) }]);
+        if (!hash.value.blockers?.length) {
+            for (const name of hash.value.projected_objects || []) add(objectLine.get(name), [{ t: 'hash_projected', k: hash.status, d: tip('hash_projected', OWN.hash_projected, factDetails([hash], ruleLine)) }]);
+        }
         for (const name of hash.value.transient_objects || []) add(objectLine.get(name), [{ t: 'transient', k: hash.status, d: tip('transient', OWN.transient, factDetails([hash], ruleLine)) }]);
     }
 

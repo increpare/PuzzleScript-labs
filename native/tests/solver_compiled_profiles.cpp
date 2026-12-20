@@ -51,5 +51,9 @@ int main() {
     auto random = game(); random.rules[0][0].isRandom = true;
     const auto randomPruning = puzzlescript::pruneSolverRules(random, {10, 20});
     assert(random.rules[0].size() == 2 && randomPruning.removedRuleCount() == 2);
+    auto again = game();
+    again.lateRules[0][0].commands.push_back({"again", std::nullopt});
+    assert(puzzlescript::pruneSolverRules(again, {10}).removedRules.empty());
+    assert(again.rules[0].size() == 2 && again.rules[1].size() == 1);
     std::cout << "Solver compiled profiles: identity, collision and player isolation passed\n";
 }

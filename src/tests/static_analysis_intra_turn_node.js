@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { analyzeSource } = require('./ps_static_analysis');
 const { ensureRuntimeLoaded, replayFinalSerializedLevel, runSimulationWithStaticChecks } = require('./run_static_analysis_runtime_contracts_node');
-const { createIntraTurnOracle } = require('./lib/static_analysis_intra_turn_oracle');
+const { createIntraTurnOracle, ensureRuleProbeState } = require('./lib/static_analysis_intra_turn_oracle');
 ensureRuntimeLoaded();
 
 const fixture = fs.readFileSync(path.join(__dirname, 'static_analysis_testdata/rule_tags/match-interactions.txt'), 'utf8');
@@ -30,6 +30,7 @@ function run(rules, board, mutate, action, options = {}) {
     try {
         compile(['loadLevel', 0], source, 'intra-turn');
         assert.equal(errorCount, 0);
+        ensureRuleProbeState(level);
         state.calculateRowColMasks(level);
         action(oracle, report);
         return oracle.stats();
@@ -151,6 +152,13 @@ test('winflow records replacements through the isolated-cell engine fast path', 
     const expected = replayFinalSerializedLevel('single-cell winflow recorder', source, ['tick']);
     const result = runSimulationWithStaticChecks('single-cell winflow recorder', [source, ['tick'], expected]);
     assert(result.winflowCleanWinconditionChecks > 0);
+});
+
+test('a setup probe can apply a replacement before the first input', () => {
+    const source = sourceFor('[ marker ] -> [ flag ]', 'am');
+    const expected = replayFinalSerializedLevel('initial setup probe', source, []);
+    const result = runSimulationWithStaticChecks('initial setup probe', [source, [], expected], { intraTurn: true });
+    assert(result.intraTurn.probes > 0);
 });
 
 test('replay integration observes startup rules before the initial boundary', () => {

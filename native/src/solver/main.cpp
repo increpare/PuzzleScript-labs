@@ -669,19 +669,8 @@ puzzlescript::solver::StaticAnalysisHints parseStaticAnalysisHintsForGame(
     const auto facts = object.find("facts");
     if (facts != object.end() && facts->second.isObject()) {
         const auto& factsObject = facts->second.asObject();
-        if (const auto actionFacts = factsObject.find("movement_action");
-            actionFacts != factsObject.end() && actionFacts->second.isArray()) {
-            for (const auto& fact : actionFacts->second.asArray()) {
-                if (!fact.isObject()) continue;
-                const auto& entry = fact.asObject();
-                const auto value = entry.find("value");
-                if (optionalJsonStringField(entry, "id") == "action_unnecessary"
-                    && optionalJsonStringField(entry, "status") == "proved"
-                    && value != entry.end() && value->second.isBool() && value->second.asBool()) {
-                    hints.actionUnnecessaryProved = true;
-                }
-            }
-        }
+        // Even a "proved" action_unnecessary hint can remove the only winning
+        // input. Only the game's noaction metadata restricts the input list.
         const auto projectionFacts = factsObject.find("solver_hash_projection");
         if (projectionFacts != factsObject.end() && projectionFacts->second.isArray()) {
             for (const puzzlescript::json::Value& factValue : projectionFacts->second.asArray()) {
@@ -750,7 +739,6 @@ puzzlescript::solver::StaticAnalysisHints deriveNativeStaticAnalysisHints(const 
         puzzlescript::solver::analyzeStaticObjects(game);
     hints.available = true;
     hints.staticObjects = staticAnalysis.staticObjects;
-    hints.actionUnnecessaryProved = puzzlescript::solver::actionInputIsUnnecessary(game);
 
     const puzzlescript::solver::SolverHashProjectionAnalysis projection =
         puzzlescript::solver::analyzeSolverHashProjection(game);
@@ -828,22 +816,14 @@ std::string inputName(ps_input input) {
     return "unknown";
 }
 
-std::vector<ps_input> solverInputsForGame(
-    const Game& game,
-    const puzzlescript::solver::StaticAnalysisHints* staticAnalysisHints
-) {
+std::vector<ps_input> solverInputsForGame(const Game& game) {
     std::vector<ps_input> inputs{
         PS_INPUT_RIGHT,
         PS_INPUT_UP,
         PS_INPUT_DOWN,
         PS_INPUT_LEFT,
     };
-    static const bool useActionPruning = [] {
-        const char* value = std::getenv("PUZZLESCRIPT_SOLVER_ACTION_PRUNING");
-        return value == nullptr || std::string_view(value) != "0";
-    }();
-    if (game.metadata.values.find("noaction") == game.metadata.values.end()
-        && !(useActionPruning && staticAnalysisHints && staticAnalysisHints->actionUnnecessaryProved)) {
+    if (!puzzlescript::solver::actionInputIsUnnecessary(game)) {
         inputs.push_back(PS_INPUT_ACTION);
     }
     return inputs;
@@ -1384,22 +1364,6 @@ void prepareSolverChildMetaFromParent(
     child.suppressRuleMessages = parent.suppressRuleMessages;
     child.messageRestartPending = false;
     child.messageWinPending = false;
-}
-
-bool gameHasRuleCommand(const Game& game, std::string_view commandName) {
-    auto hasCommandInGroups = [&](const std::vector<std::vector<puzzlescript::Rule>>& groups) {
-        for (const std::vector<puzzlescript::Rule>& group : groups) {
-            for (const puzzlescript::Rule& rule : group) {
-                for (const puzzlescript::RuleCommand& command : rule.commands) {
-                    if (command.name == commandName) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    };
-    return hasCommandInGroups(game.rules) || hasCommandInGroups(game.lateRules);
 }
 
 struct PortfolioFeatures {
@@ -2574,7 +2538,7 @@ Result runSearch(
         && heuristicKind == puzzlescript::solver::HeuristicKind::MisCostEstimate;
 
     uint64_t nextTie = 1;
-    const auto inputs = solverInputsForGame(*game, staticAnalysisHints);
+    const auto inputs = solverInputsForGame(*game);
     result.actionInputPruned = inputs.size() == 4 && !game->metadata.values.contains("noaction");
     const bool copyRestartSnapshot = gameHasRuleCommand(*game, "restart");
     auto stopReason = [&]() -> const char* {
@@ -2923,7 +2887,7 @@ Result runAdaptivePortfolioSearch(
     }
     result.maxFrontier = totalFrontier;
 
-    const auto inputs = solverInputsForGame(*game, staticAnalysisHints);
+    const auto inputs = solverInputsForGame(*game);
     result.actionInputPruned = inputs.size() == 4 && !game->metadata.values.contains("noaction");
     const bool copyRestartSnapshot = gameHasRuleCommand(*game, "restart");
     const bool allowLockedBfsProbe = inputs.size() <= 4;
@@ -3633,7 +3597,7 @@ Result runHashDistributedWeightedAStarSearch(
     HdaWinner winner;
     std::mutex winnerMutex;
 
-    const auto inputs = solverInputsForGame(*game, staticAnalysisHints);
+    const auto inputs = solverInputsForGame(*game);
     result.actionInputPruned = inputs.size() == 4 && !game->metadata.values.contains("noaction");
     const bool copyRestartSnapshot = gameHasRuleCommand(*game, "restart");
 
@@ -5081,17 +5045,27 @@ std::vector<Result> runCorpus(const Options& options) {
             continue;
         }
         compiled.staticAnalysisHints = deriveNativeStaticAnalysisHints(*compiled.game);
-        const bool nativeActionUnnecessary = compiled.staticAnalysisHints.actionUnnecessaryProved;
         if (staticAnalysisRoot.has_value()) {
             if (const puzzlescript::json::Value* analysis =
                     findStaticAnalysisForGame(*staticAnalysisRoot, gameName)) {
-                compiled.staticAnalysisHints =
-                    parseStaticAnalysisHintsForGame(*compiled.game, *analysis);
+                auto imported = parseStaticAnalysisHintsForGame(*compiled.game, *analysis);
+                // Older reports may omit an AGAIN blocker or project objects
+                // that the native solver knows affect a win or collision.
+                const auto& native = compiled.staticAnalysisHints;
+                if (imported.solverHashProjectionAvailable) {
+                    for (const auto& blocker : native.solverHashProjectionBlockers) {
+                        auto& blockers = imported.solverHashProjectionBlockers;
+                        if (std::find(blockers.begin(), blockers.end(), blocker) == blockers.end()) {
+                            blockers.push_back(blocker);
+                        }
+                    }
+                    for (size_t i = 0; i < imported.solverHashProjectionObjects.size(); ++i) {
+                        imported.solverHashProjectionObjects[i] &= native.solverHashProjectionObjects[i];
+                    }
+                }
+                compiled.staticAnalysisHints = std::move(imported);
             }
         }
-        compiled.staticAnalysisHints.actionUnnecessaryProved =
-            compiled.staticAnalysisHints.actionUnnecessaryProved
-            || nativeActionUnnecessary;
         compiled.removedWinIrrelevantRules = applyWinRelevancePruning(
             compiled.loadedGame,
             compiled.staticAnalysisHints,
@@ -5346,7 +5320,6 @@ extern "C" bool ps_solve_level_layer_cell_object_ids(
     std::call_once(game->solverHintCache->once, [&] {
         if (!game->impl.information) return;
         auto hints = std::make_shared<puzzlescript::solver::StaticAnalysisHints>();
-        hints->actionUnnecessaryProved = puzzlescript::solver::actionInputIsUnnecessary(*game->impl.information);
         const auto analysis = puzzlescript::solver::analyzeStaticObjects(*game->impl.information);
         hints->available = true;
         hints->staticObjects = analysis.staticObjects;

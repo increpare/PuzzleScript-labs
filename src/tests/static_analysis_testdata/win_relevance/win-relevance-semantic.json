@@ -7,6 +7,10 @@
       "text": "[ goal ] -> [ no goal ]"
     },
     {
+      "line": 47,
+      "text": "[ deco ] -> [ no deco ]"
+    },
+    {
       "line": 45,
       "text": "[ player ] -> [ player ] win"
     },
@@ -35,14 +39,13 @@
       "text": "[ goal ] -> [ no goal ]"
     },
     {
+      "line": 47,
+      "text": "[ deco ] -> [ no deco ]"
+    },
+    {
       "line": 49,
       "text": "[ player ] -> [ player ] again"
     }
   ],
-  "irrelevantRules": [
-    {
-      "line": 47,
-      "text": "[ deco ] -> [ no deco ]"
-    }
-  ]
+  "irrelevantRules": []
 }

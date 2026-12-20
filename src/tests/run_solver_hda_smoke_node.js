@@ -35,25 +35,26 @@ function keyOf(result) {
 }
 
 const commonArgs = [
-    smokeDir,
     '--timeout-ms', '1000',
     '--jobs', '1',
+    '--no-solutions',
     '--quiet',
     '--json',
 ];
 
 const serial = runSolver([
+    smokeDir,
     ...commonArgs,
-    '--no-solutions',
     '--strategy', 'weighted-astar',
 ], 'serial weighted-astar');
 
-function runHdaSmoke(runIndex) {
+function runHdaSmoke(dir, label) {
     return runSolver([
+        dir,
         ...commonArgs,
         '--strategy', 'hda-weighted-astar',
         '--hda-jobs', '4',
-    ], `hda weighted-astar run ${runIndex}`);
+    ], label);
 }
 
 assert.strictEqual(serial.totals.levels, 16);
@@ -64,7 +65,7 @@ assert.strictEqual(serial.totals.timeout, 0);
 assert.strictEqual(serial.totals.errors, 0);
 
 const serialByKey = new Map(serial.results.map((result) => [keyOf(result), result]));
-const hdaRuns = [1, 2, 3].map(runHdaSmoke);
+const hdaRuns = [1, 2, 3].map((index) => runHdaSmoke(smokeDir, `hda weighted-astar run ${index}`));
 for (const hda of hdaRuns) {
     assert.strictEqual(hda.totals.levels, serial.totals.levels);
     assert.strictEqual(hda.totals.errors, 0);
@@ -104,7 +105,8 @@ for (const hda of hdaRuns) {
 }
 
 const compileErrorDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-hda-compile-error-'));
-fs.writeFileSync(path.join(compileErrorDir, 'bad.txt'), `
+try {
+    fs.writeFileSync(path.join(compileErrorDir, 'bad.txt'), `
 title bad
 
 objects
@@ -123,29 +125,31 @@ P = Player
 C = Crate
 Thing = Player and Crate
 
+sounds
+
 collisionlayers
 Background
-Player, Crate
+Player
+Crate
 
 rules
 [ no Thing ] -> [ ]
 
+winconditions
+
 levels
 P
 `, 'utf8');
-const compileError = runSolver([
-    compileErrorDir,
-    '--timeout-ms', '1000',
-    '--jobs', '1',
-    '--strategy', 'hda-weighted-astar',
-    '--hda-jobs', '4',
-    '--quiet',
-    '--json',
-], 'hda compile error');
-assert.strictEqual(compileError.totals.errors, 1);
-assert.strictEqual(compileError.results[0].status, 'compile_error');
-assert.strictEqual(compileError.results[0].strategy, 'hda-weighted-astar');
-assert.strictEqual(compileError.results[0].hda_jobs, 4);
-assert.strictEqual(compileError.results[0].hda_parallel, true);
+    const compileError = runHdaSmoke(compileErrorDir, 'hda compile error');
+    assert.strictEqual(compileError.totals.errors, 1);
+    const [result] = compileError.results;
+    assert.strictEqual(result.status, 'compile_error');
+    assert.match(result.error, /excludes aggregate thing with 'no'/i);
+    assert.strictEqual(result.strategy, 'hda-weighted-astar');
+    assert.strictEqual(result.hda_jobs, 4);
+    assert.strictEqual(result.hda_parallel, true);
+} finally {
+    fs.rmSync(compileErrorDir, { recursive: true, force: true });
+}
 
 console.log('run_solver_hda_smoke_node passed');

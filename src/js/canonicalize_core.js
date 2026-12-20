@@ -145,9 +145,6 @@ function createCanonicalizer(dependencies = {}) {
         if (passes && passes.merge) {
             families.push('mergeability');
         }
-        if (passes && passes.action) {
-            families.push('movement_action');
-        }
         return families;
     }
 
@@ -174,7 +171,6 @@ function createCanonicalizer(dependencies = {}) {
             canonicalExecutionOrder: !!options.executionOrder && options.executionOrder !== 'legacy',
             staticAnalysisReport: report,
             passes: effectiveSolverPassesForHook(report, requested),
-            actionNoactionMode: options.actionNoactionMode || options.staticOptimizationActionMode || 'game',
         };
     }
 

@@ -739,7 +739,7 @@
           "name": "rootRules",
           "type": "array",
           "description": "Rules that seed the win relevance slice.",
-          "specification": "Contains rules that directly wake a win condition through winflow plus solver-visible semantic-command roots.",
+          "specification": "Includes direct win effects, semantic commands, movement and collision effects, and board writes that can influence AGAIN.",
           "items": {
             "type": "object",
             "fields": [
@@ -1251,7 +1251,7 @@
           "name": "actionUnnecessary",
           "type": "boolean",
           "description": "Projected action_unnecessary.value.",
-          "specification": "true only when pressing action is solver-redundant: either no solver-visible state changes, or the solver-visible successor is covered by an ordinary directional player input."
+          "specification": "True for explicit noaction and for inferred redundancy candidates. Only explicit noaction has proved status. A candidate cannot disable Action."
         },
         {
           "name": "actionUnnecessaryBlockers",
@@ -1263,7 +1263,7 @@
           "name": "actionUnnecessaryHypotheses",
           "type": "string[]",
           "description": "Projected action_unnecessary_diagnostics.value.hypotheses.",
-          "specification": "Review-oriented labels for the action_unnecessary proof or rejection. Proved cases may report no_reachable_action_effects, action_effects_covered_by_directional_inputs, already_noaction_metadata, or input_independent_turn_effects_do_not_require_action_input. Rejected cases report why they might still be worth investigating. These labels are diagnostic summaries; actionUnnecessary is the proof result."
+          "specification": "The already_noaction_metadata label identifies an explicit input restriction. Other labels describe hypotheses or blockers for investigation. They do not authorize changes to the legal inputs."
         },
         {
           "name": "actionUnnecessaryBlockerRuleIds",

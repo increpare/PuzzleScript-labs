@@ -4,7 +4,7 @@
 const assert = require('assert');
 
 const { analyzeSource } = require('./ps_static_analysis');
-const { loadPuzzleScript } = require('./js_oracle/lib/puzzlescript_node_env');
+const { loadPuzzleScript, stripHTMLTags } = require('./js_oracle/lib/puzzlescript_node_env');
 const {
     buildMergeAliasMap,
     cosmeticRuleSourceLines: optimizerCosmeticRuleSourceLines,
@@ -47,11 +47,22 @@ const ANALYSIS_UNAVAILABLE_TESTS = new Map([
     ['Drop Swap 2', { status: 'compile_error', diagnostic: 'Name "P" already in use' }],
     ['Drop Swap 3', { status: 'compile_error', diagnostic: 'Name "P" already in use' }],
     ['a = b and b #393', { status: 'compile_error', diagnostic: 'Trying to create an aggregate object' }],
-    ['gallery:cyber-lasso', { status: 'compile_error', diagnostic: 'You named an object "|", but this is a keyword' }],
+    ['gallery:cyber-lasso', { status: 'compile_error', diagnostic: 'ELECTRICFLOOR occurs multiple times' }],
     ['Putting Bicycle Helmets on Young Children', { status: 'compile_error', diagnostic: 'strap occurs multiple times' }],
     ['[testing for recording through level-changes A]  Level-Change test', { status: 'compile_error', diagnostic: 'unexpected sound token "un"' }],
     ['parser rigid in strange place highlighting test', { status: 'compile_error', diagnostic: 'malformed cell rule' }],
 ]);
+
+const LATE_MOVEMENT_ERROR = 'Movements cannot appear in late rules.';
+const RECOVERY_DIAGNOSTICS = [
+    ['#1207 rejected late randomdir ', LATE_MOVEMENT_ERROR],
+    ['semantic: history/late-direction-carryover:', LATE_MOVEMENT_ERROR],
+    ['semantic: movement/late-multiword-restore:', LATE_MOVEMENT_ERROR],
+    ['semantic: movement/late-partial-word-restore:', LATE_MOVEMENT_ERROR],
+    ['semantic: movement/opposing-carried-input:', LATE_MOVEMENT_ERROR],
+    ['#1179 rejected randomdir ', 'RANDOMDIR cannot be matched on the left-hand side; it can only appear on the right'],
+    ['#1179 rejected random ', 'RANDOM cannot be matched on the left-hand side; it can only appear on the right'],
+];
 
 function parseArgs(argv) {
     const options = { filter: null, help: false };
@@ -119,7 +130,7 @@ function resetParserErrors() {
 }
 
 function diagnosticText(errors) {
-    return (errors || []).map(error => String(error).replace(/<[^>]*>/g, ' ')).join('\n');
+    return (errors || []).map(stripHTMLTags).join('\n');
 }
 
 function drainAgain(context) {
@@ -138,6 +149,14 @@ function drainAgain(context) {
 function expectedAnalysisUnavailable(report, testName, sourcePath) {
     if (report.status === 'ok') return null;
 
+    // Recovery replays intentionally exercise illegal LHS or late movement.
+    // Accept only their one expected diagnostic. Still replay the inputs and
+    // check the final level and sounds using the engine's recovered rules.
+    const recovery = RECOVERY_DIAGNOSTICS.find(([prefix]) => testName.startsWith(prefix));
+    if (recovery && report.status === 'compile_error' && report.errors.length === 1
+        && diagnosticText(report.errors).endsWith(recovery[1])) {
+        return `compile_error: ${recovery[1]}`;
+    }
     const expected = ANALYSIS_UNAVAILABLE_TESTS.get(testName);
     if (!expected) {
         throw new Error(`${sourcePath}: static analysis status ${report.status}`);
@@ -175,6 +194,7 @@ function emptyStaticContract(unavailableReason) {
         staticAnalysisReport: null,
         referencedObjectNames: [],
         actionUnnecessaryProved: false,
+        actionUnnecessaryCandidate: false,
         tickNoopProved: false,
         noAgainProved: false,
         noRandomProved: false,
@@ -484,6 +504,7 @@ function staticContractForSource(source, testName, options = {}) {
         staticAnalysisReport: report,
         referencedObjectNames,
         actionUnnecessaryProved: movementFacts.some(fact => fact.id === 'action_unnecessary' && fact.status === 'proved'),
+        actionUnnecessaryCandidate: movementFacts.some(fact => fact.id === 'action_unnecessary' && fact.status === 'candidate'),
         tickNoopProved: gameTags.has_autonomous_tick_rules !== true,
         noAgainProved: gameTags.has_again !== true,
         noRandomProved: gameTags.has_random !== true,
@@ -1247,7 +1268,8 @@ function winconditionTruthSnapshot() {
 }
 
 function currentBoundaryIsTerminalWin() {
-    return winconditionTruthSnapshot().some(Boolean);
+    const clauses = winconditionTruthSnapshot();
+    return clauses.length > 0 && clauses.every(Boolean);
 }
 
 function winflowContractFromFact(fact) {
@@ -2024,6 +2046,8 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
     let certifiedWakeMaskRecorderComplete = false;
     const countedObjects = quantityObjectNames(quantityContracts);
     const actionUnnecessaryProved = staticContract.actionUnnecessaryProved;
+    const actionUnnecessaryCandidate = staticContract.actionUnnecessaryCandidate;
+    const probeAction = actionUnnecessaryProved || (options.probeActionCandidates && actionUnnecessaryCandidate);
     const tickNoopProved = staticContract.tickNoopProved;
     const noAgainProved = staticContract.noAgainProved;
     const noRandomProved = staticContract.noRandomProved;
@@ -2149,7 +2173,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
         if (initialCardinalityDiff) throw cardinalityViolationError(testName, 'boundary: initial', initialCardinalityDiff);
         if (cardinalityBoardAvailable()) cardinalityBoundaryChecks += cardinality.length;
         const initialBoundaryIsTerminalWin = currentBoundaryIsTerminalWin();
-        if (!initialBoundaryIsTerminalWin && actionUnnecessaryProved) {
+        if (!initialBoundaryIsTerminalWin && probeAction) {
             const restartBoundaryBeforeProbe = restartBoundaryTriggered;
             const actionDiff = probe(() => firstActionUnnecessaryProbeDifference(
                 testName,
@@ -2353,7 +2377,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
             quantityBoundaryChecks += quantityClaimCount(quantityContracts) + quantityClaimCount(groupQuantity);
             linearCountInvariantChecks += linearCountInvariants.length;
             const boundaryIsTerminalWin = currentBoundaryIsTerminalWin();
-            if (!boundaryIsTerminalWin && actionUnnecessaryProved) {
+            if (!boundaryIsTerminalWin && probeAction) {
                 const restartBoundaryBeforeProbe = restartBoundaryTriggered;
                 const actionDiff = probe(() => firstActionUnnecessaryProbeDifference(
                     testName,
@@ -2566,6 +2590,7 @@ function runSimulationWithStaticChecks(testName, dataarray, options = {}) {
             mergeGroupCount,
             mergeProjectionChecks,
             actionUnnecessaryProved,
+            actionUnnecessaryCandidate,
             actionUnnecessaryBoundaryChecks,
             tickNoopProved,
             tickNoopBoundaryChecks,

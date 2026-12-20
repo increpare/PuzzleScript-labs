@@ -57,7 +57,7 @@ async function main() {
     assert(prepared.model.objectCount < model.objectCount);
     assert.equal(prepared.idMap[model.names.walla.ids[0]], prepared.idMap[model.names.wallb.ids[0]]);
     assert.equal(prepared.idMap[model.names.decoration.ids[0]], -1);
-    assert.deepEqual(Array.from(prepared.telemetry.analysisFamilies).sort(), ['count_layer_invariants', 'mergeability', 'movement_action', 'win_relevance']);
+    assert.deepEqual(Array.from(prepared.telemetry.analysisFamilies).sort(), ['count_layer_invariants', 'mergeability', 'win_relevance']);
     assert.deepEqual(prepared.ruleQuantity.objects.player, [true, true], 'rules keep the player count');
 
     // The generator can introduce objects never present in an authored board.
@@ -187,12 +187,34 @@ async function main() {
     const sokoPrepared = MISOptimizer.prepare(sokoSource, sokoGame.model);
     assert(!MISOptimizer.hasRuleReductions(sokoPrepared));
     assert(native.attach(sokoSource, sokoGame.model).ok);
-    assert(native.actionUnnecessary());
+    assert(!native.actionUnnecessary(), 'a game without action rules can still accept Action');
+    const disabledSource = 'noaction\n' + sokoSource;
+    const disabled = load(disabledSource);
+    assert(native.attach(disabledSource, disabled.model).ok);
+    assert(native.actionUnnecessary(), 'explicit noaction still disables Action');
+    assert(native.attach(sokoSource, sokoGame.model).ok);
     const nativeReuse = MISOptimizer.createBackend(sokoPrepared, native, { originalNative: true });
     assert.equal(nativeReuse.solve(sokoGame.board, { strategy: 'bfs', timeMs: 3000 }).solution.length, 33);
     assert.equal(sokoPrepared.telemetry.replayChecks, 0, 'an unchanged native ruleset retains its existing replay path');
     assert(native.attach(requiredAction, actionGame.model).ok);
     assert(!native.actionUnnecessary(), 'native reuse cannot bypass required ACTION');
+
+    const { cases } = require('../../docs/solver-forensics/2026-12-20-static-analysis-audit.json');
+    for (const [id, length] of Object.entries({ action: 1, partial: 1, aggregate: 1, players: 1, again: 2 })) {
+        const { source } = cases[id];
+        const original = load(source);
+        const plan = MISOptimizer.prepare(source, original.model);
+        assert(plan.telemetry.enabled, plan.telemetry.reason);
+        assert.equal(plan.model.noaction, false);
+        assert(native.attach(plan.source, plan.model).ok);
+        assert(native.attachOriginal(source, original.model).ok);
+        for (const engine of [null, native]) {
+            const result = MISOptimizer.createBackend(plan, engine).solve(original.board, { strategy: 'bfs', timeMs: 3000 });
+            assert.equal(result.status, 'solved', id);
+            assert.equal(result.solution.length, length, id);
+            assert.equal(plan.telemetry.replayRejected, 0, id);
+        }
+    }
 
     // The rules' quantity tags reach the session certificate. Player is
     // PlayerL or PlayerR, and rules swap one for the other: only the

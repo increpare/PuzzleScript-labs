@@ -18,15 +18,17 @@ Each worker prepares a private solver ruleset once at initialization. The shared
 static analyzer considers every declared object potentially present, including
 objects introduced by painting or transforms. Its game-wide tags drive inert
 command and cosmetic rule removal, cosmetic object removal, equivalent immutable
-object merging, ACTION elimination, and win-relevance pruning. The shared semantic
+object merging, and win-relevance pruning. The shared semantic
 canonicalizer and source emitter then produce the source compiled by both the JS
 and WebAssembly solvers. Editor source, palette, playtesting and transforms keep
 their original objects; an explicit provenance map projects candidate boards into
 the reduced solver representation, including merges and changes of bitset stride.
-When ACTION elimination is the only reduction and the native solver independently
-proves it unnecessary, native workers reuse their existing original-game solver
-and replay path. This avoids extra projection and validation work for an already
-optimized native ruleset.
+Only explicit `noaction` metadata disables Action. The analyser can suggest
+that Action is redundant, but a direction can trigger a different command
+or move multiple players differently. Both backends keep the input available.
+In games with AGAIN, a change to any object can schedule another turn.
+The solver keeps the relevant writes and disables hash projection for these games.
+The `board_change_root` label identifies these writes in the analysis tab.
 
 No authored-level reachability, count, transient-boundary or setup-retirement
 facts are consumed. Board-dependent facts come instead from the generation

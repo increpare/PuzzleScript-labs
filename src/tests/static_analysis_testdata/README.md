@@ -142,7 +142,8 @@ on that object's layer in the corresponding engine mask.
    `wakeEdges` lists one ordered (from, to) rule pair where firing `from`
    may enable a new match for `to`, with the reasons that triggered the edge
    (`object_presence`, `object_absence`, or `movement`). Each entry under
-   `againRules` lists a rule whose firing semantically forces a tick restart.
+   `againRules` lists a rule that requests another turn. The engine checks
+   for a board change before scheduling it.
 4. Read the generated JSON and confirm by hand that every edge corresponds to
    an actual write-on-from / read-on-to relationship in the source.
 
@@ -172,9 +173,9 @@ continued rule lines because the group shape is part of the specimen.
    (`action_unnecessary.value`), `actionUnnecessaryBlockers` (`action_unnecessary.blockers`),
    and object-level `movements_reachable_from_action_input` entries shaped
    as `Object:movement`.
-4. Keep `movements_reachable_from_action_input` when the test is meant to protect action-reachable
-   movement propagation. Delete it for a fixture that only cares whether action
-   is solver-unnecessary.
+4. With Action enabled, `actionUnnecessary: true` describes a candidate.
+   Only explicit `noaction` produces a proof. Keep
+   `movements_reachable_from_action_input` to test movement propagation.
 
 ## Adding A Winflow Test
 

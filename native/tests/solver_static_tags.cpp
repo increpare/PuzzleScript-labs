@@ -63,7 +63,12 @@ int main() {
     assert(!transient(compile("[ A ] -> [ A Token ]\nlate [ Token ] -> [ ]\nlate [ A ] -> [ A Token ]", "", "Pa..")));
     assert(!transient(compile("[ A ] -> [ A Token ]\nlate random [ Token ] -> [ ]", "", "Pa..")));
     assert(!transient(compile("[ A ] -> [ A Token ]\nlate [ Token ] -> [ ]", "", "Pat.")));
-    assert(solver::actionInputIsUnnecessary(*compile("[ > Player | A ] -> [ > Player | > A ]").information));
+    const auto again = compile("[ action Player ] -> again");
+    const auto projection = solver::analyzeSolverHashProjection(*again.information);
+    assert(projection.blockers == std::vector<std::string>{"again_observes_board_change"});
+    // Keep ACTION in the search even for rulesets that look direction-only.
+    assert(!solver::actionInputIsUnnecessary(*compile("[ > Player | A ] -> [ > Player | > A ]").information));
+    assert(!solver::actionInputIsUnnecessary(*compile("[ right Player ] -> cancel\n[ action Player ] -> [ right Player ]").information));
     assert(!solver::actionInputIsUnnecessary(*compile("[ action Player | A ] -> [ action Player | B ]").information));
     assert(!solver::actionInputIsUnnecessary(*compile("[ A ] -> [ B ]").information));
     assert(!solver::actionInputIsUnnecessary(*compile("[ A ] -> [ > A ]").information));

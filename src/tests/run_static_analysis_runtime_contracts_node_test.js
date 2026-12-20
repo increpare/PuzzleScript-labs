@@ -48,13 +48,14 @@ assert.ok(sokoban, 'sokoban fixture should be available');
 const autowin = global.testdata.find(entry => entry[0] === 'Autowin');
 assert.ok(autowin, 'Autowin fixture should be available');
 
-const result = runSimulationWithStaticChecks(sokoban[0], sokoban[1]);
+const result = runSimulationWithStaticChecks(sokoban[0], sokoban[1], { probeActionCandidates: true });
 
 assert.strictEqual(result.staticObjectCount, 3, 'sokoban should have three static objects');
 assert.strictEqual(result.staticLayerCount, 2, 'sokoban should have two static layers');
 assert.strictEqual(result.inertLayerCount, 1, 'sokoban should have one inert collision layer');
 assert.strictEqual(result.constantQuantityObjectCount, 5, 'sokoban should have five constant-quantity objects');
-assert.strictEqual(result.actionUnnecessaryProved, true, 'sokoban should prove action-unnecessary');
+assert.strictEqual(result.actionUnnecessaryProved, false);
+assert.strictEqual(result.actionUnnecessaryCandidate, true);
 assert.strictEqual(result.tickNoopProved, true, 'sokoban should have no autonomous tick rules');
 assert.strictEqual(result.noAgainProved, true, 'sokoban should have no AGAIN rules');
 assert.strictEqual(result.noRandomProved, true, 'sokoban should have no random rules or random RHS objects');
@@ -176,9 +177,16 @@ const initialProbe = runSimulationWithStaticChecks('initial probe coverage', [
     initialProbeSource,
     [],
     initialProbeExpected,
-]);
+], { probeActionCandidates: true });
 
-assert.strictEqual(initialProbe.actionUnnecessaryProved, true, 'empty fixture should prove action unnecessary');
+assert.strictEqual(initialProbe.actionUnnecessaryProved, false);
+assert.strictEqual(initialProbe.actionUnnecessaryCandidate, true);
+// One true clause does not make the initial board terminal. Force a probe
+// of the direction-coverage hypothesis that used to pass unchecked.
+const partialWin = require('../../docs/solver-forensics/2026-12-20-static-analysis-audit.json').cases.partial;
+assert.throws(() => runSimulationWithStaticChecks('partial win', [
+    partialWin.source, [], partialWin.probe.final_board, 0, partialWin.probe.seed,
+], { probeActionCandidates: true }), /action-unnecessary claim violated/);
 assert.strictEqual(initialProbe.tickNoopProved, true, 'empty fixture should prove tick noop');
 assert.strictEqual(
     initialProbe.actionUnnecessaryBoundaryChecks,
@@ -1016,7 +1024,7 @@ assert.strictEqual(
     const contract = staticContractForSource(source, 'cardinality');
     assert.deepStrictEqual(
         contract.cardinalityContracts.map(item => `${item.kind}:${item.name}:${item.exactlyOne}`).sort(),
-        ['object:Wall:true', 'property:player:true'],
+        ['object:Wall:true', 'property:Player:true'],
         'cardinality contracts should cover the Player property and the lone Wall'
     );
     const falseCardinality = Object.assign({}, contract, {

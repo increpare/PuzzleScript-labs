@@ -150,88 +150,6 @@ bool patternCanContainObject(const Game& game, const Pattern& pattern, int32_t o
     return true;
 }
 
-void observeMaskObjectsOnLayer(
-    const Game& game,
-    const MaskWord* mask,
-    int32_t layer,
-    int32_t objectId,
-    bool& hasPresentOnLayer,
-    bool& includesObject) {
-    if (mask == nullptr || layer < 0) {
-        return;
-    }
-    for (int32_t candidateId = 0; candidateId < game.objectCount; ++candidateId) {
-        if (!maskHasObject(game, mask, candidateId)
-            || game.objectsById[static_cast<size_t>(candidateId)].layer != layer) {
-            continue;
-        }
-        hasPresentOnLayer = true;
-        if (candidateId == objectId) {
-            includesObject = true;
-        }
-    }
-}
-
-bool patternCouldContainObjectBeforeJsFlow(
-    const Game& game,
-    const Pattern& pattern,
-    int32_t objectId) {
-    if (pattern.kind == Pattern::Kind::Ellipsis || objectId < 0 || objectId >= game.objectCount) {
-        return true;
-    }
-    const MaskWord* objectsMissing = maskPtr(game, pattern.objectsMissing);
-    if (maskHasObject(game, objectsMissing, objectId)) {
-        return false;
-    }
-    const int32_t layer = game.objectsById[static_cast<size_t>(objectId)].layer;
-    bool hasPresentOnLayer = false;
-    bool includesObject = false;
-    observeMaskObjectsOnLayer(
-        game,
-        maskPtr(game, pattern.objectsPresent),
-        layer,
-        objectId,
-        hasPresentOnLayer,
-        includesObject);
-    for (uint32_t entry = 0; entry < pattern.anyObjectsCount; ++entry) {
-        observeMaskObjectsOnLayer(
-            game,
-            maskPtr(game, game.anyObjectOffsets[pattern.anyObjectsFirst + entry]),
-            layer,
-            objectId,
-            hasPresentOnLayer,
-            includesObject);
-    }
-    return !hasPresentOnLayer || includesObject;
-}
-
-bool patternAnyObjectTermAllowsObjectIgnoringMissing(
-    const Game& game,
-    const Pattern& pattern,
-    int32_t objectId) {
-    if (pattern.kind == Pattern::Kind::Ellipsis
-        || objectId < 0
-        || objectId >= game.objectCount
-        || !patternAnyObjectMaskHasObject(game, pattern, objectId)) {
-        return false;
-    }
-    const MaskWord* objectsPresent = maskPtr(game, pattern.objectsPresent);
-    for (int32_t presentId = 0; presentId < game.objectCount; ++presentId) {
-        if (maskHasObject(game, objectsPresent, presentId)
-            && !objectCanCoexistWithObject(game, objectId, presentId)) {
-            return false;
-        }
-    }
-    for (uint32_t entry = 0; entry < pattern.anyObjectsCount; ++entry) {
-        const MaskWord* anyMask =
-            maskPtr(game, game.anyObjectOffsets[pattern.anyObjectsFirst + entry]);
-        if (!maskHasCoexistingObject(game, anyMask, objectId)) {
-            return false;
-        }
-    }
-    return true;
-}
-
 void addPossibleSetsToWrittenObjects(
     const Game& game,
     const Pattern& pattern,
@@ -297,7 +215,7 @@ void addLayerOverwriteClearsToWrittenObjects(
             if (objectId == createdId
                 || maskHasObject(game, objectsSet, objectId)
                 || patternAnyObjectMaskHasObject(game, pattern, objectId)
-                || !patternCouldContainObjectBeforeJsFlow(game, pattern, objectId)) {
+                || !patternCanContainObject(game, pattern, objectId)) {
                 continue;
             }
             const uint32_t word = maskWordIndex(static_cast<uint32_t>(objectId));
@@ -332,9 +250,7 @@ void addPossibleClearsToWrittenObjects(
         }
         const bool explicitlyPresent =
             maskHasObject(game, maskPtr(game, pattern.objectsPresent), objectId);
-        if (!explicitlyPresent
-            && !patternCouldContainObjectBeforeJsFlow(game, pattern, objectId)
-            && !patternAnyObjectTermAllowsObjectIgnoringMissing(game, pattern, objectId)) {
+        if (!explicitlyPresent && !patternCanContainObject(game, pattern, objectId)) {
             continue;
         }
         const uint32_t word = maskWordIndex(static_cast<uint32_t>(objectId));
@@ -876,7 +792,8 @@ void addWinConditionReadObjects(const Game& game, MaskVector& objects) {
     for (const WinCondition& condition : game.winConditions) {
         orMaskPtrInto(objects, maskPtr(game, condition.filter1), game.wordCount);
         const MaskWord* filter2 = maskPtr(game, condition.filter2);
-        if (!maskIsAllObjects(game, filter2)) {
+        // A full AND mask still requires every object to be present.
+        if (condition.aggr2 || !maskIsAllObjects(game, filter2)) {
             orMaskPtrInto(objects, filter2, game.wordCount);
         }
     }
@@ -1961,6 +1878,9 @@ SolverHashProjectionAnalysis analyzeSolverHashProjection(const Game& game) {
         }
     }
 
+    if (gameHasRuleCommand(game, "again")) {
+        analysis.blockers.push_back("again_observes_board_change");
+    }
     if (gameHasRandomMechanics(game)) {
         analysis.blockers.push_back("random_mechanics");
     }
@@ -1968,37 +1888,7 @@ SolverHashProjectionAnalysis analyzeSolverHashProjection(const Game& game) {
 }
 
 bool actionInputIsUnnecessary(const Game& game) {
-    if (game.metadata.values.contains("noaction")) return true;
-    // RNG is part of a search state even when a random rule leaves the board
-    // unchanged. Never discard a possible RNG-advancing wait.
-    if (gameHasRandomMechanics(game)) return false;
-    const MaskVector movers = movementOriginatingObjects(game);
-    for (const bool late : {false, true}) {
-        const auto& groups = late ? game.lateRules : game.rules;
-        for (const auto& group : groups) for (const Rule& rule : group) {
-            // Include automatic ticks as well as the initial ACTION turn.
-            // These masks are conservative compiler facts, independent of the
-            // runtime input-specialization switch. Missing facts default to all.
-            if (!late && (rule.activeInputsMask & 0x30U) == 0) continue;
-            if (rule.rigid) return false;
-            for (const auto& command : rule.commands) {
-                if (!command.name.starts_with("sfx")) return false;
-            }
-            MaskVector written(game.wordCount, 0), mentioned(game.wordCount, 0);
-            accumulateWrittenObjects(game, rule, movers, written, mentioned);
-            if (hasBits(written.data(), game.wordCount)) return false;
-            for (const auto& row : rule.patterns) for (const Pattern& cell : row) {
-                if (!cell.replacement) continue;
-                const Replacement& replacement = *cell.replacement;
-                if (replacement.dynamic) return false;
-                const MaskWord* movement = maskPtr(game, replacement.movementsSet);
-                for (int32_t layer = 0; layer < game.layerCount; ++layer) {
-                    if (movementLayerBits(game, movement, layer) & 0x0f) return false;
-                }
-            }
-        }
-    }
-    return true;
+    return game.metadata.values.contains("noaction");
 }
 
 std::vector<std::string> objectNamesForMask(

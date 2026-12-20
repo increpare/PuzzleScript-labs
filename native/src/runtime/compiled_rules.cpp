@@ -71,7 +71,9 @@ namespace puzzlescript {
 SolverRulePruning pruneSolverRules(Game& game, const std::vector<int32_t>& sourceLines) {
     const std::unordered_set<int32_t> lines(sourceLines.begin(), sourceLines.end());
     SolverRulePruning result;
-    if (lines.empty()) return result;
+    // AGAIN compares the entire board. Even a seemingly irrelevant write
+    // can determine whether a follow-up turn runs.
+    if (lines.empty() || gameHasRuleCommand(game, "again")) return result;
     for (const bool late : {false, true}) {
         auto& groups = late ? game.lateRules : game.rules;
         for (size_t g = 0; g < groups.size(); ++g) {

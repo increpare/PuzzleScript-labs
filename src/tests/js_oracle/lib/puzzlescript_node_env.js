@@ -141,11 +141,7 @@ function loadPuzzleScript(options = {}) {
 
     vm.runInThisContext(allCode, { filename: 'combined_sources.js' });
 
-    global.stripHTMLTags = function(htmlStr) {
-        return String(htmlStr).replace(/<\/?[a-zA-Z][^>]*>/g, '')
-            .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-            .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
-    };
+    global.stripHTMLTags = stripHTMLTags;
 
     return {
         srcDir,
@@ -153,7 +149,14 @@ function loadPuzzleScript(options = {}) {
     };
 }
 
+function stripHTMLTags(htmlStr) {
+    return String(htmlStr).replace(/<\/?[a-zA-Z][^>]*>/g, '')
+        .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+}
+
 module.exports = {
     SOURCE_FILES,
+    stripHTMLTags,
     loadPuzzleScript,
 };
